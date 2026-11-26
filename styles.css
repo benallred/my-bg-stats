@@ -1761,6 +1761,7 @@ footer p {
     font-size: 0.85rem;
     white-space: nowrap;
     flex-shrink: 0;
+    min-width: 5.5rem;
 }
 
 .top-tens-show-all {
