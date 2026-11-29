@@ -1841,7 +1841,7 @@
       "name": "Batt'l Kha'os",
       "bggId": 42444,
       "year": 2009,
-      "rating": null,
+      "rating": 5,
       "isBaseGame": true,
       "isExpansion": false,
       "isExpandalone": false,
@@ -1865,12 +1865,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 2,
-      "uniquePlayDays": 2,
+      "playCount": 3,
+      "uniquePlayDays": 3,
       "thumbnailUrl": "https://cf.geekdo-images.com/30KRXghiz7YbnXNiWXBwlg__thumb/img/psMJ-qYPYE74M7g9S8d40NZR9cQ=/fit-in/200x150/filters:strip_icc()/pic474383.jpg",
       "coverUrl": "https://cf.geekdo-images.com/30KRXghiz7YbnXNiWXBwlg__original/img/KDYJtm5GFm5OGbDPUbVqeb0huFM=/0x0/filters:format(jpeg)/pic474383.jpg",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 26
+      "typicalPlayTimeMinutes": 28
     },
     {
       "id": 349,
@@ -5307,8 +5307,8 @@
           "publicComment": null
         }
       ],
-      "playCount": 1,
-      "uniquePlayDays": 1,
+      "playCount": 2,
+      "uniquePlayDays": 2,
       "thumbnailUrl": "https://cf.geekdo-images.com/npY6grU545xPiRkCAmcdSA__thumb/img/Z0P766eo1owszDfOUE86X2hiMwM=/fit-in/200x150/filters:strip_icc()/pic2401338.jpg",
       "coverUrl": "https://cf.geekdo-images.com/npY6grU545xPiRkCAmcdSA__original/img/3lPDU2ddpvUiFtJps48n1V4_aIY=/0x0/filters:format(jpeg)/pic2401338.jpg",
       "expansionIds": [],
@@ -8972,6 +8972,130 @@
       "typicalPlayTimeMinutes": null
     },
     {
+      "id": 653,
+      "name": "Kelp: Brilliant Behaviours Mini Expansion Set",
+      "bggId": 405987,
+      "year": 2024,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "b1b7fa26-8e1e-4805-b02a-d10d96dcf928",
+          "versionName": null,
+          "acquisitionDate": "2026-11-18",
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/9qcpT3OxGAXJSxl638gA5A__small/img/m3-yhq64A79o0BHEhSCyauYpyE0=/fit-in/200x150/filters:strip_icc()/pic8602050.png",
+      "coverUrl": "https://cf.geekdo-images.com/9qcpT3OxGAXJSxl638gA5A__original/img/jzYlXZ7iOmkiZuIXfMLp9O-Jjhk=/0x0/filters:format(png)/pic8602050.png",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 651,
+      "name": "Kelp: New Pursuits Mini Expansion",
+      "bggId": 405986,
+      "year": 2024,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "295f9b8a-76a6-4671-ac81-323800804e22",
+          "versionName": null,
+          "acquisitionDate": "2026-11-18",
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/D4A9MAVK2YD0p_uRNDdbDA__small/img/Oh3n8TWCHZpgIKVFUhL1TOkLtL8=/fit-in/200x150/filters:strip_icc()/pic7877466.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/D4A9MAVK2YD0p_uRNDdbDA__original/img/xJixTL-yXCxI3ztu8ShxvKdexcU=/0x0/filters:format(jpeg)/pic7877466.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 652,
+      "name": "Kelp: Offshore Offspring Expansion",
+      "bggId": 455090,
+      "year": 2026,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "0000cd47-d7d6-4aea-ba7d-874a3a247e70",
+          "versionName": null,
+          "acquisitionDate": "2026-11-18",
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/fmSIXqE1W2ve0d2pYHIYVg__small/img/vqWiBo04LgLBMiL88ZvXRlC1QCI=/fit-in/200x150/filters:strip_icc()/pic9125386.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/fmSIXqE1W2ve0d2pYHIYVg__original/img/mubB2ALahfRB85VEI-xKHTFXZh4=/0x0/filters:format(jpeg)/pic9125386.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 654,
+      "name": "Kelp: Shark vs Octopus",
+      "bggId": 374595,
+      "year": 2024,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "e28f1725-abb1-46ae-8976-717c4311f97d",
+          "versionName": null,
+          "acquisitionDate": "2026-11-18",
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/iMtHHxutEtga5DiZDIbgJg__small/img/4QKru9Jmr46bphmA9uzwnOZve44=/fit-in/200x150/filters:strip_icc()/pic7493386.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/iMtHHxutEtga5DiZDIbgJg__original/img/nzgtIPmNuWX65AHNC0sAbo4V2vU=/0x0/filters:format(jpeg)/pic7493386.jpg",
+      "expansionIds": [
+        651,
+        652,
+        653
+      ],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 73,
       "name": "King of Tokyo: Even More Wicked!",
       "bggId": 364182,
@@ -9478,11 +9602,13 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
-          "versionName": null,
+          "versionName": "English second edition",
           "acquisitionDate": "2026-02-16",
           "statusOwned": true,
           "pricePaid": 56.29,
@@ -9511,11 +9637,13 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:No Cards"
+      ],
       "copies": [
         {
           "copyId": "64182edf-9551-4269-95af-c66b35b1f68e",
-          "versionName": null,
+          "versionName": "English Edition",
           "acquisitionDate": "2026-02-16",
           "statusOwned": true,
           "pricePaid": null,
@@ -9541,11 +9669,13 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:No Cards"
+      ],
       "copies": [
         {
           "copyId": "ae5c5f58-9da0-4f9b-8ab6-51add20ffcaf",
-          "versionName": "English Edition",
+          "versionName": "English edition",
           "acquisitionDate": "2026-02-16",
           "statusOwned": true,
           "pricePaid": null,
@@ -10062,7 +10192,9 @@
       "tags": [
         "Historical Themed"
       ],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "079564d4-ab64-4293-9e42-448a1386693c",
@@ -10130,7 +10262,9 @@
       "tags": [
         "Historical Themed"
       ],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "a697727b-1e17-4d24-8876-53bddcd007d0",
@@ -10216,6 +10350,36 @@
       "coverUrl": "https://cf.geekdo-images.com/yDrZGTKs5DARpDbEsB7GlQ__original/img/TwuLqbPcOFyv8A8jE5L9hKT55os=/0x0/filters:format(jpeg)/pic2713068.jpg",
       "expansionIds": [],
       "typicalPlayTimeMinutes": 28
+    },
+    {
+      "id": 655,
+      "name": "Minecraft Digging Down",
+      "bggId": 479445,
+      "year": 2026,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "d8cdf72a-27d3-4990-9623-968403f17457",
+          "versionName": null,
+          "acquisitionDate": null,
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/0KpwTZEB_UIRB8WxUVJVaA__small/img/AreWxS9XQFrOVVW9vxaSgJzBsiA=/fit-in/200x150/filters:strip_icc()/pic9811718.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/0KpwTZEB_UIRB8WxUVJVaA__original/img/Z4RGat_NZfSmZnAZ_K0rDGk5q8E=/0x0/filters:format(jpeg)/pic9811718.jpg",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
     },
     {
       "id": 491,
@@ -10349,6 +10513,36 @@
       "thumbnailUrl": "https://cf.geekdo-images.com/2375ViiIOqY9jlFwqGnPtw__thumb/img/Gbx-2TjzphwY4QSBaFQJrxdii5U=/fit-in/200x150/filters:strip_icc()/pic6441782.jpg",
       "coverUrl": "https://cf.geekdo-images.com/2375ViiIOqY9jlFwqGnPtw__original/img/jigSodcml_fpyw_4Ov9mBNanGME=/0x0/filters:format(jpeg)/pic6441782.jpg",
       "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 656,
+      "name": "Minecraft: Builders & Biomes – Junior",
+      "bggId": 433380,
+      "year": 2025,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "673439a2-7181-4a78-a841-26ac3d44c63b",
+          "versionName": null,
+          "acquisitionDate": null,
+          "statusOwned": false,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/dYbJqvbXU-GDNdyS67z40g__small/img/PNZTWgPMMeZtR6pRMUZlhhYFdMs=/fit-in/200x150/filters:strip_icc()/pic8550185.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/dYbJqvbXU-GDNdyS67z40g__original/img/RXDYMwQ6U7RH_fWIwdujF75JL2s=/0x0/filters:format(jpeg)/pic8550185.jpg",
+      "expansionIds": [],
       "typicalPlayTimeMinutes": null
     },
     {
@@ -12104,7 +12298,9 @@
       "tags": [
         "Cards as Currency"
       ],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "1d30d8c4-287e-4b4c-852d-f066cbfefef4",
@@ -12136,7 +12332,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "2b668b3c-2cde-49b2-8d8f-5112e2718ab3",
@@ -13907,7 +14105,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "a031077c-ac6d-445d-ac8d-e11486f7f623",
@@ -13976,12 +14176,12 @@
       ],
       "dataTags": [],
       "copies": [],
-      "playCount": 1,
-      "uniquePlayDays": 1,
+      "playCount": 3,
+      "uniquePlayDays": 2,
       "thumbnailUrl": "https://cf.geekdo-images.com/665Ply7Ho1WVf1v1iZlWeg__thumb/img/BKnSb6kAhpVFHV8cyUXrs3EF_dw=/fit-in/200x150/filters:strip_icc()/pic3283110.png",
       "coverUrl": "https://cf.geekdo-images.com/665Ply7Ho1WVf1v1iZlWeg__original/img/4q6RCxd7st-yW2MyrJwVC_d3ajk=/0x0/filters:format(png)/pic3283110.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 15
+      "typicalPlayTimeMinutes": 13
     },
     {
       "id": 250,
@@ -14741,12 +14941,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 36,
-      "uniquePlayDays": 31,
+      "playCount": 38,
+      "uniquePlayDays": 33,
       "thumbnailUrl": "https://cf.geekdo-images.com/PQzVclEoOQ_wr4e1V86kxA__thumb/img/cpmsSDagE5RvQ1ERXl-fMJIaUUg=/fit-in/200x150/filters:strip_icc()/pic8157856.png",
       "coverUrl": "https://cf.geekdo-images.com/PQzVclEoOQ_wr4e1V86kxA__original/img/KXOf1hP1cIJQLabKhZulWP-e9wI=/0x0/filters:format(png)/pic8157856.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 75.5
+      "typicalPlayTimeMinutes": 75
     },
     {
       "id": 567,
@@ -17411,7 +17611,8 @@
       "isNonReplayable": false,
       "tags": [
         "Drafting",
-        "LOTR"
+        "LOTR",
+        "Two Player"
       ],
       "dataTags": [
         "Data:Sleeved"
@@ -17427,14 +17628,14 @@
           "publicComment": null
         }
       ],
-      "playCount": 5,
-      "uniquePlayDays": 5,
+      "playCount": 6,
+      "uniquePlayDays": 6,
       "thumbnailUrl": "https://cf.geekdo-images.com/EybxJlUc9rz7F7HVFLqsdw__small/img/rojFW0-h-bteedVG4aJXG1x7V0o=/fit-in/200x150/filters:strip_icc()/pic8378939.jpg",
       "coverUrl": "https://cf.geekdo-images.com/EybxJlUc9rz7F7HVFLqsdw__original/img/Ts4M5eOW38r2oTvJmkx0uwNodv4=/0x0/filters:format(jpeg)/pic8378939.jpg",
       "expansionIds": [
         644
       ],
-      "typicalPlayTimeMinutes": 40
+      "typicalPlayTimeMinutes": 39
     },
     {
       "id": 644,
@@ -17447,7 +17648,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "18933784-ff28-4a08-83f4-01a5ae6082c9",
@@ -17519,12 +17722,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 4,
-      "uniquePlayDays": 4,
+      "playCount": 5,
+      "uniquePlayDays": 5,
       "thumbnailUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__small/img/78VSNRD26mtfJ52HaqCjHSWPtR8=/fit-in/200x150/filters:strip_icc()/pic8933169.png",
       "coverUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__original/img/Swgaf_llgvkHu4npTa2OUEk95SU=/0x0/filters:format(png)/pic8933169.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 41.5
+      "typicalPlayTimeMinutes": 38
     },
     {
       "id": 75,
@@ -19693,7 +19896,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "5555b447-ce52-4e20-8b12-9e6341281275",
@@ -20962,6 +21167,115 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 352,
+      "copyId": "5145aba8-fd96-4853-8a4e-ea0ae96a8f89",
+      "date": "2026-11-27",
+      "timestamp": "2026-11-27 19:59:02",
+      "durationMin": 28,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 508,
+      "copyId": "58f2dac9-82d5-440e-89b5-6d850cd65f31",
+      "date": "2026-11-26",
+      "timestamp": "2026-11-26 18:09:31",
+      "durationMin": 75,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 459,
+      "copyId": null,
+      "date": "2026-11-24",
+      "timestamp": "2026-11-24 12:18:34",
+      "durationMin": 13,
+      "durationEstimated": false,
+      "players": [
+        3,
+        121
+      ],
+      "locationId": 5
+    },
+    {
+      "gameId": 459,
+      "copyId": null,
+      "date": "2026-11-24",
+      "timestamp": "2026-11-24 12:14:06",
+      "durationMin": 4,
+      "durationEstimated": false,
+      "players": [
+        3,
+        121
+      ],
+      "locationId": 5
+    },
+    {
+      "gameId": 643,
+      "copyId": "18489bf6-c6fd-4ab0-a793-f1908c835a23",
+      "date": "2026-11-23",
+      "timestamp": "2026-11-23 18:19:54",
+      "durationMin": 32,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 228,
+      "copyId": "8dfdd56b-2252-46a2-97ef-e4bf546dab61",
+      "date": "2026-11-22",
+      "timestamp": "2026-11-22 18:42:18",
+      "durationMin": 34,
+      "durationEstimated": false,
+      "players": [
+        3,
+        89,
+        35,
+        32,
+        77
+      ],
+      "locationId": 7
+    },
+    {
+      "gameId": 642,
+      "copyId": "3861a674-d216-414b-a89b-681cfbdd6a42",
+      "date": "2026-11-22",
+      "timestamp": "2026-11-22 15:57:12",
+      "durationMin": 37,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 508,
+      "copyId": "58f2dac9-82d5-440e-89b5-6d850cd65f31",
+      "date": "2026-11-19",
+      "timestamp": "2026-11-19 20:36:15",
+      "durationMin": 50,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 642,
       "copyId": "3861a674-d216-414b-a89b-681cfbdd6a42",
@@ -55175,5 +55489,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-11-17T01:38:46.000Z"
+  "generatedAt": "2026-11-28T02:59:02.000Z"
 }
