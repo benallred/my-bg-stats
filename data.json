@@ -9616,15 +9616,15 @@
           "publicComment": null
         }
       ],
-      "playCount": 0,
-      "uniquePlayDays": 0,
+      "playCount": 4,
+      "uniquePlayDays": 2,
       "thumbnailUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__small/img/zKAq5l0g8qGZgy0kIVmzK4FgUEA=/fit-in/200x150/filters:strip_icc()/pic8003054.png",
       "coverUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__original/img/YciAtUa8J2DkWhR8hYFi9nlNrHk=/0x0/filters:format(png)/pic8003054.png",
       "expansionIds": [
         638,
         650
       ],
-      "typicalPlayTimeMinutes": null
+      "typicalPlayTimeMinutes": 19
     },
     {
       "id": 650,
@@ -17722,12 +17722,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 5,
-      "uniquePlayDays": 5,
+      "playCount": 6,
+      "uniquePlayDays": 6,
       "thumbnailUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__small/img/78VSNRD26mtfJ52HaqCjHSWPtR8=/fit-in/200x150/filters:strip_icc()/pic8933169.png",
       "coverUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__original/img/Swgaf_llgvkHu4npTa2OUEk95SU=/0x0/filters:format(png)/pic8933169.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 38
+      "typicalPlayTimeMinutes": 41.5
     },
     {
       "id": 75,
@@ -20483,7 +20483,8 @@
         474,
         505,
         506,
-        583
+        583,
+        657
       ],
       "typicalPlayTimeMinutes": 57
     },
@@ -20676,6 +20677,36 @@
       "uniquePlayDays": 0,
       "thumbnailUrl": "https://cf.geekdo-images.com/hdNQEPT8M61uTlv1uyn3qw__thumb/img/IqjHXzyiOJt2eE9eIFDTBFSiIxM=/fit-in/200x150/filters:strip_icc()/pic7017020.jpg",
       "coverUrl": "https://cf.geekdo-images.com/hdNQEPT8M61uTlv1uyn3qw__original/img/t8ieKyG-A5nQfwtdDf4OH_--7F8=/0x0/filters:format(jpeg)/pic7017020.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 657,
+      "name": "Zoo King: White Tiger Promo Card",
+      "bggId": 471973,
+      "year": 2024,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "607a13c8-704a-4ef6-ba4b-1e63a34a4d6f",
+          "versionName": null,
+          "acquisitionDate": "2021-11-11",
+          "statusOwned": true,
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "playCount": 0,
+      "uniquePlayDays": 0,
+      "thumbnailUrl": "https://cf.geekdo-images.com/SA2gGAXaxqjzHVpfJYngwA__small/img/dYAwUaT9WyRIcruIUg6a6S3nAuY=/fit-in/200x150/filters:strip_icc()/pic9623501.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/SA2gGAXaxqjzHVpfJYngwA__original/img/nabZLNEPWcICeYMna5pPM2Lo_xA=/0x0/filters:format(jpeg)/pic9623501.jpg",
       "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
@@ -21167,6 +21198,71 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-02",
+      "timestamp": "2026-12-02 21:11:55",
+      "durationMin": 16,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-02",
+      "timestamp": "2026-12-02 20:52:00",
+      "durationMin": 20,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-11-30",
+      "timestamp": "2026-11-30 18:39:52",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-11-30",
+      "timestamp": "2026-11-30 18:05:54",
+      "durationMin": 34,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 642,
+      "copyId": "3861a674-d216-414b-a89b-681cfbdd6a42",
+      "date": "2026-11-29",
+      "timestamp": "2026-11-29 19:10:01",
+      "durationMin": 54,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 352,
       "copyId": "5145aba8-fd96-4853-8a4e-ea0ae96a8f89",
@@ -55489,5 +55585,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-11-28T02:59:02.000Z"
+  "generatedAt": "2026-12-03T04:11:55.000Z"
 }
