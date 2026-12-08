@@ -6528,8 +6528,8 @@
           "publicComment": null
         }
       ],
-      "playCount": 13,
-      "uniquePlayDays": 13,
+      "playCount": 15,
+      "uniquePlayDays": 15,
       "thumbnailUrl": "https://cf.geekdo-images.com/EEcBICSVGbH0Epy_LKpiVw__small/img/5pAE-HkT5IxtknnDq1oD5SRLJeQ=/fit-in/200x150/filters:strip_icc()/pic8964384.jpg",
       "coverUrl": "https://cf.geekdo-images.com/EEcBICSVGbH0Epy_LKpiVw__original/img/oC3sW6J1iWaZfr1mOEjVy7dF1IY=/0x0/filters:format(jpeg)/pic8964384.jpg",
       "expansionIds": [
@@ -6537,7 +6537,7 @@
         618,
         629
       ],
-      "typicalPlayTimeMinutes": 29
+      "typicalPlayTimeMinutes": 32
     },
     {
       "id": 629,
@@ -6614,6 +6614,7 @@
       "isExpandalone": true,
       "isNonReplayable": false,
       "tags": [
+        "Animal",
         "Deckbuilder"
       ],
       "dataTags": [
@@ -9616,15 +9617,15 @@
           "publicComment": null
         }
       ],
-      "playCount": 4,
-      "uniquePlayDays": 2,
+      "playCount": 13,
+      "uniquePlayDays": 5,
       "thumbnailUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__small/img/zKAq5l0g8qGZgy0kIVmzK4FgUEA=/fit-in/200x150/filters:strip_icc()/pic8003054.png",
       "coverUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__original/img/YciAtUa8J2DkWhR8hYFi9nlNrHk=/0x0/filters:format(png)/pic8003054.png",
       "expansionIds": [
         638,
         650
       ],
-      "typicalPlayTimeMinutes": 19
+      "typicalPlayTimeMinutes": 18
     },
     {
       "id": 650,
@@ -17223,7 +17224,7 @@
       "name": "The Fuzzies",
       "bggId": 314421,
       "year": 2021,
-      "rating": null,
+      "rating": 5,
       "isBaseGame": true,
       "isExpansion": false,
       "isExpandalone": false,
@@ -17246,12 +17247,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 3,
-      "uniquePlayDays": 3,
+      "playCount": 4,
+      "uniquePlayDays": 4,
       "thumbnailUrl": "https://cf.geekdo-images.com/X1l-aRaElR6j6GKYkCEYlg__thumb/img/IO3bkjf-9taW2mA3eEmSB1W5wmY=/fit-in/200x150/filters:strip_icc()/pic5649906.png",
       "coverUrl": "https://cf.geekdo-images.com/X1l-aRaElR6j6GKYkCEYlg__original/img/G7nmq75tHriX-48DsrCxI6m3Fn8=/0x0/filters:format(png)/pic5649906.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 17
+      "typicalPlayTimeMinutes": 15.5
     },
     {
       "id": 497,
@@ -17722,12 +17723,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 6,
-      "uniquePlayDays": 6,
+      "playCount": 7,
+      "uniquePlayDays": 7,
       "thumbnailUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__small/img/78VSNRD26mtfJ52HaqCjHSWPtR8=/fit-in/200x150/filters:strip_icc()/pic8933169.png",
       "coverUrl": "https://cf.geekdo-images.com/i5cEvhnKYPzJOXCcKFfMPQ__original/img/Swgaf_llgvkHu4npTa2OUEk95SU=/0x0/filters:format(png)/pic8933169.png",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 41.5
+      "typicalPlayTimeMinutes": 38
     },
     {
       "id": 75,
@@ -21153,12 +21154,12 @@
           "publicComment": null
         }
       ],
-      "playCount": 2,
-      "uniquePlayDays": 2,
+      "playCount": 3,
+      "uniquePlayDays": 3,
       "thumbnailUrl": "https://cf.geekdo-images.com/nsTlpzyPeulRD8ua9o8sHw__small/img/Rf0U9MOrz59mfu4cNflOYy6GN9I=/fit-in/200x150/filters:strip_icc()/pic7906949.jpg",
       "coverUrl": "https://cf.geekdo-images.com/nsTlpzyPeulRD8ua9o8sHw__original/img/ifKV7GEHF5U6zvQN5Gq4R2W8Qbw=/0x0/filters:format(jpeg)/pic7906949.jpg",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 21
+      "typicalPlayTimeMinutes": 20
     },
     {
       "id": 453,
@@ -21198,6 +21199,191 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07 20:30:04",
+      "durationMin": 22,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07 20:13:07",
+      "durationMin": 14,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07 19:55:49",
+      "durationMin": 14,
+      "durationEstimated": false,
+      "players": [
+        3,
+        2
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-07",
+      "timestamp": "2026-12-07 19:31:53",
+      "durationMin": 24,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 615,
+      "copyId": "d3908b9f-1a47-4f2a-887d-a7a0a6ec0412",
+      "date": "2026-12-06",
+      "timestamp": "2026-12-06 20:52:32",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 642,
+      "copyId": "3861a674-d216-414b-a89b-681cfbdd6a42",
+      "date": "2026-12-06",
+      "timestamp": "2026-12-06 19:21:01",
+      "durationMin": 27,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-06",
+      "timestamp": "2026-12-06 15:17:09",
+      "durationMin": 28,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-06",
+      "timestamp": "2026-12-06 14:59:09",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-06",
+      "timestamp": "2026-12-06 14:41:21",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 570,
+      "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
+      "date": "2026-12-05",
+      "timestamp": "2026-12-05 20:33:18",
+      "durationMin": 33,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        11
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-04",
+      "timestamp": "2026-12-04 22:42:19",
+      "durationMin": 27,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-04",
+      "timestamp": "2026-12-04 22:24:36",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 25,
+      "copyId": "9a4e8c94-11ae-4c42-8376-c15b01eaf72e",
+      "date": "2026-12-03",
+      "timestamp": "2026-12-03 22:15:32",
+      "durationMin": 11,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 570,
+      "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
+      "date": "2026-12-03",
+      "timestamp": "2026-12-03 21:04:44",
+      "durationMin": 55,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        11
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 640,
       "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
@@ -55585,5 +55771,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-03T04:11:55.000Z"
+  "generatedAt": "2026-12-08T03:30:04.000Z"
 }
