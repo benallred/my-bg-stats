@@ -9617,8 +9617,8 @@
           "publicComment": null
         }
       ],
-      "playCount": 13,
-      "uniquePlayDays": 5,
+      "playCount": 17,
+      "uniquePlayDays": 6,
       "thumbnailUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__small/img/zKAq5l0g8qGZgy0kIVmzK4FgUEA=/fit-in/200x150/filters:strip_icc()/pic8003054.png",
       "coverUrl": "https://cf.geekdo-images.com/lrHAQv_mccR-gulDoHxaJA__original/img/YciAtUa8J2DkWhR8hYFi9nlNrHk=/0x0/filters:format(png)/pic8003054.png",
       "expansionIds": [
@@ -21199,6 +21199,58 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-08",
+      "timestamp": "2026-12-08 20:37:43",
+      "durationMin": 10,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-08",
+      "timestamp": "2026-12-08 20:31:14",
+      "durationMin": 6,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-08",
+      "timestamp": "2026-12-08 20:18:48",
+      "durationMin": 12,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-08",
+      "timestamp": "2026-12-08 20:02:21",
+      "durationMin": 15,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 640,
       "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
@@ -55771,5 +55823,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-08T03:30:04.000Z"
+  "generatedAt": "2026-12-09T03:37:43.000Z"
 }
