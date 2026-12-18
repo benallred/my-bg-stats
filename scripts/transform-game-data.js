@@ -348,8 +348,6 @@ function buildGamesMap(games, expandaloneTagId, oneTimeTagId, tagLookups) {
       tags: tags,
       dataTags: dataTags,
       copies: outputCopies,
-      playCount: 0,
-      uniquePlayDays: new Set(),
       thumbnailUrl: thumbnailUrl,
       coverUrl: coverUrl,
     });
@@ -422,7 +420,6 @@ function calculateTypicalPlayTimes(gamesMap, gameDurationsMap, plays) {
 
 /**
  * Processes play records, extracting dates and denormalizing durations.
- * Modifies gamesMap in place by updating play statistics.
  * @param {Array} plays - Array of play objects from BG Stats
  * @param {Map} gamesMap - Map of game ID to game object
  * @returns {Array} Array of processed play objects
@@ -511,13 +508,6 @@ function processPlays(plays, gamesMap) {
       players: players,
       locationId: locationId
     });
-
-    // Update game play statistics
-    if (gamesMap.has(gameId)) {
-      const game = gamesMap.get(gameId);
-      game.playCount++;
-      game.uniquePlayDays.add(playDate);
-    }
   });
 
   return processedPlays;
@@ -535,11 +525,7 @@ function processPlays(plays, gamesMap) {
  * @returns {Object} Final output object with games, plays, players, locations, and metadata
  */
 function finalizeOutput(gamesMap, plays, players, locations, selfPlayerId, anonymousPlayerId, homeLocationId) {
-  // Convert games map to array and finalize
-  const games = Array.from(gamesMap.values()).map(game => ({
-    ...game,
-    uniquePlayDays: game.uniquePlayDays.size
-  }));
+  const games = Array.from(gamesMap.values());
 
   // Sort games by name for easier browsing
   games.sort((a, b) => a.name.localeCompare(b.name));

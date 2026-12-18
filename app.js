@@ -90,6 +90,7 @@ import {
   getAchievements,
   searchGames,
   getLinkedBaseGame,
+  getMetricValuesThroughYear,
 } from './stats.js';
 
 import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon } from './formatting.js';
@@ -3379,7 +3380,7 @@ function showGamesOwned(container) {
         return isGameOwned(game);
     });
 
-    createGameTable(container, games, ['Name', 'Year', 'Acquisition Date', 'Plays'], { column: 'Name', direction: 'asc' }, currentYear);
+    createGameTable(container, games, ['Name', 'Year', 'Acquisition Date', 'Hours', 'Sessions', 'Plays'], { column: 'Name', direction: 'asc' }, currentYear);
 }
 
 /**
@@ -6274,7 +6275,11 @@ function createGameTable(container, games, columns, defaultSort, filterYear = nu
         return `<th${sortClass}>${col}</th>`;
     }).join('');
 
+    const metricValues = getMetricValuesThroughYear(gameData.plays, null);
+    const noPlays = { totalMinutes: 0, uniqueDates: new Set(), playCount: 0 };
+
     const rows = games.map(game => {
+        const playData = metricValues.get(game.id) || noPlays;
         const cells = [];
         columns.forEach(col => {
             switch(col) {
@@ -6303,8 +6308,14 @@ function createGameTable(container, games, columns, defaultSort, filterYear = nu
                     }
                     cells.push(`<td>${acqDate}</td>`);
                     break;
+                case 'Hours':
+                    cells.push(`<td>${(playData.totalMinutes / 60).toFixed(1)}</td>`);
+                    break;
+                case 'Sessions':
+                    cells.push(`<td>${playData.uniqueDates.size}</td>`);
+                    break;
                 case 'Plays':
-                    cells.push(`<td>${game.playCount}</td>`);
+                    cells.push(`<td>${playData.playCount}</td>`);
                     break;
                 case 'Last Played':
                     cells.push(`<td>${game.lastPlayDate || 'Never'}</td>`);
