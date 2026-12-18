@@ -106,6 +106,29 @@ export function escapeHtml(str) {
 }
 
 /**
+ * Escape text and wrap each run of matched characters in <strong>.
+ * @param {string} text - Raw text
+ * @param {number[]} matchedIndices - Indices into Array.from(text) to highlight
+ * @returns {string} HTML string
+ */
+export function highlightMatches(text, matchedIndices) {
+    const matched = new Set(matchedIndices);
+    const runs = [];
+    Array.from(text).forEach((char, i) => {
+        const isMatch = matched.has(i);
+        const last = runs[runs.length - 1];
+        if (last && last.isMatch === isMatch) {
+            last.text += char;
+        } else {
+            runs.push({ isMatch, text: char });
+        }
+    });
+    return runs
+        .map(run => (run.isMatch ? `<strong>${escapeHtml(run.text)}</strong>` : escapeHtml(run.text)))
+        .join('');
+}
+
+/**
  * Get the BGG rating color for a given rating value.
  * Uses BoardGameGeek's rating color bands (floor-banded, so decimals take the
  * color of their integer floor — e.g. 7.3 is blue like 7, 4.5 is red like 4).

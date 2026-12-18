@@ -11,6 +11,7 @@ import {
   getRatingColor,
   renderRatingHexagon,
   escapeHtml,
+  highlightMatches,
 } from './formatting.js';
 
 describe('formatApproximateHours', () => {
@@ -242,5 +243,23 @@ describe('escapeHtml', () => {
   test('leaves plain text and newlines untouched', () => {
     expect(escapeHtml('Line one\nLine two')).toBe('Line one\nLine two');
     expect(escapeHtml("Player's choice")).toBe("Player's choice");
+  });
+});
+
+describe('highlightMatches', () => {
+  test('wraps each run of matched characters in strong', () => {
+    expect(highlightMatches('Trudvang', [0, 1, 3])).toBe('<strong>Tr</strong>u<strong>d</strong>vang');
+  });
+
+  test('returns escaped text when nothing matches', () => {
+    expect(highlightMatches('Tom & Jerry', [])).toBe('Tom &amp; Jerry');
+  });
+
+  test('escapes matched and unmatched text', () => {
+    expect(highlightMatches('<A&B>', [1, 2])).toBe('&lt;<strong>A&amp;</strong>B&gt;');
+  });
+
+  test('indexes by code point so astral characters stay intact', () => {
+    expect(highlightMatches('🎲 Go', [0])).toBe('<strong>🎲</strong> Go');
   });
 });

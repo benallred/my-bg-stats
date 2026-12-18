@@ -59,6 +59,9 @@ When using switch statements where hours is the default/fallthrough case, the or
 
 This allows hours to be the default while maintaining logical grouping of explicit cases.
 
+**"Most played" means all three metrics, in order:**
+Whenever games are ranked or tie-broken by how much they've been played (and no single metric was chosen by the user), compare hours, then sessions, then plays — never one metric alone. Compute the values from the plays (e.g. `getMetricValuesThroughYear`). See `metricTiebreak` in `app.js` and `createMostPlayedComparator` in `stats/game-helpers.js`.
+
 **Examples:**
 ```javascript
 // Correct ordering - variable declarations

@@ -45,6 +45,12 @@
                     <option value="plays">Plays</option>
                 </select>
             </div>
+
+            <div class="filter-group game-search">
+                <input type="search" id="game-search-input" placeholder="Search games…" autocomplete="off" spellcheck="false"
+                    role="combobox" aria-label="Search games" aria-autocomplete="list" aria-expanded="false" aria-controls="game-search-results">
+                <ul id="game-search-results" class="game-search-results" role="listbox" hidden></ul>
+            </div>
         </div>
         <div class="header-info-row">
             <span id="year-info-badge" class="year-info-badge" style="display: none;"></span>

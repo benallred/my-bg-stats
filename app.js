@@ -88,9 +88,11 @@ import {
   getDataTagGroups,
   AchievementType,
   getAchievements,
+  searchGames,
+  getLinkedBaseGame,
 } from './stats.js';
 
-import { escapeHtml, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon } from './formatting.js';
 import { tableColumnConfigs, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -642,6 +644,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Setup base metric filter
         setupBaseMetricFilter();
 
+        setupGameSearch();
+
         // Check for permalink parameters and restore state
         loadFromPermalink();
 
@@ -767,6 +771,112 @@ function setupYearFilter() {
 
         // Update URL when year changes
         updateURL();
+    });
+}
+
+const GAME_SEARCH_RESULT_LIMIT = 10;
+
+function setupGameSearch() {
+    const input = document.getElementById('game-search-input');
+    const list = document.getElementById('game-search-results');
+    let results = [];
+    let activeIndex = -1;
+    let openedModal = false;
+
+    const setActive = (index) => {
+        activeIndex = index;
+        list.querySelectorAll('[role="option"]').forEach((el, i) => {
+            const isActive = i === index;
+            el.classList.toggle('active', isActive);
+            el.setAttribute('aria-selected', String(isActive));
+            if (isActive) el.scrollIntoView({ block: 'nearest' });
+        });
+        if (index >= 0) {
+            input.setAttribute('aria-activedescendant', `game-search-option-${index}`);
+        } else {
+            input.removeAttribute('aria-activedescendant');
+        }
+    };
+
+    const close = () => {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        setActive(-1);
+    };
+
+    const render = () => {
+        results = searchGames(gameData.games, gameData.plays, input.value, GAME_SEARCH_RESULT_LIMIT);
+        if (!input.value.trim()) {
+            close();
+            return;
+        }
+        list.innerHTML = results.length === 0
+            ? '<li class="game-search-empty">No matching games</li>'
+            : results.map(({ game, matchedIndices }, i) => {
+                const thumb = game.thumbnailUrl
+                    ? `<img src="${game.thumbnailUrl}" alt="" class="game-search-thumb" />`
+                    : `<span class="game-search-thumb game-thumbnail-placeholder">${getGameInitials(game.name)}</span>`;
+                const year = game.year ? `<span class="game-search-year">${game.year}</span>` : '';
+                return `<li id="game-search-option-${i}" role="option" aria-selected="false" data-index="${i}">
+                    ${thumb}<span class="game-search-name">${highlightMatches(game.name, matchedIndices)}</span>${year}
+                </li>`;
+            }).join('');
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        setActive(results.length > 0 ? 0 : -1);
+    };
+
+    const select = (index) => {
+        const { game } = results[index];
+        const modalGame = ((game.isExpansion || game.isExpandalone) && getLinkedBaseGame(gameData.games, gameData.plays, game)) || game;
+        close();
+        input.blur();
+        openedModal = true;
+        openGameDetailModal(modalGame.id);
+    };
+
+    // Every way of closing a modal (×, backdrop, Esc, browser Back) goes through history.
+    window.addEventListener('popstate', () => {
+        if (!openedModal || isAnyModalOpen(new URLSearchParams(window.location.search))) return;
+        openedModal = false;
+        input.focus();
+    });
+
+    input.addEventListener('input', render);
+    input.addEventListener('focus', () => {
+        if (input.value.trim()) render();
+    });
+    input.addEventListener('blur', close);
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            e.stopPropagation();
+            if (!list.hidden) {
+                close();
+            } else {
+                input.value = '';
+                input.blur();
+            }
+            return;
+        }
+        if (list.hidden || results.length === 0) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActive((activeIndex + 1) % results.length);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActive((activeIndex - 1 + results.length) % results.length);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            select(activeIndex);
+        }
+    });
+
+    // mousedown, not click: keeps focus in the input so blur doesn't close the list first.
+    list.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const option = e.target.closest('[role="option"]');
+        if (option) select(parseInt(option.dataset.index));
     });
 }
 
@@ -6426,8 +6536,11 @@ function renderModals() {
         setImageModalState(params.get('photo'));
     }
 
-    const anyModalOpen = Boolean(infoModal || shelfGame || params.get('photo'));
-    document.body.classList.toggle('modal-open', anyModalOpen);
+    document.body.classList.toggle('modal-open', isAnyModalOpen(params));
+}
+
+function isAnyModalOpen(params) {
+    return Boolean(params.get('modal') || params.get('shelfGame') || params.get('photo'));
 }
 
 /**
