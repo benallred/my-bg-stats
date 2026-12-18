@@ -661,6 +661,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Update footer
         updateFooter();
+        setupClearLocalStorageButton();
 
         // Surface recent achievements (hidden feature)
         maybeShowRecentAchievementToasts();
@@ -6652,6 +6653,20 @@ function toggleHiddenFeatures(element) {
     updateDiagnosticsSection();
     updateCostAnalysisStats();
     updateValueClubsStats();
+    updateClearLocalStorageButton();
+}
+
+function updateClearLocalStorageButton() {
+    document.getElementById('clear-local-storage-btn').style.display = isHiddenEnabled() ? '' : 'none';
+}
+
+function setupClearLocalStorageButton() {
+    const button = document.getElementById('clear-local-storage-btn');
+    updateClearLocalStorageButton();
+    button.addEventListener('click', () => {
+        localStorage.clear();
+        location.reload();
+    });
 }
 
 /**

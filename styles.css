@@ -1321,6 +1321,22 @@ footer p {
     margin: 0.25rem 0;
 }
 
+.clear-local-storage-btn {
+    margin-bottom: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-primary);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.clear-local-storage-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     body {
