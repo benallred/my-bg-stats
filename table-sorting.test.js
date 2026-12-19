@@ -396,6 +396,19 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'shelf-of-shame', 'price', 'desc')[0].pricePaid).toBe(100);
     });
 
+    test('preorders sorts by all columns, oldest acquired first by default', () => {
+        const data = [
+            { game: { name: 'Canvas' }, copy: { acquisitionDate: '2024-05-05', acquiredFrom: 'Kickstarter', pricePaid: 80 } },
+            { game: { name: 'Azul' }, copy: { acquisitionDate: null, acquiredFrom: null, pricePaid: null } },
+            { game: { name: 'Bloom' }, copy: { acquisitionDate: '2025-04-20', acquiredFrom: 'Gamefound', pricePaid: 120 } },
+        ];
+        expect(sortTableData(data, 'preorders', null, null).map(d => d.game.name)).toEqual(['Azul', 'Canvas', 'Bloom']);
+        expect(sortTableData(data, 'preorders', 'name', 'asc')[0].game.name).toBe('Azul');
+        expect(sortTableData(data, 'preorders', 'from', 'desc')[0].game.name).toBe('Canvas');
+        expect(sortTableData(data, 'preorders', 'price', 'desc')[0].game.name).toBe('Bloom');
+        expect(sortTableData(data, 'preorders', 'price', 'asc')[0].game.name).toBe('Azul');
+    });
+
     test('bgg-entries sorts by all columns', () => {
         const data = [
             { name: 'Catan', type: 'boardgame', acquisitionDate: '2024-01-01' },

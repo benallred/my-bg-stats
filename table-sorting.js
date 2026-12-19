@@ -124,6 +124,12 @@ export const tableColumnConfigs = {
         { key: 'game', getValue: item => item.game.name, type: 'string' },
         { key: 'price', getValue: item => item.pricePaid, defaultDir: 'desc' },
     ],
+    'preorders': [
+        { key: 'name', getValue: item => item.game.name, type: 'string' },
+        { key: 'acquired', getValue: item => item.copy.acquisitionDate || '', type: 'string', defaultDir: 'asc' },
+        { key: 'from', getValue: item => item.copy.acquiredFrom || '', type: 'string' },
+        { key: 'price', getValue: item => item.copy.pricePaid ?? -1 },
+    ],
     'bgg-entries': [
         { key: 'name', getValue: item => item.name, type: 'string' },
         { key: 'type', getValue: item => item.type, type: 'string' },

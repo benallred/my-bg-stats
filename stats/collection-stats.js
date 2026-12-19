@@ -384,6 +384,19 @@ function getOwnedBaseGamesWithoutRating(games, plays) {
 }
 
 /**
+ * Get copies still awaiting delivery
+ * @param {Array} games - Array of game objects
+ * @returns {Array<{game: Object, copy: Object}>} one entry per preordered copy
+ */
+function getPreorderedCopies(games) {
+  return games.flatMap(game =>
+    game.copies
+      .filter(copy => copy.status.preordered)
+      .map(copy => ({ game, copy })),
+  );
+}
+
+/**
  * Get all acquisition years from game copies
  * @param {Array} games - Array of game objects
  * @returns {Array} sorted array of years
@@ -457,6 +470,7 @@ export {
   getOwnedGamesNeverPlayed,
   getOwnedBaseGamesMissingPricePaid,
   getOwnedBaseGamesWithoutRating,
+  getPreorderedCopies,
   getAllAcquisitionYears,
   getAvailableYears,
 };

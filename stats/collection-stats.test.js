@@ -12,6 +12,7 @@ import {
   getOwnedGamesNeverPlayed,
   getOwnedBaseGamesMissingPricePaid,
   getOwnedBaseGamesWithoutRating,
+  getPreorderedCopies,
   getAllAcquisitionYears,
   getAvailableYears,
 } from './collection-stats.js';
@@ -1146,6 +1147,27 @@ describe('Diagnostic Functions', () => {
 });
 
 describe('Year Functions', () => {
+  describe('getPreorderedCopies', () => {
+    test('returns one entry per preordered copy, owned or not, across game types', () => {
+      const pledge = { status: { owned: true, preordered: true }, acquisitionDate: '2025-04-20' };
+      const unownedPledge = { status: { owned: false, preordered: true }, acquisitionDate: '2026-11-18' };
+      const delivered = { status: { owned: true, preordered: false }, acquisitionDate: '2024-05-05' };
+      const baseGame = { id: 1, isBaseGame: true, copies: [pledge, delivered] };
+      const expansion = { id: 2, isExpansion: true, copies: [unownedPledge] };
+      const noCopies = { id: 3, isBaseGame: true, copies: [] };
+
+      expect(getPreorderedCopies([baseGame, expansion, noCopies])).toEqual([
+        { game: baseGame, copy: pledge },
+        { game: expansion, copy: unownedPledge },
+      ]);
+    });
+
+    test('returns empty array when nothing is preordered', () => {
+      const games = [{ id: 1, copies: [{ status: { owned: true, preordered: false } }] }];
+      expect(getPreorderedCopies(games)).toEqual([]);
+    });
+  });
+
   describe('getAllAcquisitionYears', () => {
     test('extracts acquisition years from games', () => {
       const years = getAllAcquisitionYears(typicalData.games);

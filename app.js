@@ -39,6 +39,7 @@ import {
   getOwnedGamesNeverPlayed,
   getOwnedBaseGamesMissingPricePaid,
   getOwnedBaseGamesWithoutRating,
+  getPreorderedCopies,
   getSuggestedGames,
   getHIndexBreakdown,
   getHourHIndexBreakdown,
@@ -1035,6 +1036,7 @@ function updateAllStats() {
         neverPlayedGames: getOwnedGamesNeverPlayed(gameData.games, gameData.plays, currentYear),
         missingPricePaidGames: getOwnedBaseGamesMissingPricePaid(gameData.games),
         unratedGames: getOwnedBaseGamesWithoutRating(gameData.games, gameData.plays),
+        preorderedCopies: getPreorderedCopies(gameData.games),
         dataTagGroups: getDataTagGroups(gameData.games),
         suggestedGames: getSuggestedGames(gameData.games, gameData.plays),
         dailySessionStats: getDailySessionStats(gameData.plays, currentYear),
@@ -1620,7 +1622,7 @@ function dataTagStatType(value) {
  * the cards would strand an open detail.
  */
 function renderDataTagCards() {
-    let previousCard = document.getElementById('unrated-games');
+    let previousCard = document.getElementById('preorders');
 
     getDataTagGroups(gameData.games).forEach(({ tag, value }) => {
         const statType = dataTagStatType(value);
@@ -1659,8 +1661,9 @@ function updateDiagnosticsSection() {
     const neverPlayedCard = document.getElementById('never-played');
     const missingPriceCard = document.getElementById('missing-price-paid');
     const unratedCard = document.getElementById('unrated-games');
+    const preordersCard = document.getElementById('preorders');
     const dataTagCards = Array.from(document.querySelectorAll('[data-data-tag]'));
-    const allCards = [unknownCard, neverPlayedCard, missingPriceCard, unratedCard, ...dataTagCards];
+    const allCards = [unknownCard, neverPlayedCard, missingPriceCard, unratedCard, preordersCard, ...dataTagCards];
 
     // Show/hide section based on hidden flag
     if (!isHiddenEnabled()) {
@@ -1677,6 +1680,7 @@ function updateDiagnosticsSection() {
     neverPlayedCard.querySelector('.widget__value').textContent = statsCache.neverPlayedGames.length;
     missingPriceCard.querySelector('.widget__value').textContent = statsCache.missingPricePaidGames.length;
     unratedCard.querySelector('.widget__value').textContent = statsCache.unratedGames.length;
+    preordersCard.querySelector('.widget__value').textContent = statsCache.preorderedCopies.length;
 
     dataTagCards.forEach(card => {
         const group = statsCache.dataTagGroups.find(g => g.tag === card.dataset.dataTag);
@@ -2929,6 +2933,12 @@ const statDetailHandlers = {
             createGameTable(detailContent, statsCache.unratedGames, ['Name', 'Year', 'Last Played'], { column: 'Last Played', direction: 'desc' });
         },
     },
+    'preorders': {
+        getTitle: () => 'Preorders',
+        render: (detailContent) => {
+            showPreorders(detailContent);
+        },
+    },
 };
 
 /**
@@ -3360,6 +3370,45 @@ function showBGGEntries(container) {
                     <td>${renderGameNameWithThumbnail(entry.displayGame)}</td>
                     <td>${entry.type}</td>
                     <td>${entry.acquisitionDate}</td>
+                </tr>
+            `).join('')}
+        </tbody>
+    `;
+    container.appendChild(table);
+}
+
+/**
+ * Show preordered copies table
+ */
+function showPreorders(container) {
+    const statType = 'preorders';
+
+    if (statsCache.preorderedCopies.length === 0) {
+        container.innerHTML = '<p>No preorders awaiting delivery.</p>';
+        return;
+    }
+
+    const sortedEntries = sortTableData(statsCache.preorderedCopies, statType, currentSortCol, currentSortDir);
+
+    const headerHtml = createSortableHeaderHtml(statType, [
+        { key: 'name', label: 'Name' },
+        { key: 'acquired', label: 'Acquired' },
+        { key: 'from', label: 'Acquired From' },
+        { key: 'price', label: 'Price' },
+    ], currentSortCol, currentSortDir);
+
+    const table = document.createElement('table');
+    table.innerHTML = `
+        <thead>
+            <tr>${headerHtml}</tr>
+        </thead>
+        <tbody>
+            ${sortedEntries.map(({ game, copy }) => `
+                <tr>
+                    <td>${renderGameNameWithThumbnail(game)}</td>
+                    <td>${copy.acquisitionDate || 'Unknown'}</td>
+                    <td>${copy.acquiredFrom ? escapeHtml(copy.acquiredFrom) : 'Unknown'}</td>
+                    <td>${copy.pricePaid !== null ? `$${copy.pricePaid.toFixed(2)}` : 'Unknown'}</td>
                 </tr>
             `).join('')}
         </tbody>
