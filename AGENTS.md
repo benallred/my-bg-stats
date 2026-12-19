@@ -348,18 +348,24 @@ Tests must NEVER make real HTTP requests to the BGG API (`api.geekdo.com`). Alwa
 
 ### Running Tests in Git Bash on Windows
 
-**Important**: Vitest's path resolution on Windows is sensitive to drive letter capitalization. You MUST use an explicit `cd` command before running Vitest:
+**Important**: Vitest's path resolution on Windows is sensitive to drive letter capitalization. You MUST `cd` to the project using an uppercase Windows drive path before running Vitest:
 
 ```bash
-# CORRECT - Always use explicit cd
+# CORRECT - explicit cd with an uppercase drive letter
+cd C:/path/to/project && npm run test:coverage
+
+# INCORRECT - Node.js may still see a lowercase drive letter
 cd /c/path/to/project && npm run test:coverage
 
-# INCORRECT - Will fail with "No test suite found" errors
+# INCORRECT - no explicit cd
 npm run test:coverage
 ```
 
+Failures show up as "No test suite found" or `TypeError: Cannot read properties of undefined (reading 'config')` in every test file.
+
 **Why this happens:**
-- Without the explicit `cd`, Node.js sees the path with lowercase drive letter (e.g., `c:\path\to\project`)
-- With the explicit `cd`, Node.js sees the path with uppercase drive letter (e.g., `C:\path\to\project`)
+- A shell started in `c:\path\to\project` passes the lowercase drive letter to Node.js
+- `cd /c/...` does not always correct it: in Claude Code's Bash tool, `process.cwd()` stays `c:\...` afterward
+- `cd C:/...` makes Node.js see the uppercase drive letter (`C:\path\to\project`)
 - Vitest's path resolution fails when the drive letter case doesn't match expectations
 - This is a known Vitest issue on Windows with path canonicalization
