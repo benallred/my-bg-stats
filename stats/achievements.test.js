@@ -334,7 +334,7 @@ describe('getIndexAchievements', () => {
 });
 
 describe('getValueClubAchievements', () => {
-  const valueGame = (id, pricePaid) => ({ id, isBaseGame: true, copies: [{ statusOwned: true, pricePaid }] });
+  const valueGame = (id, pricePaid) => ({ id, isBaseGame: true, copies: [{ status: { owned: true }, pricePaid }] });
 
   test('returns empty array for no plays', () => {
     expect(getValueClubAchievements([valueGame(1, 50)], [])).toEqual([]);
@@ -366,9 +366,9 @@ describe('getValueClubAchievements', () => {
 
   test('ignores games without a price, unowned games, and non-base games', () => {
     const games = [
-      { id: 1, isBaseGame: true, copies: [{ statusOwned: true, pricePaid: null }] }, // no price
-      { id: 2, isBaseGame: true, copies: [{ statusOwned: false, pricePaid: 10 }] },   // not owned
-      { id: 3, isBaseGame: false, copies: [{ statusOwned: true, pricePaid: 10 }] },   // not base game
+      { id: 1, isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: null }] }, // no price
+      { id: 2, isBaseGame: true, copies: [{ status: { owned: false }, pricePaid: 10 }] },   // not owned
+      { id: 3, isBaseGame: false, copies: [{ status: { owned: true }, pricePaid: 10 }] },   // not base game
     ];
     const plays = [
       ...Array.from({ length: 20 }, (_, i) => play(dayN(i), 30, '10:00:00', 1)),

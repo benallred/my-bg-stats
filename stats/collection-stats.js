@@ -33,7 +33,7 @@ function getTotalBGGEntries(games, year = null) {
           }
         } else {
           // No year: count only currently owned copies
-          if (copy.statusOwned === true) {
+          if (copy.status.owned === true) {
             totalCopies++;
           }
         }
@@ -278,7 +278,7 @@ function getGamesWithUnknownAcquisitionDate(games, year = null) {
     if (!game.copies || game.copies.length === 0) return false;
 
     // Check if any owned copy has unknown acquisition date
-    const ownedCopies = game.copies.filter(copy => copy.statusOwned === true);
+    const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
     if (ownedCopies.length === 0) return false;
 
     return ownedCopies.some(copy => !copy.acquisitionDate);
@@ -328,7 +328,7 @@ function getOwnedBaseGamesMissingPricePaid(games) {
     if (!game.copies || game.copies.length === 0) return false;
 
     // Get owned copies
-    const ownedCopies = game.copies.filter(copy => copy.statusOwned === true);
+    const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
     if (ownedCopies.length === 0) return false;
 
     // Check if any owned copy is missing price paid
@@ -365,7 +365,7 @@ function getOwnedBaseGamesWithoutRating(games, plays) {
     if (!game.copies || game.copies.length === 0) return false;
 
     // Get owned copies
-    const ownedCopies = game.copies.filter(copy => copy.statusOwned === true);
+    const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
     if (ownedCopies.length === 0) return false;
 
     // Check if game has no rating

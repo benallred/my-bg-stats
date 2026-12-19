@@ -28,7 +28,7 @@ import {
  * @returns {number|null} Total price paid or null if no price data
  */
 function getGamePricePaid(game) {
-  const ownedCopies = game.copies.filter((copy) => copy.statusOwned === true);
+  const ownedCopies = game.copies.filter((copy) => copy.status.owned === true);
 
   let totalPricePaid = 0;
   let hasPriceData = false;
@@ -68,7 +68,7 @@ function getTotalCost(games, year = null) {
 
     // Get owned copies, filtered by acquisition year if specified
     let relevantCopies = game.copies.filter(
-      (copy) => copy.statusOwned === true
+      (copy) => copy.status.owned === true
     );
     if (year) {
       relevantCopies = relevantCopies.filter((copy) =>
@@ -368,7 +368,7 @@ function getCostPerMetricStats(games, plays, metric, year = null) {
         // Check if any owned copy was acquired in or before the year
         const hasRelevantCopy = game.copies.some(
           (copy) =>
-            copy.statusOwned === true &&
+            copy.status.owned === true &&
             wasCopyAcquiredInOrBeforeYear(copy, year)
         );
         if (!hasRelevantCopy) return;
@@ -455,7 +455,7 @@ function getShelfOfShame(games, plays, year = null) {
 
     // Get owned copies, filtered by acquisition year if specified
     let relevantCopies = game.copies.filter(
-      (copy) => copy.statusOwned === true
+      (copy) => copy.status.owned === true
     );
     if (year) {
       relevantCopies = relevantCopies.filter((copy) =>

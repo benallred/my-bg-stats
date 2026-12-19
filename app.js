@@ -105,7 +105,7 @@ function getGameAcquisitionDate(game) {
   if (!game.copies || game.copies.length === 0) return null;
 
   // Prefer first owned copy, fallback to first copy
-  const ownedCopy = game.copies.find(copy => copy.statusOwned === true);
+  const ownedCopy = game.copies.find(copy => copy.status.owned === true);
   if (ownedCopy) {
     return ownedCopy.acquisitionDate || null;
   }
@@ -3271,7 +3271,7 @@ function showBGGEntries(container) {
                         });
                     }
                 } else {
-                    if (copy.statusOwned === true) {
+                    if (copy.status.owned === true) {
                         entries.push({
                             gameId: game.id,
                             game,

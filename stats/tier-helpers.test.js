@@ -11,7 +11,7 @@ import { getMetricValueFromPlayData } from './play-helpers.js';
 // getGamePricePaid helper for ValueClub tests (mirrors value-stats.js implementation)
 // Note: Assumes game passes valueClubGameFilter (has owned copies)
 function getGamePricePaid(game) {
-  const ownedCopies = game.copies.filter(copy => copy.statusOwned === true);
+  const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
   let totalPricePaid = 0;
   let hasPriceData = false;
   ownedCopies.forEach(copy => {
@@ -548,7 +548,7 @@ describe('tier helpers with ValueClub (descending)', () => {
   // Helper for value club value calculation
   const getValueClubValue = (game, playData, metric) => {
     if (!game.copies) return null;
-    const ownedCopies = game.copies.filter(c => c.statusOwned === true);
+    const ownedCopies = game.copies.filter(c => c.status.owned === true);
     if (ownedCopies.length === 0) return null;
 
     let totalPrice = 0;
@@ -570,8 +570,8 @@ describe('tier helpers with ValueClub (descending)', () => {
 
   test('countGamesInTier works with descending tiers', () => {
     const games = [
-      { id: 1, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, copies: [{ statusOwned: true, pricePaid: 100 }] },
+      { id: 1, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, copies: [{ status: { owned: true }, pricePaid: 100 }] },
     ];
     const plays = [
       // Game 1: 10 plays = $5/play (in $5 club)
@@ -595,8 +595,8 @@ describe('tier helpers with ValueClub (descending)', () => {
 
   test('getNewTierGames sorts ascending for descending tiers', () => {
     const games = [
-      { id: 1, copies: [{ statusOwned: true, pricePaid: 40 }] },
-      { id: 2, copies: [{ statusOwned: true, pricePaid: 45 }] },
+      { id: 1, copies: [{ status: { owned: true }, pricePaid: 40 }] },
+      { id: 2, copies: [{ status: { owned: true }, pricePaid: 45 }] },
     ];
     const plays = [
       // Game 1: 10 plays = $4/play
@@ -624,7 +624,7 @@ describe('tier helpers with ValueClub (descending)', () => {
 
   test('getSkippedTierCount works with descending tiers', () => {
     const games = [
-      { id: 1, copies: [{ statusOwned: true, pricePaid: 25 }] },
+      { id: 1, copies: [{ status: { owned: true }, pricePaid: 25 }] },
     ];
     const plays = [
       // Game had 2 plays in 2022 ($12.50/play, above $5 club)

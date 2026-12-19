@@ -78,7 +78,7 @@ describe('wasGameAcquiredInOrBeforeYear', () => {
   });
 
   test('returns false when game has no acquisition date', () => {
-    const game = { copies: [{ statusOwned: true }] };
+    const game = { copies: [{ status: { owned: true } }] };
     expect(wasGameAcquiredInOrBeforeYear(game, 2021)).toBe(false);
   });
 
@@ -121,7 +121,7 @@ describe('getGameAcquisitionDate', () => {
   });
 
   test('returns null when no copies have acquisition date', () => {
-    const game = { copies: [{ statusOwned: true }, { statusOwned: false }] };
+    const game = { copies: [{ status: { owned: true } }, { status: { owned: false } }] };
     expect(getGameAcquisitionDate(game)).toBeNull();
   });
 
@@ -138,9 +138,9 @@ describe('getGameAcquisitionDate', () => {
   test('ignores copies without acquisition dates', () => {
     const game = {
       copies: [
-        { statusOwned: true },
+        { status: { owned: true } },
         { acquisitionDate: '2021-06-15' },
-        { statusOwned: false },
+        { status: { owned: false } },
       ],
     };
     expect(getGameAcquisitionDate(game)).toBe('2021-06-15');

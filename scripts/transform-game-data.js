@@ -40,12 +40,12 @@ function getEarliestOwnedCopy(copies) {
 
   // Filter to owned copies with acquisition dates
   const ownedCopies = copies.filter(copy =>
-    copy.statusOwned && copy.acquisitionDate
+    copy.status.owned && copy.acquisitionDate
   );
 
   if (ownedCopies.length === 0) {
     // No owned copies with dates - try owned copies without dates
-    const ownedWithoutDates = copies.filter(copy => copy.statusOwned);
+    const ownedWithoutDates = copies.filter(copy => copy.status.owned);
     return ownedWithoutDates.length > 0 ? ownedWithoutDates[0].copyId : null;
   }
 
@@ -80,7 +80,7 @@ function selectGameRating(copies) {
   }
 
   // Multiple copies with ratings - prefer owned copies
-  const ownedWithRating = copiesWithRating.filter(copy => copy.statusOwned);
+  const ownedWithRating = copiesWithRating.filter(copy => copy.status.owned);
 
   // Choose from owned if any, otherwise from all with rating
   const candidates = ownedWithRating.length > 0 ? ownedWithRating : copiesWithRating;
@@ -99,7 +99,7 @@ function selectGameRating(copies) {
 /**
  * Extracts copy metadata from a game's copies array.
  * @param {Array} copies - Array of copy objects from BG Stats
- * @returns {Array} Array of copy objects with acquisitionDate and statusOwned
+ * @returns {Array} Array of copy objects with acquisitionDate and status
  */
 function extractCopyMetadata(copies) {
   const result = [];
@@ -148,7 +148,9 @@ function extractCopyMetadata(copies) {
         copyId: copy.uuid || null,
         versionName: copy.versionName || null,
         acquisitionDate: copyAcquisitionDate,
-        statusOwned: copy.statusOwned === true,
+        status: {
+          owned: copy.statusOwned === true,
+        },
         pricePaid: pricePaid,
         currency: currency,
         publicComment: publicComment,

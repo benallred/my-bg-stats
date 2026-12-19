@@ -211,9 +211,9 @@ describe('getPlayedRatingBreakdown - play-weighted rating', () => {
 describe('getCollectionRatingBreakdown', () => {
   test('returns average rating of owned base games', () => {
     const games = [
-      { id: 1, name: 'Game A', rating: 8, isBaseGame: true, copies: [{ statusOwned: true, acquisitionDate: '2021-05-15' }] },
-      { id: 2, name: 'Game B', rating: 6, isBaseGame: true, copies: [{ statusOwned: true, acquisitionDate: '2022-03-01' }] },
-      { id: 3, name: 'Game C', rating: 10, isBaseGame: true, copies: [{ statusOwned: true, acquisitionDate: '2020-01-10' }] },
+      { id: 1, name: 'Game A', rating: 8, isBaseGame: true, copies: [{ status: { owned: true }, acquisitionDate: '2021-05-15' }] },
+      { id: 2, name: 'Game B', rating: 6, isBaseGame: true, copies: [{ status: { owned: true }, acquisitionDate: '2022-03-01' }] },
+      { id: 3, name: 'Game C', rating: 10, isBaseGame: true, copies: [{ status: { owned: true }, acquisitionDate: '2020-01-10' }] },
     ];
 
     const result = getCollectionRatingBreakdown(games);
@@ -226,7 +226,7 @@ describe('getCollectionRatingBreakdown', () => {
 
   test('includes acquisition date in gameRatings', () => {
     const games = [
-      { id: 1, name: 'Game A', rating: 8, isBaseGame: true, copies: [{ statusOwned: true, acquisitionDate: '2021-05-15' }] },
+      { id: 1, name: 'Game A', rating: 8, isBaseGame: true, copies: [{ status: { owned: true }, acquisitionDate: '2021-05-15' }] },
     ];
 
     const result = getCollectionRatingBreakdown(games);
@@ -236,8 +236,8 @@ describe('getCollectionRatingBreakdown', () => {
 
   test('excludes non-base games', () => {
     const games = [
-      { id: 1, name: 'Base Game', rating: 8, isBaseGame: true, copies: [{ statusOwned: true }] },
-      { id: 2, name: 'Expansion', rating: 9, isBaseGame: false, copies: [{ statusOwned: true }] },
+      { id: 1, name: 'Base Game', rating: 8, isBaseGame: true, copies: [{ status: { owned: true } }] },
+      { id: 2, name: 'Expansion', rating: 9, isBaseGame: false, copies: [{ status: { owned: true } }] },
     ];
 
     const result = getCollectionRatingBreakdown(games);
@@ -248,8 +248,8 @@ describe('getCollectionRatingBreakdown', () => {
 
   test('excludes unowned games when year is null', () => {
     const games = [
-      { id: 1, name: 'Owned', rating: 8, isBaseGame: true, copies: [{ statusOwned: true }] },
-      { id: 2, name: 'Not Owned', rating: 6, isBaseGame: true, copies: [{ statusOwned: false }] },
+      { id: 1, name: 'Owned', rating: 8, isBaseGame: true, copies: [{ status: { owned: true } }] },
+      { id: 2, name: 'Not Owned', rating: 6, isBaseGame: true, copies: [{ status: { owned: false } }] },
     ];
 
     const result = getCollectionRatingBreakdown(games, null);
@@ -274,8 +274,8 @@ describe('getCollectionRatingBreakdown', () => {
 
   test('handles games without ratings', () => {
     const games = [
-      { id: 1, name: 'Rated', rating: 8, isBaseGame: true, copies: [{ statusOwned: true }] },
-      { id: 2, name: 'Unrated', rating: null, isBaseGame: true, copies: [{ statusOwned: true }] },
+      { id: 1, name: 'Rated', rating: 8, isBaseGame: true, copies: [{ status: { owned: true } }] },
+      { id: 2, name: 'Unrated', rating: null, isBaseGame: true, copies: [{ status: { owned: true } }] },
     ];
 
     const result = getCollectionRatingBreakdown(games);
@@ -287,7 +287,7 @@ describe('getCollectionRatingBreakdown', () => {
 
   test('returns null average when no rated games', () => {
     const games = [
-      { id: 1, name: 'Unrated', rating: null, isBaseGame: true, copies: [{ statusOwned: true }] },
+      { id: 1, name: 'Unrated', rating: null, isBaseGame: true, copies: [{ status: { owned: true } }] },
     ];
 
     const result = getCollectionRatingBreakdown(games);
@@ -314,8 +314,8 @@ describe('getCollectionRatingBreakdown', () => {
         rating: 8,
         isBaseGame: true,
         copies: [
-          { statusOwned: true, acquisitionDate: '2022-06-15' },
-          { statusOwned: true, acquisitionDate: '2021-03-10' },
+          { status: { owned: true }, acquisitionDate: '2022-06-15' },
+          { status: { owned: true }, acquisitionDate: '2021-03-10' },
         ],
       },
     ];

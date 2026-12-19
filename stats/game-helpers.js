@@ -11,7 +11,7 @@ import { getMetricValuesThroughYear } from './play-helpers.js';
  */
 function isGameOwned(game) {
   if (!game.copies || game.copies.length === 0) return false;
-  return game.copies.some(copy => copy.statusOwned === true);
+  return game.copies.some(copy => copy.status.owned === true);
 }
 
 /**

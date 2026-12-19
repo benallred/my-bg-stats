@@ -81,19 +81,19 @@ describe('getTotalCost', () => {
         id: 1,
         name: 'Unknown Price Game',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: null }],
+        copies: [{ status: { owned: true }, pricePaid: null }],
       },
       {
         id: 2,
         name: 'Expensive Game',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 100 }],
+        copies: [{ status: { owned: true }, pricePaid: 100 }],
       },
       {
         id: 3,
         name: 'Cheap Game',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 20 }],
+        copies: [{ status: { owned: true }, pricePaid: 20 }],
       },
     ];
     const result = getTotalCost(games);
@@ -128,19 +128,19 @@ describe('getTotalCost', () => {
         id: 1,
         name: 'Expansion',
         isBaseGame: false,
-        copies: [{ statusOwned: true, pricePaid: 30 }],
+        copies: [{ status: { owned: true }, pricePaid: 30 }],
       },
       {
         id: 2,
         name: 'Expandalone',
         isBaseGame: false,
-        copies: [{ statusOwned: true, pricePaid: 40 }],
+        copies: [{ status: { owned: true }, pricePaid: 40 }],
       },
       {
         id: 3,
         name: 'Base Game',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 50 }],
+        copies: [{ status: { owned: true }, pricePaid: 50 }],
       },
     ];
     const result = getTotalCost(games);
@@ -156,8 +156,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 20 },
-        { statusOwned: false, pricePaid: 15 },
+        { status: { owned: true }, pricePaid: 20 },
+        { status: { owned: false }, pricePaid: 15 },
       ],
     }];
     const result = getTotalCost(games);
@@ -171,8 +171,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 20 },
-        { statusOwned: true, pricePaid: 15 },
+        { status: { owned: true }, pricePaid: 20 },
+        { status: { owned: true }, pricePaid: 15 },
       ],
     }];
     const result = getTotalCost(games);
@@ -186,7 +186,7 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: null },
+        { status: { owned: true }, pricePaid: null },
       ],
     }];
     const result = getTotalCost(games);
@@ -201,7 +201,7 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true },
+        { status: { owned: true } },
       ],
     }];
     const result = getTotalCost(games);
@@ -215,7 +215,7 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: '' },
+        { status: { owned: true }, pricePaid: '' },
       ],
     }];
     const result = getTotalCost(games);
@@ -229,8 +229,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: '2023-01-15' },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2024-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-01-15' },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2024-06-01' },
       ],
     }];
     const result = getTotalCost(games, null);
@@ -243,8 +243,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: '2023-01-15' },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2024-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-01-15' },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2024-06-01' },
       ],
     }];
     const result = getTotalCost(games, 2024);
@@ -258,7 +258,7 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: '2023-01-15' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-01-15' },
       ],
     }];
     const result = getTotalCost(games, 2024);
@@ -272,8 +272,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: null },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2024-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: null },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2024-06-01' },
       ],
     }];
     const result = getTotalCost(games, 2024);
@@ -286,8 +286,8 @@ describe('getTotalCost', () => {
       name: 'Test Game',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: null },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2024-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: null },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2024-06-01' },
       ],
     }];
     const result = getTotalCost(games, null);
@@ -301,7 +301,7 @@ describe('getTotalCost', () => {
         name: 'Game With Price',
         isBaseGame: true,
         copies: [
-          { statusOwned: true, pricePaid: 30, acquisitionDate: '2024-01-15' },
+          { status: { owned: true }, pricePaid: 30, acquisitionDate: '2024-01-15' },
         ],
       },
       {
@@ -309,7 +309,7 @@ describe('getTotalCost', () => {
         name: 'Game Without Price',
         isBaseGame: true,
         copies: [
-          { statusOwned: true, pricePaid: null, acquisitionDate: '2024-06-01' },
+          { status: { owned: true }, pricePaid: null, acquisitionDate: '2024-06-01' },
         ],
       },
     ];
@@ -369,7 +369,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Short Play Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 1 }],
+      copies: [{ status: { owned: true }, pricePaid: 1 }],
     }];
     // 12 minutes = 0.2 hours, without cap would be $1/0.2 = $5/hour
     // With cap, should be $1/hour (price paid), which is in the $1 tier (range $0.50-$1)
@@ -411,7 +411,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Unplayed Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = []; // No plays at all
     const result = getValueClubGames(games, plays, Metric.HOURS, ValueClub.FIVE_DOLLAR);
@@ -423,7 +423,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Zero Duration Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     // Play with 0 duration - has play data but 0 hours
     const plays = [
@@ -438,7 +438,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 600 }, // 10 hours = $5/hour
@@ -453,7 +453,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 540 }, // 9 hours = $5.56/hour
@@ -467,7 +467,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     // Plays across multiple years - 5 hours in 2022, 5 hours in 2023
     const plays = [
@@ -487,7 +487,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     // 5 hours in 2023, 5 hours in 2024
     const plays = [
@@ -508,7 +508,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 300 },
@@ -524,7 +524,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 20 }],
+      copies: [{ status: { owned: true }, pricePaid: 20 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $2/hour
@@ -539,7 +539,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 30 }],
+      copies: [{ status: { owned: true }, pricePaid: 30 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $3/hour
@@ -553,7 +553,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 8 }],
+      copies: [{ status: { owned: true }, pricePaid: 8 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $0.80/hour
@@ -568,7 +568,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 5 }],
+      copies: [{ status: { owned: true }, pricePaid: 5 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $0.50/hour
@@ -583,7 +583,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 6 }],
+      copies: [{ status: { owned: true }, pricePaid: 6 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $0.60/hour
@@ -597,7 +597,7 @@ describe('getValueClubGames', () => {
       id: 1,
       name: 'Best Value Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 2 }],
+      copies: [{ status: { owned: true }, pricePaid: 2 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $0.20/hour
@@ -616,7 +616,7 @@ describe('calculateValueClubIncrease', () => {
       id: 1,
       name: 'No Price Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: null }],
+      copies: [{ status: { owned: true }, pricePaid: null }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 },
@@ -630,7 +630,7 @@ describe('calculateValueClubIncrease', () => {
       id: 1,
       name: 'Zero Hours Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 0 }, // Zero hours
@@ -644,7 +644,7 @@ describe('calculateValueClubIncrease', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 300 }, // 5 hours
@@ -662,7 +662,7 @@ describe('calculateValueClubIncrease', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 600 }, // Already in club by end of 2022
@@ -685,13 +685,13 @@ describe('calculateValueClubIncrease', () => {
         id: 1,
         name: 'Game 1',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 50 }],
+        copies: [{ status: { owned: true }, pricePaid: 50 }],
       },
       {
         id: 2,
         name: 'Game 2',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 50 }],
+        copies: [{ status: { owned: true }, pricePaid: 50 }],
       },
     ];
     const plays = [
@@ -709,7 +709,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 300 }, // 5 hours
@@ -725,7 +725,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 600 }, // Already in club by end of 2022
@@ -739,7 +739,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 300 }, // 5 hours in 2022
@@ -758,13 +758,13 @@ describe('getNewValueClubGames', () => {
         id: 1,
         name: 'Game 1',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 50 }],
+        copies: [{ status: { owned: true }, pricePaid: 50 }],
       },
       {
         id: 2,
         name: 'Game 2',
         isBaseGame: true,
-        copies: [{ statusOwned: true, pricePaid: 30 }],
+        copies: [{ status: { owned: true }, pricePaid: 30 }],
       },
     ];
     const plays = [
@@ -781,7 +781,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 100 }],
+      copies: [{ status: { owned: true }, pricePaid: 100 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // 10 hours = $10/hour (not in club)
@@ -795,7 +795,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 600 }, // 10 hours by end of 2022
@@ -811,7 +811,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 600 }, // First plays in 2023
@@ -826,7 +826,7 @@ describe('getNewValueClubGames', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 25 }],
+      copies: [{ status: { owned: true }, pricePaid: 25 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -851,7 +851,7 @@ describe('getSkippedValueClubCount', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 6000 }, // 100 hours = $0.50/hour
@@ -866,7 +866,7 @@ describe('getSkippedValueClubCount', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       // No plays in 2022 (cost would be infinite/undefined)
@@ -882,7 +882,7 @@ describe('getSkippedValueClubCount', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 300 }, // 5 hours = $10/hour
@@ -898,7 +898,7 @@ describe('getSkippedValueClubCount', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 50 }],
+      copies: [{ status: { owned: true }, pricePaid: 50 }],
     }];
     const plays = [
       { gameId: 1, date: '2022-06-15', durationMin: 600 }, // 10 hours = $5/hour (in club)
@@ -919,7 +919,7 @@ describe('getSkippedValueClubCount', () => {
       id: 1,
       name: 'Test Game',
       isBaseGame: true,
-      copies: [{ statusOwned: true, pricePaid: 25 }],
+      copies: [{ status: { owned: true }, pricePaid: 25 }],
     }];
     // 25 plays in 2023, each 1 hour, different days = $1/hour, $1/session, $1/play
     const plays = [];
@@ -960,9 +960,9 @@ describe('getCostPerMetricStats', () => {
 
   test('calculates median correctly for odd number of games', () => {
     const games = [
-      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 20 }] },
-      { id: 3, name: 'Game3', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 20 }] },
+      { id: 3, name: 'Game3', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },  // $10/hr
@@ -975,8 +975,8 @@ describe('getCostPerMetricStats', () => {
 
   test('calculates median correctly for even number of games', () => {
     const games = [
-      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 20 }] },
+      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 20 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },  // $10/hr
@@ -988,8 +988,8 @@ describe('getCostPerMetricStats', () => {
 
   test('calculates gameAverage correctly', () => {
     const games = [
-      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },  // $10/hr
@@ -1001,8 +1001,8 @@ describe('getCostPerMetricStats', () => {
 
   test('calculates overallRate correctly', () => {
     const games = [
-      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },   // 1 hr
@@ -1032,7 +1032,7 @@ describe('getCostPerMetricStats', () => {
   });
 
   test('respects year filter (cumulative through year)', () => {
-    const games = [{ id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] }];
+    const games = [{ id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] }];
     const plays = [
       { gameId: 1, date: '2022-01-01', durationMin: 60 },
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1052,7 +1052,7 @@ describe('getCostPerMetricStats', () => {
   });
 
   test('caps costPerMetric at pricePaid when metric < 1', () => {
-    const games = [{ id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] }];
+    const games = [{ id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] }];
     const plays = [{ gameId: 1, date: '2023-01-01', durationMin: 12 }]; // 0.2 hours
     const result = getCostPerMetricStats(games, plays, Metric.HOURS);
     // Without cap: $10/0.2 = $50/hr, With cap: $10 (pricePaid)
@@ -1061,8 +1061,8 @@ describe('getCostPerMetricStats', () => {
 
   test('excludes unowned games', () => {
     const games = [
-      { id: 1, name: 'Owned', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'NotOwned', isBaseGame: true, copies: [{ statusOwned: false, pricePaid: 30 }] },
+      { id: 1, name: 'Owned', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'NotOwned', isBaseGame: true, copies: [{ status: { owned: false }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1075,8 +1075,8 @@ describe('getCostPerMetricStats', () => {
 
   test('excludes expansions and expandalones', () => {
     const games = [
-      { id: 1, name: 'Base', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'Expansion', isBaseGame: false, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Base', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'Expansion', isBaseGame: false, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1089,8 +1089,8 @@ describe('getCostPerMetricStats', () => {
 
   test('excludes games with no price data', () => {
     const games = [
-      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'NoPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: null }] },
+      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'NoPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: null }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1103,8 +1103,8 @@ describe('getCostPerMetricStats', () => {
 
   test('includes unplayed games with costPerMetric = pricePaid', () => {
     const games = [
-      { id: 1, name: 'Played', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'Unplayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Played', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'Unplayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1121,8 +1121,8 @@ describe('getCostPerMetricStats', () => {
 
   test('includes games with zero metric value (zero duration plays) with costPerMetric = pricePaid', () => {
     const games = [
-      { id: 1, name: 'HasHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'ZeroHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'HasHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'ZeroHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },
@@ -1138,8 +1138,8 @@ describe('getCostPerMetricStats', () => {
 
   test('unplayed games with year filter use acquisition date filter', () => {
     const games = [
-      { id: 1, name: 'OldUnplayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 2, name: 'NewUnplayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30, acquisitionDate: '2024-06-01' }] },
+      { id: 1, name: 'OldUnplayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 2, name: 'NewUnplayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30, acquisitionDate: '2024-06-01' }] },
     ];
     const plays = [];
 
@@ -1155,8 +1155,8 @@ describe('getCostPerMetricStats', () => {
 
   test('unplayed games sort by costPerMetric (their pricePaid) alongside played games', () => {
     const games = [
-      { id: 1, name: 'Played', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 100 }] },
-      { id: 2, name: 'Unplayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
+      { id: 1, name: 'Played', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 100 }] },
+      { id: 2, name: 'Unplayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 600 }, // 10 hours = $10/hour
@@ -1173,8 +1173,8 @@ describe('getCostPerMetricStats', () => {
 
   test('secondary sort by hours > sessions > plays when costPerMetric is equal', () => {
     const games = [
-      { id: 1, name: 'LowHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'HighHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
+      { id: 1, name: 'LowHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'HighHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-01-01', durationMin: 60 },  // 1 hour = $10/hr
@@ -1190,8 +1190,8 @@ describe('getCostPerMetricStats', () => {
 
   test('secondary sort breaks tie by current metric first', () => {
     const games = [
-      { id: 1, name: 'LowerMetric', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'HigherMetric', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 20 }] },
+      { id: 1, name: 'LowerMetric', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'HigherMetric', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 20 }] },
     ];
     const plays = [
       // LowerMetric: 1 hour = $10/hr
@@ -1208,8 +1208,8 @@ describe('getCostPerMetricStats', () => {
 
   test('secondary sort breaks tie by hours when current metric is equal', () => {
     const games = [
-      { id: 1, name: 'FewerHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'MoreHours', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
+      { id: 1, name: 'FewerHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'MoreHours', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
     ];
     const plays = [
       // FewerHours: 5 sessions, 1 hour total = $2/session
@@ -1234,8 +1234,8 @@ describe('getCostPerMetricStats', () => {
 
   test('secondary sort breaks tie by sessions when current metric and hours are equal', () => {
     const games = [
-      { id: 1, name: 'FewerSessions', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'MoreSessions', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
+      { id: 1, name: 'FewerSessions', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'MoreSessions', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
     ];
     const plays = [
       // FewerSessions: 1 hour, 1 session, 1 play = $10/hr
@@ -1253,8 +1253,8 @@ describe('getCostPerMetricStats', () => {
 
   test('secondary sort breaks tie by plays when current metric, hours, and sessions are equal', () => {
     const games = [
-      { id: 1, name: 'FewerPlays', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
-      { id: 2, name: 'MorePlays', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 10 }] },
+      { id: 1, name: 'FewerPlays', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
+      { id: 2, name: 'MorePlays', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
     ];
     const plays = [
       // FewerPlays: 1 hour, 1 session, 1 play
@@ -1281,8 +1281,8 @@ describe('getShelfOfShame', () => {
 
   test('only includes base games', () => {
     const games = [
-      { id: 1, name: 'Base', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'Expansion', isBaseGame: false, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Base', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'Expansion', isBaseGame: false, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [];
     const result = getShelfOfShame(games, plays);
@@ -1292,8 +1292,8 @@ describe('getShelfOfShame', () => {
 
   test('only includes owned games', () => {
     const games = [
-      { id: 1, name: 'Owned', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'NotOwned', isBaseGame: true, copies: [{ statusOwned: false, pricePaid: 30 }] },
+      { id: 1, name: 'Owned', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'NotOwned', isBaseGame: true, copies: [{ status: { owned: false }, pricePaid: 30 }] },
     ];
     const plays = [];
     const result = getShelfOfShame(games, plays);
@@ -1303,8 +1303,8 @@ describe('getShelfOfShame', () => {
 
   test('only includes games with price data', () => {
     const games = [
-      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'NoPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: null }] },
+      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'NoPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: null }] },
     ];
     const plays = [];
     const result = getShelfOfShame(games, plays);
@@ -1314,8 +1314,8 @@ describe('getShelfOfShame', () => {
 
   test('excludes played games (ever)', () => {
     const games = [
-      { id: 1, name: 'Unplayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'Played', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Unplayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'Played', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [{ gameId: 2, date: '2020-01-01', durationMin: 60 }]; // Played ever
     const result = getShelfOfShame(games, plays);
@@ -1325,8 +1325,8 @@ describe('getShelfOfShame', () => {
 
   test('calculates totalCost correctly', () => {
     const games = [
-      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
-      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30 }] },
+      { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
+      { id: 2, name: 'Game2', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30 }] },
     ];
     const plays = [];
     const result = getShelfOfShame(games, plays);
@@ -1339,8 +1339,8 @@ describe('getShelfOfShame', () => {
       name: 'MultiCopy',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30 },
-        { statusOwned: true, pricePaid: 20 },
+        { status: { owned: true }, pricePaid: 30 },
+        { status: { owned: true }, pricePaid: 20 },
       ],
     }];
     const plays = [];
@@ -1350,7 +1350,7 @@ describe('getShelfOfShame', () => {
   });
 
   test('returns empty results when no shelf of shame games', () => {
-    const games = [{ id: 1, name: 'Played', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] }];
+    const games = [{ id: 1, name: 'Played', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] }];
     const plays = [{ gameId: 1, date: '2023-01-01', durationMin: 60 }];
     const result = getShelfOfShame(games, plays);
     expect(result.totalCost).toBe(0);
@@ -1360,9 +1360,9 @@ describe('getShelfOfShame', () => {
 
   test('sorts games by pricePaid descending', () => {
     const games = [
-      { id: 1, name: 'Cheap', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 20 }] },
-      { id: 2, name: 'Expensive', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 100 }] },
-      { id: 3, name: 'Medium', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50 }] },
+      { id: 1, name: 'Cheap', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 20 }] },
+      { id: 2, name: 'Expensive', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 100 }] },
+      { id: 3, name: 'Medium', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50 }] },
     ];
     const plays = [];
     const result = getShelfOfShame(games, plays);
@@ -1372,7 +1372,7 @@ describe('getShelfOfShame', () => {
   });
 
   test('filters plays through year when year provided', () => {
-    const games = [{ id: 1, name: 'Game', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] }];
+    const games = [{ id: 1, name: 'Game', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] }];
     // Play in 2024 - game should be on shelf of shame for 2023
     const plays = [{ gameId: 1, date: '2024-01-01', durationMin: 60 }];
     const result2023 = getShelfOfShame(games, plays, 2023);
@@ -1385,8 +1385,8 @@ describe('getShelfOfShame', () => {
 
   test('filters by acquisition year when year provided', () => {
     const games = [
-      { id: 1, name: 'OldGame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 2, name: 'NewGame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
+      { id: 1, name: 'OldGame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 2, name: 'NewGame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
     ];
     const plays = [];
 
@@ -1402,8 +1402,8 @@ describe('getShelfOfShame', () => {
 
   test('excludes games with no acquisition date when year filter is set', () => {
     const games = [
-      { id: 1, name: 'HasDate', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2022-01-01' }] },
-      { id: 2, name: 'NoDate', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30, acquisitionDate: null }] },
+      { id: 1, name: 'HasDate', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2022-01-01' }] },
+      { id: 2, name: 'NoDate', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30, acquisitionDate: null }] },
     ];
     const plays = [];
 
@@ -1422,8 +1422,8 @@ describe('getShelfOfShame', () => {
       name: 'MultiCopy',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: '2020-01-01' },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2023-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: '2020-01-01' },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2023-06-01' },
       ],
     }];
     const plays = [];
@@ -1453,8 +1453,8 @@ describe('getShelfOfShameChanges', () => {
 
   test('identifies games newly added to shame (acquired this year, unplayed)', () => {
     const games = [
-      { id: 1, name: 'OldShame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 2, name: 'NewShame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
+      { id: 1, name: 'OldShame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 2, name: 'NewShame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1466,7 +1466,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('identifies games exited from shame (played this year) with metric values', () => {
     const games = [
-      { id: 1, name: 'PlayedOff', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 1, name: 'PlayedOff', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-06-15', durationMin: 60 },
@@ -1484,8 +1484,8 @@ describe('getShelfOfShameChanges', () => {
 
   test('handles both additions and exits in same year', () => {
     const games = [
-      { id: 1, name: 'PlayedOff', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 2, name: 'NewShame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
+      { id: 1, name: 'PlayedOff', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 2, name: 'NewShame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-06-01' }] },
     ];
     const plays = [{ gameId: 1, date: '2023-06-15', durationMin: 60 }];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1498,7 +1498,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('game played in previous year does not appear as exited', () => {
     const games = [
-      { id: 1, name: 'AlreadyPlayed', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 1, name: 'AlreadyPlayed', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
     ];
     const plays = [{ gameId: 1, date: '2022-06-15', durationMin: 60 }];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1511,7 +1511,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('game that stays on shame does not appear in either list', () => {
     const games = [
-      { id: 1, name: 'StillOnShame', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 1, name: 'StillOnShame', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1523,7 +1523,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('excludes expansions and expandalones', () => {
     const games = [
-      { id: 1, name: 'Expansion', isBaseGame: false, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
+      { id: 1, name: 'Expansion', isBaseGame: false, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1534,7 +1534,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('excludes unowned games', () => {
     const games = [
-      { id: 1, name: 'Unowned', isBaseGame: true, copies: [{ statusOwned: false, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
+      { id: 1, name: 'Unowned', isBaseGame: true, copies: [{ status: { owned: false }, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1545,7 +1545,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('excludes games without price data', () => {
     const games = [
-      { id: 1, name: 'NoPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: null, acquisitionDate: '2023-01-01' }] },
+      { id: 1, name: 'NoPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: null, acquisitionDate: '2023-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1556,7 +1556,7 @@ describe('getShelfOfShameChanges', () => {
 
   test('includes games with valid price data', () => {
     const games = [
-      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
+      { id: 1, name: 'HasPrice', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1571,8 +1571,8 @@ describe('getShelfOfShameChanges', () => {
       name: 'MultiCopy',
       isBaseGame: true,
       copies: [
-        { statusOwned: true, pricePaid: 30, acquisitionDate: '2023-01-01' },
-        { statusOwned: true, pricePaid: 20, acquisitionDate: '2023-06-01' },
+        { status: { owned: true }, pricePaid: 30, acquisitionDate: '2023-01-01' },
+        { status: { owned: true }, pricePaid: 20, acquisitionDate: '2023-06-01' },
       ],
     }];
     const plays = [];
@@ -1584,9 +1584,9 @@ describe('getShelfOfShameChanges', () => {
 
   test('sorts new shame games alphabetically', () => {
     const games = [
-      { id: 1, name: 'Catan', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 20, acquisitionDate: '2023-01-01' }] },
-      { id: 2, name: 'Azul', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 80, acquisitionDate: '2023-01-01' }] },
-      { id: 3, name: 'Brass', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
+      { id: 1, name: 'Catan', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 20, acquisitionDate: '2023-01-01' }] },
+      { id: 2, name: 'Azul', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 80, acquisitionDate: '2023-01-01' }] },
+      { id: 3, name: 'Brass', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2023-01-01' }] },
     ];
     const plays = [];
     const result = getShelfOfShameChanges(games, plays, 2023);
@@ -1599,9 +1599,9 @@ describe('getShelfOfShameChanges', () => {
 
   test('sorts cleared games alphabetically', () => {
     const games = [
-      { id: 1, name: 'Catan', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 2, name: 'Azul', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
-      { id: 3, name: 'Brass', isBaseGame: true, copies: [{ statusOwned: true, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 1, name: 'Catan', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 2, name: 'Azul', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
+      { id: 3, name: 'Brass', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 50, acquisitionDate: '2020-01-01' }] },
     ];
     const plays = [
       { gameId: 1, date: '2023-06-01', durationMin: 60 },

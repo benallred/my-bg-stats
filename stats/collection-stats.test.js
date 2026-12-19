@@ -824,7 +824,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: true,
           isExpansion: false,
           isExpandalone: false,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01', pricePaid: null }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01', pricePaid: null }],
         },
         {
           id: 2,
@@ -832,7 +832,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: true,
           isExpansion: false,
           isExpandalone: false,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01', pricePaid: 39.99 }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01', pricePaid: 39.99 }],
         },
       ];
       const result = getOwnedBaseGamesMissingPricePaid(testGames);
@@ -848,7 +848,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: false,
           isExpansion: false,
           isExpandalone: true,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01', pricePaid: null }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01', pricePaid: null }],
         },
       ];
       const result = getOwnedBaseGamesMissingPricePaid(testGames);
@@ -863,7 +863,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: true,
           isExpansion: false,
           isExpandalone: false,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01', pricePaid: '' }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01', pricePaid: '' }],
         },
       ];
       const result = getOwnedBaseGamesMissingPricePaid(testGames);
@@ -892,7 +892,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: true,
           isExpansion: false,
           isExpandalone: false,
-          copies: [{ statusOwned: false, pricePaid: null }],
+          copies: [{ status: { owned: false }, pricePaid: null }],
         },
       ];
       const result = getOwnedBaseGamesMissingPricePaid(testGames);
@@ -910,7 +910,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01' }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01' }],
         },
         {
           id: 2,
@@ -919,7 +919,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: 7,
-          copies: [{ statusOwned: true, acquisitionDate: '2023-01-01' }],
+          copies: [{ status: { owned: true }, acquisitionDate: '2023-01-01' }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -936,7 +936,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: true,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -952,7 +952,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: true,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -967,7 +967,7 @@ describe('Diagnostic Functions', () => {
           isBaseGame: true,
           isExpansion: false,
           isExpandalone: false,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -983,7 +983,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: 0,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -1014,7 +1014,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: false }],
+          copies: [{ status: { owned: false } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -1035,7 +1035,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
         {
           id: 2,
@@ -1044,7 +1044,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const plays = [
@@ -1065,7 +1065,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const plays = [
@@ -1085,7 +1085,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
         {
           id: 2,
@@ -1094,7 +1094,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const result = getOwnedBaseGamesWithoutRating(testGames, []);
@@ -1112,7 +1112,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
         {
           id: 2,
@@ -1121,7 +1121,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
         {
           id: 3,
@@ -1130,7 +1130,7 @@ describe('Diagnostic Functions', () => {
           isExpansion: false,
           isExpandalone: false,
           rating: null,
-          copies: [{ statusOwned: true }],
+          copies: [{ status: { owned: true } }],
         },
       ];
       const plays = [

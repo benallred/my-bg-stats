@@ -780,7 +780,7 @@ function getSuggestedGames(games, plays) {
   gamePlayData.forEach((data) => {
     const game = data.game;
     // Note: game.copies is guaranteed to exist here because isGameOwned filters out games without copies
-    const ownedCopies = game.copies.filter(c => c.statusOwned === true);
+    const ownedCopies = game.copies.filter(c => c.status.owned === true);
     let totalPricePaid = 0;
     let hasPriceData = false;
 

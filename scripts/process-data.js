@@ -36,12 +36,12 @@ fs.writeFileSync(OUTPUT_FILE, JSON.stringify(outputData, null, 2));
 
 // Helper functions for statistics
 function isGameOwned(game) {
-  return game.copies && game.copies.length > 0 && game.copies.some(copy => copy.statusOwned === true);
+  return game.copies && game.copies.length > 0 && game.copies.some(copy => copy.status.owned === true);
 }
 
 function hasUnknownAcquisitionDate(game) {
   if (!game.copies || game.copies.length === 0) return false;
-  const ownedCopies = game.copies.filter(copy => copy.statusOwned === true);
+  const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
   if (ownedCopies.length === 0) return false;
   return ownedCopies.some(copy => !copy.acquisitionDate);
 }
