@@ -245,6 +245,82 @@ describe('process-data.js transformation logic', () => {
       const output = await processData(fixtureWithWhitespace);
       expect(output.games[0].copies[0].publicComment).toBeNull();
     });
+
+    test('extracts inventoryDate and trimmed acquiredFrom from metaData JSON', async () => {
+      const fixture = {
+        ...minimalFixture,
+        games: [{
+          ...minimalFixture.games[0],
+          copies: [{
+            uuid: 'test-uuid',
+            statusOwned: true,
+            metaData: '{"AcquisitionDate":"2024-05-05","InventoryDate":"2025-03-05","AcquiredFrom":" Kickstarter "}',
+          }],
+        }],
+      };
+
+      const output = await processData(fixture);
+      expect(output.games[0].copies[0].inventoryDate).toBe('2025-03-05');
+      expect(output.games[0].copies[0].acquiredFrom).toBe('Kickstarter');
+    });
+
+    test('handles missing or whitespace-only inventoryDate and acquiredFrom as null', async () => {
+      const fixture = {
+        ...minimalFixture,
+        games: [{
+          ...minimalFixture.games[0],
+          copies: [
+            {
+              uuid: 'missing',
+              statusOwned: true,
+              metaData: '{}',
+            },
+            {
+              uuid: 'blank',
+              statusOwned: true,
+              metaData: '{"InventoryDate":"","AcquiredFrom":"   "}',
+            },
+          ],
+        }],
+      };
+
+      const output = await processData(fixture);
+      output.games[0].copies.forEach(copy => {
+        expect(copy.inventoryDate).toBeNull();
+        expect(copy.acquiredFrom).toBeNull();
+      });
+    });
+
+    test('extracts owned and preordered status flags', async () => {
+      const fixture = {
+        ...minimalFixture,
+        games: [{
+          ...minimalFixture.games[0],
+          copies: [
+            {
+              uuid: 'owned-preordered',
+              statusOwned: true,
+              statusPreordered: true,
+              metaData: '{}',
+            },
+            {
+              uuid: 'no-flags',
+              metaData: '{}',
+            },
+          ],
+        }],
+      };
+
+      const output = await processData(fixture);
+      expect(output.games[0].copies[0].status).toEqual({
+        owned: true,
+        preordered: true,
+      });
+      expect(output.games[0].copies[1].status).toEqual({
+        owned: false,
+        preordered: false,
+      });
+    });
   });
 
   describe('Game Rating', () => {

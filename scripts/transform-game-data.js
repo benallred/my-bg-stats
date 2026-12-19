@@ -99,7 +99,7 @@ function selectGameRating(copies) {
 /**
  * Extracts copy metadata from a game's copies array.
  * @param {Array} copies - Array of copy objects from BG Stats
- * @returns {Array} Array of copy objects with acquisitionDate and status
+ * @returns {Array} Array of copy objects with dates, source, and status
  */
 function extractCopyMetadata(copies) {
   const result = [];
@@ -107,6 +107,8 @@ function extractCopyMetadata(copies) {
   if (copies && copies.length > 0) {
     copies.forEach(copy => {
       let copyAcquisitionDate = null;
+      let inventoryDate = null;
+      let acquiredFrom = null;
       let pricePaid = null;
       let currency = null;
       let rating = null;
@@ -117,6 +119,15 @@ function extractCopyMetadata(copies) {
           const metadata = JSON.parse(copy.metaData);
           if (metadata.AcquisitionDate) {
             copyAcquisitionDate = metadata.AcquisitionDate; // Already in YYYY-MM-DD format
+          }
+          if (metadata.InventoryDate) {
+            inventoryDate = metadata.InventoryDate;
+          }
+          if (metadata.AcquiredFrom) {
+            const trimmed = metadata.AcquiredFrom.trim();
+            if (trimmed) {
+              acquiredFrom = trimmed;
+            }
           }
           if (metadata.PricePaid) {
             const price = parseFloat(metadata.PricePaid);
@@ -148,8 +159,11 @@ function extractCopyMetadata(copies) {
         copyId: copy.uuid || null,
         versionName: copy.versionName || null,
         acquisitionDate: copyAcquisitionDate,
+        inventoryDate: inventoryDate,
+        acquiredFrom: acquiredFrom,
         status: {
           owned: copy.statusOwned === true,
+          preordered: copy.statusPreordered === true,
         },
         pricePaid: pricePaid,
         currency: currency,

@@ -171,8 +171,11 @@ Each game in `data.json` includes:
 Each copy includes:
 - `copyId`: Unique identifier for the copy
 - `acquisitionDate`: Date acquired (YYYY-MM-DD)
+- `inventoryDate`: Date the copy arrived (YYYY-MM-DD, null if not recorded)
+- `acquiredFrom`: Where the copy was acquired (null if not recorded)
 - `status`: Collection status flags
   - `owned`: Whether the copy is currently owned
+  - `preordered`: Whether the copy is still awaiting delivery
 - `pricePaid`: Purchase price (number, null if not recorded)
 - `currency`: Currency code (e.g., "USD", "EUR", null if not recorded)
 
