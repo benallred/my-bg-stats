@@ -804,7 +804,6 @@ function setupYearFilter() {
     yearSelect.addEventListener('change', (e) => {
         currentYear = e.target.value === 'all' ? null : parseInt(e.target.value);
         updateYearInfoBadge();
-        updateHeaderScrollMargin();
         updateSectionVisibility();
         updateAllStats();
 
@@ -6887,27 +6886,18 @@ function updateFooter() {
 }
 
 /**
- * Update the scroll margin CSS variable based on current header height
- */
-function updateHeaderScrollMargin() {
-    const header = document.querySelector('header');
-    requestAnimationFrame(() => {
-        const height = header.offsetHeight;
-        document.documentElement.style.setProperty('--header-scroll-margin', `${height + 4}px`);
-    });
-}
-
-/**
- * Setup sticky header shadow effect on scroll
+ * Setup sticky header shadow effect on scroll, and keep the scroll margin CSS variable matched to the header height
  */
 function setupStickyHeader() {
     const header = document.querySelector('header');
 
-    // Capture initial height for scroll progress calculation and scroll margin
+    new ResizeObserver(() => {
+        document.documentElement.style.setProperty('--header-scroll-margin', `${header.offsetHeight + 4}px`);
+    }).observe(header);
+
     let initialHeight = 0;
     requestAnimationFrame(() => {
         initialHeight = header.offsetHeight;
-        updateHeaderScrollMargin();
     });
 
     window.addEventListener('scroll', () => {
