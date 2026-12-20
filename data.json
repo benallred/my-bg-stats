@@ -525,6 +525,39 @@
       "typicalPlayTimeMinutes": null
     },
     {
+      "id": 660,
+      "name": "Baba Is You: The Board Game",
+      "bggId": 475492,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "c0a3f48a-dd6c-499d-8687-7f7f397f6bb8",
+          "versionName": null,
+          "acquisitionDate": "2026-10-08",
+          "inventoryDate": null,
+          "acquiredFrom": "Kickstarter",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/QtWtX8uogiigdjlTWF84ZQ__small/img/8a8M7GgFVrSi1OpYLqnQ8yD0Qjg=/fit-in/200x150/filters:strip_icc()/pic9722035.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/QtWtX8uogiigdjlTWF84ZQ__original/img/yaZoJCv8H1T8vTk58qMPNSQVSAE=/0x0/filters:format(jpeg)/pic9722035.jpg",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 204,
       "name": "Bad Beets",
       "bggId": 175458,
@@ -3807,7 +3840,7 @@
           "copyId": "de38a814-3a58-4730-a2cf-0ad9a24a3da5",
           "versionName": null,
           "acquisitionDate": "2023-07-18",
-          "inventoryDate": null,
+          "inventoryDate": "2023-09-11",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -3920,7 +3953,7 @@
           "copyId": "558e8728-e913-42f9-be75-4fe8ab2cac11",
           "versionName": null,
           "acquisitionDate": "2020-11-11",
-          "inventoryDate": null,
+          "inventoryDate": "2020-12-25",
           "acquiredFrom": "Amazon",
           "status": {
             "owned": true,
@@ -4025,7 +4058,7 @@
           "copyId": "78f86c37-5496-43a2-9190-3b0757beaca6",
           "versionName": null,
           "acquisitionDate": "2020-11-11",
-          "inventoryDate": null,
+          "inventoryDate": "2020-12-25",
           "acquiredFrom": "Amazon",
           "status": {
             "owned": true,
@@ -4487,6 +4520,39 @@
       "typicalPlayTimeMinutes": 48
     },
     {
+      "id": 667,
+      "name": "Dale of Merchants 1: The Extraordinary Guild",
+      "bggId": 480089,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "0f26d340-2444-48ac-b4e8-13ea10bbb213",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/XzLOcMpRyPaBcRoSGgPsKw__small/img/8YACc2GlD1RRfMjceKY5IFIMqUA=/fit-in/200x150/filters:strip_icc()/pic9822084.png",
+      "coverUrl": "https://cf.geekdo-images.com/XzLOcMpRyPaBcRoSGgPsKw__original/img/CgGKc-AgaVCz2jQJSXhklL5pjjU=/0x0/filters:format(png)/pic9822084.png",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 52,
       "name": "Dale of Merchants 2",
       "bggId": 191597,
@@ -4525,6 +4591,39 @@
       "typicalPlayTimeMinutes": null
     },
     {
+      "id": 663,
+      "name": "Dale of Merchants 2: The Era of Trade Masters",
+      "bggId": 480212,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "fee5e17c-0a07-4d2e-885a-8d058982d7d7",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/TSkcKV-zQYFdlr98C2jzpw__small/img/Zs4AN524SEajwCOzTvjKcuFZPHg=/fit-in/200x150/filters:strip_icc()/pic9822085.png",
+      "coverUrl": "https://cf.geekdo-images.com/TSkcKV-zQYFdlr98C2jzpw__original/img/y-LulSARe5s90b-yxaKnnqhbJy0=/0x0/filters:format(png)/pic9822085.png",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 252,
       "name": "Dale of Merchants 3",
       "bggId": 299452,
@@ -4560,6 +4659,138 @@
       "thumbnailUrl": "https://cf.geekdo-images.com/6Raxf5KpYBRwLD3nphwwJA__thumb/img/VdpHib4ieHrBvs0rj7k6TDDLSnY=/fit-in/200x150/filters:strip_icc()/pic5245872.jpg",
       "coverUrl": "https://cf.geekdo-images.com/6Raxf5KpYBRwLD3nphwwJA__original/img/-XQj6ZLhcfQ4ULYF0RZb1XDs3fg=/0x0/filters:format(jpeg)/pic5245872.jpg",
       "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 662,
+      "name": "Dale of Merchants 3: The Grand Continental Railway",
+      "bggId": 480213,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "ce850a8d-55f0-40da-af3d-168e4df48440",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": null,
+      "coverUrl": null,
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 664,
+      "name": "Dale of Merchants 4: The Golden Opportunity",
+      "bggId": 480272,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "08003fc2-c31d-4e3b-8eb2-59f8c3cdc79b",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": null,
+      "coverUrl": null,
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 666,
+      "name": "Dale of Merchants 5: The Trash and the Treasure",
+      "bggId": 480650,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "002a5108-b01b-4320-9fa9-ef9f20e71137",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": null,
+      "coverUrl": null,
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 665,
+      "name": "Dale of Merchants 6: The Everlasting Market",
+      "bggId": 480811,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "94aebe64-8a3a-4a54-a1ed-57149ed0abba",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-24",
+          "inventoryDate": null,
+          "acquiredFrom": "Gamefound",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": null,
+      "coverUrl": null,
+      "expansionIds": [],
       "typicalPlayTimeMinutes": null
     },
     {
@@ -8195,7 +8426,7 @@
           "copyId": "b5d7d0dd-9edd-4d90-ad83-3652405de829",
           "versionName": "English/Spanish/French/German Kickstarter edition",
           "acquisitionDate": null,
-          "inventoryDate": null,
+          "inventoryDate": "2024-01-16",
           "acquiredFrom": "Intertextual Cardboard Experience",
           "status": {
             "owned": true,
@@ -8230,7 +8461,7 @@
           "copyId": "62e5ea9f-bbfd-4573-9426-554ac031863b",
           "versionName": null,
           "acquisitionDate": null,
-          "inventoryDate": null,
+          "inventoryDate": "2024-01-16",
           "acquiredFrom": "Intertextual Cardboard Experience",
           "status": {
             "owned": true,
@@ -8744,7 +8975,7 @@
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
-            "preordered": false
+            "preordered": true
           },
           "pricePaid": null,
           "currency": null,
@@ -9682,7 +9913,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -9715,7 +9946,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -9748,7 +9979,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -9781,7 +10012,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -9817,7 +10048,7 @@
           "copyId": "42a9ed7c-7320-42bb-bce6-62e3d582ed9f",
           "versionName": null,
           "acquisitionDate": "2023-10-11",
-          "inventoryDate": null,
+          "inventoryDate": "2023-12-21",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -11236,7 +11467,7 @@
           "copyId": "cd75e591-fcab-4472-ab46-22d01cac0bf0",
           "versionName": null,
           "acquisitionDate": "2020-10-14",
-          "inventoryDate": null,
+          "inventoryDate": "2020-12-25",
           "acquiredFrom": "Amazon",
           "status": {
             "owned": true,
@@ -11274,7 +11505,7 @@
           "copyId": "285b8ac3-34bf-475d-95bc-3b52d3dd14b8",
           "versionName": null,
           "acquisitionDate": "2021-05-25",
-          "inventoryDate": null,
+          "inventoryDate": "2021-12-25",
           "acquiredFrom": "Amazon",
           "status": {
             "owned": true,
@@ -11309,7 +11540,7 @@
           "copyId": "0953a25e-6cc7-4e00-8d00-f87174379196",
           "versionName": null,
           "acquisitionDate": "2021-12-17",
-          "inventoryDate": null,
+          "inventoryDate": "2021-12-25",
           "acquiredFrom": "GeekMarket",
           "status": {
             "owned": true,
@@ -11781,7 +12012,7 @@
           "copyId": "6c069b45-fcbe-4fe3-85c5-edab9e54b1ff",
           "versionName": null,
           "acquisitionDate": "2023-08-11",
-          "inventoryDate": null,
+          "inventoryDate": "2023-09-11",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -12583,6 +12814,39 @@
       "typicalPlayTimeMinutes": 27
     },
     {
+      "id": 658,
+      "name": "Onryō: First Seal",
+      "bggId": 477447,
+      "year": 2026,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "017cd4fa-963c-4488-b5bc-b39d87a108f9",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-09-16",
+          "inventoryDate": null,
+          "acquiredFrom": "Kickstarter",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/fIyiG4FGL6Z1neD-reInlQ__small/img/kfsuXCGsOjjZl8usnwkal-gNm1k=/fit-in/200x150/filters:strip_icc()/pic9785917.png",
+      "coverUrl": "https://cf.geekdo-images.com/fIyiG4FGL6Z1neD-reInlQ__original/img/vpskGKavFcFxF_E-rgPCQh7cnCg=/0x0/filters:format(png)/pic9785917.png",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 616,
       "name": "Orapa Mine",
       "bggId": 424152,
@@ -12987,6 +13251,39 @@
       "typicalPlayTimeMinutes": 63
     },
     {
+      "id": 659,
+      "name": "Party House: The Deckbuilding Game",
+      "bggId": 475493,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "54f606ea-44b8-4fe0-a785-59d4fc9af0d6",
+          "versionName": null,
+          "acquisitionDate": "2026-10-08",
+          "inventoryDate": null,
+          "acquiredFrom": "Kickstarter",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/NJl3152fQfJVrOJSAbmVLQ__small/img/RtNg_i4vlS0AsMXIr0iH8MCH4pg=/fit-in/200x150/filters:strip_icc()/pic9723405.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/NJl3152fQfJVrOJSAbmVLQ__original/img/mJMjD1mCsGZFRxMCFPwhY-LqPg8=/0x0/filters:format(jpeg)/pic9723405.jpg",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 449,
       "name": "Patchwork: Jogakbo",
       "bggId": 163412,
@@ -13141,7 +13438,7 @@
           "copyId": "7123fbff-2834-4eee-9ca9-15b1b7ed42e9",
           "versionName": null,
           "acquisitionDate": "2023-02-19",
-          "inventoryDate": null,
+          "inventoryDate": "2024-04-03",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -13769,7 +14066,7 @@
           "copyId": "5b8499c6-1536-4dab-8deb-3b62259b9249",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13804,7 +14101,7 @@
           "copyId": "33e77c6d-195a-4e59-a87b-fe095aeae973",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13839,7 +14136,7 @@
           "copyId": "fa2ddd50-56c8-46b5-920a-2e1776c8a740",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13874,7 +14171,7 @@
           "copyId": "53c0d066-f128-4706-a24b-6fb7b4c0e26d",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13909,7 +14206,7 @@
           "copyId": "d363c06a-cf76-4a71-942f-0d6e03b2690a",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13944,7 +14241,7 @@
           "copyId": "84540d40-a3af-4550-9719-a6166dc9fc57",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -13979,7 +14276,7 @@
           "copyId": "b0ac3aa3-a279-4057-a006-b2ef775fca70",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14087,7 +14384,7 @@
           "copyId": "1508459b-4d23-49f3-b82f-5d2f34a41ca7",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14122,7 +14419,7 @@
           "copyId": "c663fe49-585b-43a4-971d-cd844fe63be0",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14157,7 +14454,7 @@
           "copyId": "6934b0e7-8508-4528-84fa-94c31f47687d",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14192,7 +14489,7 @@
           "copyId": "6e874119-3257-460d-8eac-d89e6d163e07",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14227,7 +14524,7 @@
           "copyId": "a859e551-25f6-4656-84df-693f156da439",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14262,7 +14559,7 @@
           "copyId": "00e003a1-d044-4c8c-8c8d-643e5220e9a9",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14297,7 +14594,7 @@
           "copyId": "ac5f88a6-d70f-4180-97dc-fa82f5e988c2",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14332,7 +14629,7 @@
           "copyId": "c5ad867c-55f3-40e1-bc33-995c1af8fb22",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14367,7 +14664,7 @@
           "copyId": "25d26b06-0808-4ea3-a30e-60a27d8afbf5",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14402,7 +14699,7 @@
           "copyId": "4b7b68b7-7c40-4174-825c-e6a48e7ec559",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14437,7 +14734,7 @@
           "copyId": "9218b921-7318-473a-b769-987677ac3024",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14472,7 +14769,7 @@
           "copyId": "0da39d34-3d80-44f5-a954-111d473adf00",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14540,7 +14837,7 @@
           "copyId": "71f95dec-30f7-4561-bddc-f062c0821400",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14575,7 +14872,7 @@
           "copyId": "66ff7ddb-9d94-4edc-ac2f-c947c698fdf5",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14610,7 +14907,7 @@
           "copyId": "94f92ee8-13fa-4b71-a470-3205fe620058",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14645,7 +14942,7 @@
           "copyId": "bfdb9d12-1f3f-4d20-a286-3c4d3f2d0261",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14680,7 +14977,7 @@
           "copyId": "361efbd1-62a2-4c75-874c-5df3fc813047",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14715,7 +15012,7 @@
           "copyId": "86c7b916-931f-4ea2-b598-a96a84c64aad",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14750,7 +15047,7 @@
           "copyId": "438ab1ef-5eec-4195-bfa5-3fbfc093cc68",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14785,7 +15082,7 @@
           "copyId": "f6ebfba1-11a8-45f3-9c1d-edea7c8d6d1a",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14820,7 +15117,7 @@
           "copyId": "86720702-8d9b-41ec-9703-6bc6c13f6039",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14855,7 +15152,7 @@
           "copyId": "d541f4c2-eaa1-4c6d-a540-82afd9190059",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14890,7 +15187,7 @@
           "copyId": "9f20e23c-e5a2-451f-a399-217f121516c3",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14925,7 +15222,7 @@
           "copyId": "10b0683b-01b7-48bc-92a5-478bd039b061",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14960,7 +15257,7 @@
           "copyId": "697ee482-a4e3-477c-9c11-73edd751db06",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -14995,7 +15292,7 @@
           "copyId": "e89f1014-cf29-4d45-bad8-532686ee0a05",
           "versionName": null,
           "acquisitionDate": "2021-04-13",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-16",
           "acquiredFrom": "Gamefound",
           "status": {
             "owned": true,
@@ -15452,7 +15749,7 @@
           "copyId": "93db8ed9-9557-45e5-b21e-5855bae151f5",
           "versionName": null,
           "acquisitionDate": "2023-02-19",
-          "inventoryDate": null,
+          "inventoryDate": "2024-04-03",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -15488,7 +15785,7 @@
           "copyId": "34edb700-da82-4213-bde6-05afcb7668ca",
           "versionName": null,
           "acquisitionDate": "2023-02-19",
-          "inventoryDate": null,
+          "inventoryDate": "2024-04-03",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -15523,7 +15820,7 @@
           "copyId": "5c2edeea-6d15-48f3-914c-e3ade873e546",
           "versionName": null,
           "acquisitionDate": "2023-02-19",
-          "inventoryDate": null,
+          "inventoryDate": "2024-04-03",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -15559,7 +15856,7 @@
           "copyId": "7b4280eb-8601-46d8-87ce-91da98d4379f",
           "versionName": null,
           "acquisitionDate": "2023-02-19",
-          "inventoryDate": null,
+          "inventoryDate": "2024-04-03",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -15595,8 +15892,8 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": true,
-            "preordered": false
+            "owned": false,
+            "preordered": true
           },
           "pricePaid": null,
           "currency": null,
@@ -15878,7 +16175,7 @@
           "copyId": "ac37619f-a692-4b26-8be1-d9cd349855b1",
           "versionName": null,
           "acquisitionDate": "2023-10-10",
-          "inventoryDate": null,
+          "inventoryDate": "2023-12-21",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -16120,8 +16417,43 @@
       ],
       "thumbnailUrl": "https://cf.geekdo-images.com/PQzVclEoOQ_wr4e1V86kxA__thumb/img/cpmsSDagE5RvQ1ERXl-fMJIaUUg=/fit-in/200x150/filters:strip_icc()/pic8157856.png",
       "coverUrl": "https://cf.geekdo-images.com/PQzVclEoOQ_wr4e1V86kxA__original/img/KXOf1hP1cIJQLabKhZulWP-e9wI=/0x0/filters:format(png)/pic8157856.png",
-      "expansionIds": [],
+      "expansionIds": [
+        661
+      ],
       "typicalPlayTimeMinutes": 75
+    },
+    {
+      "id": 661,
+      "name": "Slay the Spire: The Board Game – Downfall",
+      "bggId": 454971,
+      "year": 2027,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "33154e6c-f118-46bc-9a50-d73b4eb6809b",
+          "versionName": "English collector's edition",
+          "acquisitionDate": "2026-04-07",
+          "inventoryDate": null,
+          "acquiredFrom": "Kickstarter",
+          "status": {
+            "owned": false,
+            "preordered": true
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/6hxVUNPb8yDYn2mS_GfN7Q__small/img/0RVVV07syvCpO1hmcK0MZxfL5Ko=/fit-in/200x150/filters:strip_icc()/pic9126329.png",
+      "coverUrl": "https://cf.geekdo-images.com/6hxVUNPb8yDYn2mS_GfN7Q__original/img/S4avmSvZMnc02nRVga_L_R6DsG4=/0x0/filters:format(png)/pic9126329.png",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
     },
     {
       "id": 567,
@@ -16184,8 +16516,8 @@
           "inventoryDate": null,
           "acquiredFrom": "Gamefound",
           "status": {
-            "owned": true,
-            "preordered": false
+            "owned": false,
+            "preordered": true
           },
           "pricePaid": null,
           "currency": null,
@@ -16411,7 +16743,7 @@
           "copyId": "52304ded-4648-4fa3-9338-daf65b47bf07",
           "versionName": null,
           "acquisitionDate": "2023-08-11",
-          "inventoryDate": null,
+          "inventoryDate": "2023-09-11",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -17509,15 +17841,15 @@
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
-            "preordered": false
+            "preordered": true
           },
           "pricePaid": null,
           "currency": null,
           "publicComment": null
         }
       ],
-      "thumbnailUrl": "https://cf.geekdo-images.com/1Zq6B7YRCWRG0X5u_UGMlw__previewthumb/img/VWC1qrZuuHibLgkghP4TEhUHlvw=/fit-in/300x320/filters:strip_icc()/pic9711510.png",
-      "coverUrl": "https://cf.geekdo-images.com/1Zq6B7YRCWRG0X5u_UGMlw__original/img/-0fBE-aDJW8hXCu7mu8at7STCLA=/0x0/filters:format(png)/pic9711510.png",
+      "thumbnailUrl": "https://cf.geekdo-images.com/1Zq6B7YRCWRG0X5u_UGMlw__small/img/IgdY2E5MRJ1qWlPPIXtwxn9gcys=/fit-in/200x150/filters:strip_icc()/pic9711510.png",
+      "coverUrl": "https://cf.geekdo-images.com/1Zq6B7YRCWRG0X5u_UGMlw__small/img/IgdY2E5MRJ1qWlPPIXtwxn9gcys=/fit-in/200x150/filters:strip_icc()/pic9711510.png",
       "expansionIds": [],
       "typicalPlayTimeMinutes": null
     },
@@ -19216,7 +19548,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": 10.35,
@@ -20038,7 +20370,7 @@
           "copyId": "b2ff281b-92ce-4226-8bf0-b64fd4fbdb92",
           "versionName": null,
           "acquisitionDate": "2023-11-23",
-          "inventoryDate": null,
+          "inventoryDate": "2023-12-21",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -20498,7 +20830,7 @@
           "copyId": "c7aca66a-ea1d-4f08-9f7c-86f67b065bb3",
           "versionName": null,
           "acquisitionDate": "2023-11-21",
-          "inventoryDate": null,
+          "inventoryDate": "2023-12-21",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -20696,7 +21028,7 @@
           "copyId": "dad78083-e2e3-450b-a21a-33803ebfd560",
           "versionName": null,
           "acquisitionDate": "2023-10-05",
-          "inventoryDate": null,
+          "inventoryDate": "2023-12-21",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -21601,7 +21933,7 @@
           "copyId": "a2edc938-b866-4588-80b5-f573ce6ccde7",
           "versionName": null,
           "acquisitionDate": "2023-12-22",
-          "inventoryDate": null,
+          "inventoryDate": "2024-02-20",
           "acquiredFrom": "Kickstarter",
           "status": {
             "owned": true,
@@ -22840,6 +23172,76 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18 15:59:59",
+      "durationMin": 8,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18 15:42:33",
+      "durationMin": 8,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18 15:38:38",
+      "durationMin": 4,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18 15:27:37",
+      "durationMin": 11,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-18",
+      "timestamp": "2026-12-18 15:20:24",
+      "durationMin": 7,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 312,
       "copyId": null,
@@ -57570,5 +57972,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-17T20:19:42.000Z"
+  "generatedAt": "2026-12-18T22:59:59.000Z"
 }
