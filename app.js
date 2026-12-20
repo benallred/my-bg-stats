@@ -2410,6 +2410,9 @@ function renderGameDetailModal(gameId) {
     if (acquisitionDate) {
         dateRows.push({ label: 'Acquired', value: formatDateWithYear(acquisitionDate) });
     }
+    if (arrivalDate && arrivalDate !== acquisitionDate) {
+        dateRows.push({ label: 'Arrived', value: formatDateWithYear(arrivalDate) });
+    }
     if (firstPlayDate) {
         const preLogging = arrivalDate && firstLoggedPlayDate && arrivalDate < firstLoggedPlayDate;
         const firstPlayedLabel = preLogging

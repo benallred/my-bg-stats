@@ -9,3 +9,4 @@ _Note: Items are numbered for reference only. Order does not represent priority.
 5. Year in Review - Play distribution: play concentration (% of plays from top 10 games), new vs familiar ratio (plays of new-to-me vs previously played)
 6. Year in Review - Personal records: all-time highs achieved this year, all-time lows achieved this year
 7. Stats - Ratings: distribution (rating distribution visualization with separate views for owned games and played games)
+8. Stats - Filter scope icons: on every stat widget title and detail view heading, show two icons with tooltips: one indicating whether the stat follows the year filter (year-based) or ignores it (all-time), and one indicating whether the stat follows the base metric (hours/sessions/plays) or ignores it
