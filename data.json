@@ -4529,7 +4529,11 @@
       "isExpansion": false,
       "isExpandalone": false,
       "isNonReplayable": false,
-      "tags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
       "dataTags": [],
       "copies": [
         {
@@ -4549,7 +4553,13 @@
       ],
       "thumbnailUrl": "https://cf.geekdo-images.com/XzLOcMpRyPaBcRoSGgPsKw__small/img/8YACc2GlD1RRfMjceKY5IFIMqUA=/fit-in/200x150/filters:strip_icc()/pic9822084.png",
       "coverUrl": "https://cf.geekdo-images.com/XzLOcMpRyPaBcRoSGgPsKw__original/img/CgGKc-AgaVCz2jQJSXhklL5pjjU=/0x0/filters:format(png)/pic9822084.png",
-      "expansionIds": [],
+      "expansionIds": [
+        662,
+        663,
+        664,
+        665,
+        666
+      ],
       "typicalPlayTimeMinutes": null
     },
     {
@@ -4596,12 +4606,18 @@
       "bggId": 480212,
       "year": 2027,
       "rating": null,
-      "isBaseGame": true,
+      "isBaseGame": false,
       "isExpansion": false,
-      "isExpandalone": false,
+      "isExpandalone": true,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
+      "dataTags": [
+        "Data:Expandalone"
+      ],
       "copies": [
         {
           "copyId": "fee5e17c-0a07-4d2e-885a-8d058982d7d7",
@@ -4620,7 +4636,7 @@
       ],
       "thumbnailUrl": "https://cf.geekdo-images.com/TSkcKV-zQYFdlr98C2jzpw__small/img/Zs4AN524SEajwCOzTvjKcuFZPHg=/fit-in/200x150/filters:strip_icc()/pic9822085.png",
       "coverUrl": "https://cf.geekdo-images.com/TSkcKV-zQYFdlr98C2jzpw__original/img/y-LulSARe5s90b-yxaKnnqhbJy0=/0x0/filters:format(png)/pic9822085.png",
-      "expansionIds": [],
+      "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
     {
@@ -4667,12 +4683,18 @@
       "bggId": 480213,
       "year": 2027,
       "rating": null,
-      "isBaseGame": true,
+      "isBaseGame": false,
       "isExpansion": false,
-      "isExpandalone": false,
+      "isExpandalone": true,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
+      "dataTags": [
+        "Data:Expandalone"
+      ],
       "copies": [
         {
           "copyId": "ce850a8d-55f0-40da-af3d-168e4df48440",
@@ -4691,7 +4713,7 @@
       ],
       "thumbnailUrl": null,
       "coverUrl": null,
-      "expansionIds": [],
+      "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
     {
@@ -4700,12 +4722,18 @@
       "bggId": 480272,
       "year": 2027,
       "rating": null,
-      "isBaseGame": true,
+      "isBaseGame": false,
       "isExpansion": false,
-      "isExpandalone": false,
+      "isExpandalone": true,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
+      "dataTags": [
+        "Data:Expandalone"
+      ],
       "copies": [
         {
           "copyId": "08003fc2-c31d-4e3b-8eb2-59f8c3cdc79b",
@@ -4724,7 +4752,7 @@
       ],
       "thumbnailUrl": null,
       "coverUrl": null,
-      "expansionIds": [],
+      "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
     {
@@ -4733,12 +4761,18 @@
       "bggId": 480650,
       "year": 2027,
       "rating": null,
-      "isBaseGame": true,
+      "isBaseGame": false,
       "isExpansion": false,
-      "isExpandalone": false,
+      "isExpandalone": true,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
+      "dataTags": [
+        "Data:Expandalone"
+      ],
       "copies": [
         {
           "copyId": "002a5108-b01b-4320-9fa9-ef9f20e71137",
@@ -4757,7 +4791,7 @@
       ],
       "thumbnailUrl": null,
       "coverUrl": null,
-      "expansionIds": [],
+      "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
     {
@@ -4766,12 +4800,18 @@
       "bggId": 480811,
       "year": 2027,
       "rating": null,
-      "isBaseGame": true,
+      "isBaseGame": false,
       "isExpansion": false,
-      "isExpandalone": false,
+      "isExpandalone": true,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Animal",
+        "Deckbuilder",
+        "Set Collection"
+      ],
+      "dataTags": [
+        "Data:Expandalone"
+      ],
       "copies": [
         {
           "copyId": "94aebe64-8a3a-4a54-a1ed-57149ed0abba",
@@ -4790,7 +4830,7 @@
       ],
       "thumbnailUrl": null,
       "coverUrl": null,
-      "expansionIds": [],
+      "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
     {
@@ -8425,7 +8465,7 @@
         {
           "copyId": "b5d7d0dd-9edd-4d90-ad83-3652405de829",
           "versionName": "English/Spanish/French/German Kickstarter edition",
-          "acquisitionDate": null,
+          "acquisitionDate": "2024-01-16",
           "inventoryDate": "2024-01-16",
           "acquiredFrom": "Intertextual Cardboard Experience",
           "status": {
@@ -8460,7 +8500,7 @@
         {
           "copyId": "62e5ea9f-bbfd-4573-9426-554ac031863b",
           "versionName": null,
-          "acquisitionDate": null,
+          "acquisitionDate": "2024-01-16",
           "inventoryDate": "2024-01-16",
           "acquiredFrom": "Intertextual Cardboard Experience",
           "status": {
@@ -15892,7 +15932,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -16442,7 +16482,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Kickstarter",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -16516,7 +16556,7 @@
           "inventoryDate": null,
           "acquiredFrom": "Gamefound",
           "status": {
-            "owned": false,
+            "owned": true,
             "preordered": true
           },
           "pricePaid": null,
@@ -22234,6 +22274,39 @@
       "thumbnailUrl": "https://cf.geekdo-images.com/2JZ5oJbHxEGMu_h37kWr-Q__thumb/img/XiqrRBhrLMECO8xmCIGeFQ6HyCA=/fit-in/200x150/filters:strip_icc()/pic7896785.png",
       "coverUrl": "https://cf.geekdo-images.com/2JZ5oJbHxEGMu_h37kWr-Q__original/img/-_Ni-AtlZvJeYm-0jDgSVnNGIFA=/0x0/filters:format(png)/pic7896785.png",
       "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 668,
+      "name": "Wormholes",
+      "bggId": 350689,
+      "year": 2022,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "bf1a6cb7-b5ba-4aa8-a184-fa84b1f11f6b",
+          "versionName": "English edition",
+          "acquisitionDate": "2024-01-16",
+          "inventoryDate": "2024-01-16",
+          "acquiredFrom": "Intertextual Cardboard Experience",
+          "status": {
+            "owned": true,
+            "preordered": false
+          },
+          "pricePaid": 0.01,
+          "currency": "USD",
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/ffId2T0emnZQ4tIpOR4JIg__small/img/FI0zDb0YIduRTUFXIMZZJpavwTA=/fit-in/200x150/filters:strip_icc()/pic6502993.png",
+      "coverUrl": "https://cf.geekdo-images.com/ffId2T0emnZQ4tIpOR4JIg__original/img/NJ1SHructzid9y7yN7aE5xxk-u8=/0x0/filters:format(png)/pic6502993.png",
+      "expansionIds": [],
       "typicalPlayTimeMinutes": null
     },
     {
