@@ -4,9 +4,10 @@
 
 import { ValueClub } from "./constants.js";
 import {
-  isGameOwned,
+  isCopyOnShelf,
+  isGameOnShelf,
   wasCopyAcquiredInYear,
-  wasCopyAcquiredInOrBeforeYear,
+  didCopyArriveInOrBeforeYear,
 } from "./game-helpers.js";
 import {
   getMetricValueFromPlayData,
@@ -148,12 +149,12 @@ function getValueClubValue(game, playData, metric) {
 }
 
 /**
- * Game filter for value club (owned base games)
+ * Game filter for value club (base games on the shelf)
  * @param {Object} game - Game object
  * @returns {boolean} true if game is eligible for value club
  */
 function valueClubGameFilter(game) {
-  return game.isBaseGame && isGameOwned(game);
+  return game.isBaseGame && isGameOnShelf(game);
 }
 
 /**
@@ -338,7 +339,7 @@ function getSkippedValueClubCount(
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @param {string} metric - Metric type: 'hours', 'sessions', or 'plays'
- * @param {number|null} year - Optional year filter (cumulative through year for plays, acquired through year for unplayed)
+ * @param {number|null} year - Optional year filter (cumulative through year for plays, arrived through year for unplayed)
  * @returns {Object} { median, gameAverage, overallRate, gameCount, games }
  */
 function getCostPerMetricStats(games, plays, metric, year = null) {
@@ -365,11 +366,11 @@ function getCostPerMetricStats(games, plays, metric, year = null) {
     // For unplayed games (metricValue === 0), apply acquisition year filter if year specified
     if (metricValue === 0) {
       if (year) {
-        // Check if any owned copy was acquired in or before the year
+        // Check if any copy on the shelf arrived in or before the year
         const hasRelevantCopy = game.copies.some(
           (copy) =>
-            copy.status.owned === true &&
-            wasCopyAcquiredInOrBeforeYear(copy, year)
+            isCopyOnShelf(copy) &&
+            didCopyArriveInOrBeforeYear(copy, year)
         );
         if (!hasRelevantCopy) return;
       }
@@ -430,10 +431,10 @@ function getCostPerMetricStats(games, plays, metric, year = null) {
 }
 
 /**
- * Get shelf of shame - owned base games with known price but not played (through year if specified)
+ * Get shelf of shame - base games on the shelf with known price but not played (through year if specified)
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
- * @param {number|null} year - Optional year filter (games acquired through year, plays through year)
+ * @param {number|null} year - Optional year filter (copies arrived through year, plays through year)
  * @returns {Object} { totalCost, count, games }
  */
 function getShelfOfShame(games, plays, year = null) {
@@ -447,19 +448,16 @@ function getShelfOfShame(games, plays, year = null) {
     // Only include base games (not expansions, not expandalones)
     if (!game.isBaseGame) return;
 
-    // Only include owned games
-    if (!isGameOwned(game)) return;
+    if (!isGameOnShelf(game)) return;
 
     // Exclude if played (through year if specified)
     if (playedGameIds.has(game.id)) return;
 
-    // Get owned copies, filtered by acquisition year if specified
-    let relevantCopies = game.copies.filter(
-      (copy) => copy.status.owned === true
-    );
+    // Get copies on the shelf, filtered by arrival year if specified
+    let relevantCopies = game.copies.filter(isCopyOnShelf);
     if (year) {
       relevantCopies = relevantCopies.filter((copy) =>
-        wasCopyAcquiredInOrBeforeYear(copy, year)
+        didCopyArriveInOrBeforeYear(copy, year)
       );
     }
     if (relevantCopies.length === 0) return;

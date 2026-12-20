@@ -958,6 +958,44 @@ describe('getCostPerMetricStats', () => {
     });
   });
 
+  test('excludes games whose only owned copies are preordered', () => {
+    const games = [
+      { id: 1, name: 'Delivered', isBaseGame: true, copies: [{ status: { owned: true, preordered: false }, pricePaid: 10 }] },
+      { id: 2, name: 'Preordered', isBaseGame: true, copies: [{ status: { owned: true, preordered: true }, pricePaid: 20 }] },
+    ];
+    const result = getCostPerMetricStats(games, [], Metric.HOURS);
+    expect(result.games.map(g => g.game.name)).toEqual(['Delivered']);
+  });
+
+  test('year filter counts unplayed games from their inventory date', () => {
+    const games = [
+      {
+        id: 1,
+        name: 'Pledge',
+        isBaseGame: true,
+        copies: [{ status: { owned: true, preordered: false }, acquisitionDate: '2025-04-20', inventoryDate: '2026-02-01', pricePaid: 80 }],
+      },
+    ];
+    expect(getCostPerMetricStats(games, [], Metric.HOURS, 2025).gameCount).toBe(0);
+    expect(getCostPerMetricStats(games, [], Metric.HOURS, 2026).gameCount).toBe(1);
+  });
+
+  test('year filter ignores preordered copies of unplayed games', () => {
+    const games = [
+      {
+        id: 1,
+        name: 'Delivered And Preordered',
+        isBaseGame: true,
+        copies: [
+          { status: { owned: true, preordered: false }, acquisitionDate: '2024-03-01', pricePaid: 10 },
+          { status: { owned: true, preordered: true }, acquisitionDate: '2023-03-01', pricePaid: 20 },
+        ],
+      },
+    ];
+    expect(getCostPerMetricStats(games, [], Metric.HOURS, 2023).gameCount).toBe(0);
+    expect(getCostPerMetricStats(games, [], Metric.HOURS, 2024).gameCount).toBe(1);
+  });
+
   test('calculates median correctly for odd number of games', () => {
     const games = [
       { id: 1, name: 'Game1', isBaseGame: true, copies: [{ status: { owned: true }, pricePaid: 10 }] },
@@ -1299,6 +1337,40 @@ describe('getShelfOfShame', () => {
     const result = getShelfOfShame(games, plays);
     expect(result.count).toBe(1);
     expect(result.games[0].game.name).toBe('Owned');
+  });
+
+  test('excludes preordered copies until delivered', () => {
+    const games = [
+      { id: 1, name: 'Delivered', isBaseGame: true, copies: [{ status: { owned: true, preordered: false }, pricePaid: 50 }] },
+      { id: 2, name: 'Preordered', isBaseGame: true, copies: [{ status: { owned: true, preordered: true }, pricePaid: 80 }] },
+      {
+        id: 3,
+        name: 'Upgrade Pending',
+        isBaseGame: true,
+        copies: [
+          { status: { owned: true, preordered: false }, pricePaid: 40 },
+          { status: { owned: true, preordered: true }, pricePaid: 25 },
+        ],
+      },
+    ];
+    const result = getShelfOfShame(games, []);
+    expect(result.games.map(g => [g.game.name, g.pricePaid])).toEqual([
+      ['Delivered', 50],
+      ['Upgrade Pending', 40],
+    ]);
+  });
+
+  test('year filter counts a delivered preorder from its inventory date', () => {
+    const games = [
+      {
+        id: 1,
+        name: 'Pledge',
+        isBaseGame: true,
+        copies: [{ status: { owned: true, preordered: false }, acquisitionDate: '2025-04-20', inventoryDate: '2026-02-01', pricePaid: 80 }],
+      },
+    ];
+    expect(getShelfOfShame(games, [], 2025).count).toBe(0);
+    expect(getShelfOfShame(games, [], 2026).count).toBe(1);
   });
 
   test('only includes games with price data', () => {

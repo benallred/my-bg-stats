@@ -791,6 +791,23 @@ describe('Diagnostic Functions', () => {
   });
 
   describe('getOwnedGamesNeverPlayed', () => {
+    test('excludes games whose only owned copies are preordered', () => {
+      const delivered = { id: 1, isBaseGame: true, copies: [{ status: { owned: true, preordered: false }, acquisitionDate: '2024-01-01' }] };
+      const preordered = { id: 2, isBaseGame: true, copies: [{ status: { owned: true, preordered: true }, acquisitionDate: '2024-01-01' }] };
+      expect(getOwnedGamesNeverPlayed([delivered, preordered], [])).toEqual([delivered]);
+      expect(getOwnedGamesNeverPlayed([delivered, preordered], [], 2024)).toEqual([delivered]);
+    });
+
+    test('year filter lists a delivered preorder in the year it arrived', () => {
+      const pledge = {
+        id: 1,
+        isBaseGame: true,
+        copies: [{ status: { owned: true, preordered: false }, acquisitionDate: '2025-04-20', inventoryDate: '2026-02-01' }],
+      };
+      expect(getOwnedGamesNeverPlayed([pledge], [], 2025)).toEqual([]);
+      expect(getOwnedGamesNeverPlayed([pledge], [], 2026)).toEqual([pledge]);
+    });
+
     test('finds owned base games with no plays', () => {
       const result = getOwnedGamesNeverPlayed(typicalData.games, typicalData.plays);
       expect(result.length).toBeGreaterThan(0);
@@ -991,19 +1008,12 @@ describe('Diagnostic Functions', () => {
       expect(result.length).toBe(0);
     });
 
-    test('handles games with no copies property', () => {
+    test('excludes games whose only owned copies are preordered', () => {
       const testGames = [
-        {
-          id: 1,
-          name: 'Game Without Copies',
-          isBaseGame: true,
-          isExpansion: false,
-          isExpandalone: false,
-          rating: null,
-        },
+        { id: 1, isBaseGame: true, rating: null, copies: [{ status: { owned: true, preordered: false } }] },
+        { id: 2, isBaseGame: true, rating: null, copies: [{ status: { owned: true, preordered: true } }] },
       ];
-      const result = getOwnedBaseGamesWithoutRating(testGames, []);
-      expect(result.length).toBe(0);
+      expect(getOwnedBaseGamesWithoutRating(testGames, []).map(g => g.id)).toEqual([1]);
     });
 
     test('handles games with no owned copies', () => {

@@ -1,6 +1,11 @@
 import { describe, test, expect } from 'vitest';
 import {
   isGameOwned,
+  isCopyOnShelf,
+  isGameOnShelf,
+  getCopyArrivalDate,
+  didCopyArriveInYear,
+  didCopyArriveInOrBeforeYear,
   wasGameAcquiredInYear,
   wasGameAcquiredInOrBeforeYear,
   getGameAcquisitionDate,
@@ -11,6 +16,90 @@ import { processData } from '../scripts/transform-game-data.js';
 import minimalFixture from '../tests/fixtures/minimal.json';
 
 const minimalData = await processData(minimalFixture);
+
+describe('isCopyOnShelf', () => {
+  test('returns true for an owned copy that is not preordered', () => {
+    expect(isCopyOnShelf({ status: { owned: true, preordered: false } })).toBe(true);
+  });
+
+  test('returns false for an owned copy still preordered', () => {
+    expect(isCopyOnShelf({ status: { owned: true, preordered: true } })).toBe(false);
+  });
+
+  test('returns false for an unowned copy', () => {
+    expect(isCopyOnShelf({ status: { owned: false, preordered: false } })).toBe(false);
+  });
+});
+
+describe('isGameOnShelf', () => {
+  test('returns true when any copy is on the shelf', () => {
+    const game = {
+      copies: [
+        { status: { owned: true, preordered: true } },
+        { status: { owned: true, preordered: false } },
+      ],
+    };
+    expect(isGameOnShelf(game)).toBe(true);
+  });
+
+  test('returns false when every owned copy is preordered', () => {
+    const game = { copies: [{ status: { owned: true, preordered: true } }] };
+    expect(isGameOnShelf(game)).toBe(false);
+  });
+
+  test('returns false when game has no copies', () => {
+    expect(isGameOnShelf({ copies: [] })).toBe(false);
+  });
+});
+
+describe('getCopyArrivalDate', () => {
+  test('prefers the inventory date', () => {
+    const copy = { status: { preordered: false }, acquisitionDate: '2024-05-05', inventoryDate: '2025-03-05' };
+    expect(getCopyArrivalDate(copy)).toBe('2025-03-05');
+  });
+
+  test('falls back to the acquisition date', () => {
+    const copy = { status: { preordered: false }, acquisitionDate: '2024-05-05', inventoryDate: null };
+    expect(getCopyArrivalDate(copy)).toBe('2024-05-05');
+  });
+
+  test('returns null while preordered', () => {
+    const copy = { status: { preordered: true }, acquisitionDate: '2024-05-05', inventoryDate: null };
+    expect(getCopyArrivalDate(copy)).toBeNull();
+  });
+
+  test('returns null when neither date is known', () => {
+    const copy = { status: { preordered: false }, acquisitionDate: null, inventoryDate: null };
+    expect(getCopyArrivalDate(copy)).toBeNull();
+  });
+});
+
+describe('didCopyArriveInYear', () => {
+  const copy = { status: { preordered: false }, acquisitionDate: '2024-05-05', inventoryDate: '2025-03-05' };
+
+  test('matches the arrival year, not the acquisition year', () => {
+    expect(didCopyArriveInYear(copy, 2025)).toBe(true);
+    expect(didCopyArriveInYear(copy, 2024)).toBe(false);
+  });
+
+  test('returns false without an arrival date', () => {
+    expect(didCopyArriveInYear({ status: { preordered: true }, acquisitionDate: '2024-05-05' }, 2024)).toBe(false);
+  });
+});
+
+describe('didCopyArriveInOrBeforeYear', () => {
+  const copy = { status: { preordered: false }, acquisitionDate: '2024-05-05', inventoryDate: '2025-03-05' };
+
+  test('compares against the arrival year', () => {
+    expect(didCopyArriveInOrBeforeYear(copy, 2024)).toBe(false);
+    expect(didCopyArriveInOrBeforeYear(copy, 2025)).toBe(true);
+    expect(didCopyArriveInOrBeforeYear(copy, 2026)).toBe(true);
+  });
+
+  test('returns false without an arrival date', () => {
+    expect(didCopyArriveInOrBeforeYear({ status: { preordered: true }, acquisitionDate: '2024-05-05' }, 2026)).toBe(false);
+  });
+});
 
 describe('isGameOwned', () => {
   test('returns true when game has owned copy', () => {

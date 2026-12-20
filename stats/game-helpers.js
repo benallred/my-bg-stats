@@ -15,6 +15,24 @@ function isGameOwned(game) {
 }
 
 /**
+ * Helper: Check if a copy is on the shelf (owned and no longer awaiting delivery)
+ * @param {Object} copy - Copy object
+ * @returns {boolean} true if the copy is owned and not preordered
+ */
+function isCopyOnShelf(copy) {
+  return copy.status.owned === true && !copy.status.preordered;
+}
+
+/**
+ * Helper: Check if a game has a copy on the shelf
+ * @param {Object} game - Game object
+ * @returns {boolean} true if any copy is owned and not preordered
+ */
+function isGameOnShelf(game) {
+  return game.copies.some(isCopyOnShelf);
+}
+
+/**
  * Helper: Check if a copy was acquired in a specific year
  * @param {Object} copy - Copy object
  * @param {number} year - Year to check
@@ -34,6 +52,38 @@ function wasCopyAcquiredInOrBeforeYear(copy, year) {
   if (!copy.acquisitionDate) return false;
   const acquisitionYear = parseInt(copy.acquisitionDate.substring(0, 4));
   return acquisitionYear <= year;
+}
+
+/**
+ * Helper: Get the date a copy arrived in the collection
+ * @param {Object} copy - Copy object
+ * @returns {string|null} inventory date, else acquisition date; null while preordered or if neither is known
+ */
+function getCopyArrivalDate(copy) {
+  if (copy.status.preordered) return null;
+  return copy.inventoryDate || copy.acquisitionDate || null;
+}
+
+/**
+ * Helper: Check if a copy arrived in a specific year
+ * @param {Object} copy - Copy object
+ * @param {number} year - Year to check
+ * @returns {boolean} true if the copy arrived in the year
+ */
+function didCopyArriveInYear(copy, year) {
+  const arrivalDate = getCopyArrivalDate(copy);
+  return arrivalDate !== null && arrivalDate.startsWith(year.toString());
+}
+
+/**
+ * Helper: Check if a copy arrived in or before a specific year
+ * @param {Object} copy - Copy object
+ * @param {number} year - Year to check
+ * @returns {boolean} true if the copy arrived in or before the year
+ */
+function didCopyArriveInOrBeforeYear(copy, year) {
+  const arrivalDate = getCopyArrivalDate(copy);
+  return arrivalDate !== null && parseInt(arrivalDate.substring(0, 4)) <= year;
 }
 
 /**
@@ -313,8 +363,13 @@ function getLinkedBaseGame(games, plays, game) {
 
 export {
   isGameOwned,
+  isCopyOnShelf,
+  isGameOnShelf,
   wasCopyAcquiredInYear,
   wasCopyAcquiredInOrBeforeYear,
+  getCopyArrivalDate,
+  didCopyArriveInYear,
+  didCopyArriveInOrBeforeYear,
   wasGameAcquiredInYear,
   wasGameAcquiredInOrBeforeYear,
   getGameAcquisitionDate,

@@ -3,7 +3,7 @@
  */
 
 import { Metric, Milestone, ValueClub, MIN_FAVORITE_RATING } from './constants.js';
-import { isGameOwned } from './game-helpers.js';
+import { isGameOnShelf } from './game-helpers.js';
 import {
   calculateTraditionalHIndex,
   calculatePlaySessionHIndex,
@@ -741,10 +741,10 @@ function suggestOwnedUnratedGame(gamePlayData) {
  * @returns {Array} Array of {game, reasons, stats} in priority order
  */
 function getSuggestedGames(games, plays) {
-  // Filter to owned base games only, excluding games tagged Classic
+  // Filter to base games on the shelf, excluding games tagged Classic
   // (games the owner is content to leave unplayed)
   const ownedBaseGames = games.filter(game =>
-    game.isBaseGame && isGameOwned(game) && !game.tags.includes('Classic'),
+    game.isBaseGame && isGameOnShelf(game) && !game.tags.includes('Classic'),
   );
 
   // Build play data for each game
@@ -779,7 +779,6 @@ function getSuggestedGames(games, plays) {
   // Enrich with pricePaid (needed for cost-based suggestions)
   gamePlayData.forEach((data) => {
     const game = data.game;
-    // Note: game.copies is guaranteed to exist here because isGameOwned filters out games without copies
     const ownedCopies = game.copies.filter(c => c.status.owned === true);
     let totalPricePaid = 0;
     let hasPriceData = false;

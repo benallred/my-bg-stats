@@ -3,7 +3,12 @@
  */
 
 import { Milestone } from './constants.js';
-import { isGameOwned, wasGameAcquiredInYear } from './game-helpers.js';
+import {
+  isGameOnShelf,
+  isGameOwned,
+  didCopyArriveInYear,
+  wasGameAcquiredInYear,
+} from './game-helpers.js';
 import { isPlayInYear, getMetricValueFromPlayData } from './play-helpers.js';
 import {
   countGamesInTier,
@@ -286,10 +291,10 @@ function getGamesWithUnknownAcquisitionDate(games, year = null) {
 }
 
 /**
- * Get owned games that have never been played
+ * Get games on the shelf that have never been played
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
- * @param {number|null} year - Optional year filter (for acquisitions in that year)
+ * @param {number|null} year - Optional year filter (for copies that arrived in that year)
  * @returns {Array} games with zero plays
  */
 function getOwnedGamesNeverPlayed(games, plays, year = null) {
@@ -304,13 +309,11 @@ function getOwnedGamesNeverPlayed(games, plays, year = null) {
     // Must not have been played
     if (playedGameIds.has(game.id)) return false;
 
-    // If year filter is active, only show games acquired that year
     if (year) {
-      return wasGameAcquiredInYear(game, year);
+      return game.copies.some(copy => didCopyArriveInYear(copy, year));
     }
 
-    // No year: only show currently owned games
-    return isGameOwned(game);
+    return isGameOnShelf(game);
   });
 }
 
@@ -341,8 +344,8 @@ function getOwnedBaseGamesMissingPricePaid(games) {
 }
 
 /**
- * Get owned base games without a personal rating
- * Only returns owned base games (excludes expansions and expandalones)
+ * Get base games on the shelf without a personal rating
+ * Only returns base games (excludes expansions and expandalones)
  * Results include lastPlayDate and are sorted descending by it (never-played last)
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
@@ -362,11 +365,7 @@ function getOwnedBaseGamesWithoutRating(games, plays) {
     // Must be a base game (exclude expansions and expandalones)
     if (!game.isBaseGame) return false;
 
-    if (!game.copies || game.copies.length === 0) return false;
-
-    // Get owned copies
-    const ownedCopies = game.copies.filter(copy => copy.status.owned === true);
-    if (ownedCopies.length === 0) return false;
+    if (!isGameOnShelf(game)) return false;
 
     // Check if game has no rating
     return game.rating === null || game.rating === undefined;

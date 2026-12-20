@@ -159,6 +159,16 @@ describe('Suggestion Algorithms', () => {
       });
     });
 
+    test('excludes games whose only owned copies are preordered', () => {
+      const testGames = [
+        { id: 1, name: 'Delivered', isBaseGame: true, isExpansion: false, isExpandalone: false, tags: [], copies: [{ status: { owned: true, preordered: false } }] },
+        { id: 2, name: 'Preordered', isBaseGame: true, isExpansion: false, isExpandalone: false, tags: [], copies: [{ status: { owned: true, preordered: true } }] },
+      ];
+      const suggestedNames = getSuggestedGames(testGames, []).map(s => s.game.name);
+      expect(suggestedNames).toContain('Delivered');
+      expect(suggestedNames).not.toContain('Preordered');
+    });
+
     test('excludes games tagged Classic', () => {
       const testGames = [
         { id: 1, name: 'Fine Unplayed', isBaseGame: true, isExpansion: false, isExpandalone: false, tags: [], copies: [{ status: { owned: true } }] },
