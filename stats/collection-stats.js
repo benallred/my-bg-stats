@@ -9,7 +9,7 @@ import {
   didCopyArriveInYear,
   wasGameAcquiredInYear,
 } from './game-helpers.js';
-import { isPlayInYear, getMetricValueFromPlayData } from './play-helpers.js';
+import { getMetricValuesInYear, getMetricValueFromPlayData } from './play-helpers.js';
 import {
   countGamesInTier,
   calculateTierIncrease,
@@ -139,24 +139,7 @@ function getMilestoneThisYearValue(game, currentPlayData, previousPlayData, metr
  * @returns {Object} Milestone categories: {fives, dimes, quarters, centuries}
  */
 function getMilestones(games, plays, year, metric) {
-  // Calculate metric values per game
-  const metricValuesPerGame = new Map();
-
-  plays.forEach(play => {
-    if (!isPlayInYear(play, year)) return;
-
-    const currentValue = metricValuesPerGame.get(play.gameId) || {
-      playCount: 0,
-      totalMinutes: 0,
-      uniqueDates: new Set(),
-    };
-
-    currentValue.playCount += 1;
-    currentValue.totalMinutes += (play.durationMin || 0);
-    currentValue.uniqueDates.add(play.date);
-
-    metricValuesPerGame.set(play.gameId, currentValue);
-  });
+  const metricValuesPerGame = getMetricValuesInYear(plays, year);
 
   // Initialize milestone categories from tier collection
   const milestones = {};

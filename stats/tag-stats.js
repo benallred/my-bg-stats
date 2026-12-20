@@ -3,7 +3,7 @@
  * group games by source-data mapping tag for diagnostics
  */
 
-import { isPlayInYear, getMetricValueFromPlayData } from './play-helpers.js';
+import { getMetricValuesInYear, getMetricValueFromPlayData } from './play-helpers.js';
 
 const TAG_NAMESPACE_SEPARATOR = ':';
 
@@ -140,21 +140,7 @@ function groupTagsByNamespace(tagGroups) {
  * @returns {Array} Array of { tag, games: [{ game, rating, metricValue }] } sorted by tag name
  */
 function getTopGamesByTag(games, plays, metric, year = null) {
-  // Aggregate play data per game for the selected period
-  const playDataPerGame = new Map();
-  plays.forEach(play => {
-    if (!isPlayInYear(play, year)) return;
-
-    const data = playDataPerGame.get(play.gameId) || {
-      totalMinutes: 0,
-      playCount: 0,
-      uniqueDates: new Set(),
-    };
-    data.totalMinutes += play.durationMin || 0;
-    data.playCount += 1;
-    data.uniqueDates.add(play.date);
-    playDataPerGame.set(play.gameId, data);
-  });
+  const playDataPerGame = getMetricValuesInYear(plays, year);
 
   const emptyPlayData = { totalMinutes: 0, playCount: 0, uniqueDates: new Set() };
 
