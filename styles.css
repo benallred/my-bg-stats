@@ -330,7 +330,24 @@ header h1 {
     color: var(--text-muted);
 }
 
+.header-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.header-actions .search-toggle {
+    display: none;
+}
+
 @media (max-width: 768px) {
+    .header-actions .search-toggle {
+        display: flex;
+    }
+
+    header:not(.search-open) .game-search {
+        display: none;
+    }
+
     .game-search {
         flex: 1 1 100%;
     }
@@ -372,7 +389,7 @@ header h1 {
     vertical-align: middle;
 }
 
-.theme-toggle {
+.header-icon-button {
     width: 32px;
     height: 32px;
     padding: 0;
@@ -388,17 +405,17 @@ header h1 {
     justify-content: center;
 }
 
-.theme-toggle:hover {
+.header-icon-button:hover {
     border-color: var(--color-primary);
     background: var(--bg-year-badge);
 }
 
-.theme-toggle:focus {
+.header-icon-button:focus {
     outline: none;
     border-color: var(--color-primary-dark);
 }
 
-.theme-toggle svg {
+.header-icon-button svg {
     display: block;
     max-width: 20px;
     max-height: 20px;
@@ -1382,12 +1399,12 @@ footer p {
         padding: 0.5rem;
     }
 
-    .theme-toggle {
+    .header-icon-button {
         width: 36px;
         height: 36px;
     }
 
-    .theme-toggle svg {
+    .header-icon-button svg {
         max-width: 18px;
         max-height: 18px;
     }

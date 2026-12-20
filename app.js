@@ -958,6 +958,35 @@ function setupGameSearch() {
         const option = e.target.closest('[role="option"]');
         if (option) select(parseInt(option.dataset.index));
     });
+
+    setupMobileSearchToggle(input);
+}
+
+/**
+ * On mobile the search box stays hidden until the header's search button opens it.
+ * It hides again on a tap anywhere outside it, except inside a modal opened from a result.
+ * @param {HTMLInputElement} input - Game search input
+ */
+function setupMobileSearchToggle(input) {
+    const header = document.querySelector('header');
+    const button = document.getElementById('search-toggle');
+
+    const setOpen = (open) => {
+        header.classList.toggle('search-open', open);
+        button.setAttribute('aria-expanded', String(open));
+    };
+
+    button.addEventListener('click', () => {
+        const open = !header.classList.contains('search-open');
+        setOpen(open);
+        if (open) input.focus();
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+        if (!header.classList.contains('search-open')) return;
+        if (e.target.closest('.game-search, #search-toggle, .modal, .image-modal')) return;
+        setOpen(false);
+    });
 }
 
 /**
