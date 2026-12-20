@@ -6,6 +6,40 @@
  */
 
 /**
+ * Columns available to tables built by createGameTable, keyed by column key.
+ * Rows are { game, type, acquisitionDate, acquiredOrArrivedDate, totalMinutes, sessions, plays }.
+ */
+const gameTableColumns = {
+    name: { key: 'name', getValue: item => item.game.name, type: 'string' },
+    type: { key: 'type', getValue: item => item.type, type: 'string' },
+    year: { key: 'year', getValue: item => item.game.year },
+    date: { key: 'date', getValue: item => item.acquisitionDate, type: 'string' },
+    arrived: { key: 'arrived', getValue: item => item.acquiredOrArrivedDate, type: 'string' },
+    lastPlayed: { key: 'lastPlayed', getValue: item => item.game.lastPlayDate, type: 'string' },
+    hours: { key: 'hours', getValue: item => item.totalMinutes },
+    sessions: { key: 'sessions', getValue: item => item.sessions },
+    plays: { key: 'plays', getValue: item => item.plays },
+};
+
+/**
+ * Build a createGameTable column list
+ * @param {Array<string>} keys - Column keys, in display order
+ * @param {string} defaultKey - Column the table sorts by when opened
+ * @param {string} defaultDir - 'asc' or 'desc'
+ * @returns {Array} Column configurations
+ */
+function gameTable(keys, defaultKey, defaultDir) {
+    return keys.map(key => key === defaultKey
+        ? { ...gameTableColumns[key], defaultDir }
+        : gameTableColumns[key]);
+}
+
+/**
+ * Columns for each Data: tag diagnostics table; their stat types are created at runtime.
+ */
+export const dataTagTableColumns = gameTable(['name', 'year', 'date'], 'name', 'asc');
+
+/**
  * Column configurations for each sortable table.
  *
  * Each column can have:
@@ -138,6 +172,11 @@ export const tableColumnConfigs = {
         { key: 'type', getValue: item => item.type, type: 'string' },
         { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'desc' },
     ],
+    'total-games-owned': gameTable(['name', 'year', 'date', 'hours', 'sessions', 'plays'], 'name', 'asc'),
+    'unknown-acquisition-dates': gameTable(['name', 'type', 'year'], 'name', 'asc'),
+    'never-played': gameTable(['name', 'type', 'year', 'arrived'], 'arrived', 'asc'),
+    'missing-price-paid': gameTable(['name', 'year', 'date'], 'date', 'desc'),
+    'unrated-games': gameTable(['name', 'year', 'lastPlayed'], 'lastPlayed', 'desc'),
     'expansions': [
         { key: 'name', getValue: item => item.name, type: 'string' },
         { key: 'type', getValue: item => item.type, type: 'string' },

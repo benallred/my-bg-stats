@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import {
     tableColumnConfigs,
+    dataTagTableColumns,
     getDefaultSort,
     sortTableData,
     createSortableHeaderHtml,
@@ -248,6 +249,37 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'h-index', 'value', 'desc')[0].value).toBe(10);
         expect(sortTableData(data, 'h-index', 'contributes', 'desc')[0].contributes).toBe(true);
         expect(sortTableData(data, 'h-index', 'erp', 'desc')[0].erp).toBe(1);
+    });
+
+    test('total-games-owned sorts by all columns', () => {
+        const data = [
+            { game: { name: 'Catan', year: 1995 }, acquisitionDate: '2020-05-01', totalMinutes: 600, sessions: 4, plays: 9 },
+            { game: { name: 'Azul', year: 2017 }, acquisitionDate: '2022-01-15', totalMinutes: 120, sessions: 7, plays: 3 },
+        ];
+        expect(sortTableData(data, 'total-games-owned', null, null)[0].game.name).toBe('Azul');
+        expect(sortTableData(data, 'total-games-owned', 'year', 'desc')[0].game.year).toBe(2017);
+        expect(sortTableData(data, 'total-games-owned', 'date', 'asc')[0].acquisitionDate).toBe('2020-05-01');
+        expect(sortTableData(data, 'total-games-owned', 'hours', 'desc')[0].totalMinutes).toBe(600);
+        expect(sortTableData(data, 'total-games-owned', 'sessions', 'desc')[0].sessions).toBe(7);
+        expect(sortTableData(data, 'total-games-owned', 'plays', 'desc')[0].plays).toBe(9);
+    });
+
+    test('game tables open on their default columns', () => {
+        expect(getDefaultSort('unknown-acquisition-dates')).toEqual({ column: 'name', direction: 'asc' });
+        expect(getDefaultSort('never-played')).toEqual({ column: 'arrived', direction: 'asc' });
+        expect(getDefaultSort('missing-price-paid')).toEqual({ column: 'date', direction: 'desc' });
+        expect(getDefaultSort('unrated-games')).toEqual({ column: 'lastPlayed', direction: 'desc' });
+        expect(dataTagTableColumns.map(column => column.key)).toEqual(['name', 'year', 'date']);
+    });
+
+    test('game table columns sort by type, arrival, and last played, with missing dates last', () => {
+        const data = [
+            { game: { name: 'Catan', lastPlayDate: null }, type: 'Expansion', acquiredOrArrivedDate: null },
+            { game: { name: 'Azul', lastPlayDate: '2024-03-01' }, type: 'Base Game', acquiredOrArrivedDate: '2023-06-01' },
+        ];
+        expect(sortTableData(data, 'unknown-acquisition-dates', 'type', 'asc')[0].type).toBe('Base Game');
+        expect(sortTableData(data, 'never-played', null, null)[1].acquiredOrArrivedDate).toBeNull();
+        expect(sortTableData(data, 'unrated-games', null, null)[0].game.lastPlayDate).toBe('2024-03-01');
     });
 
     test('people-h-index sorts by all columns', () => {

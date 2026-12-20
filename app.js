@@ -101,7 +101,7 @@ import {
 } from './stats.js';
 
 import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
-import { tableColumnConfigs, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
+import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
  * Helper: Get acquisition date for a game (from first owned or first copy)
@@ -1763,12 +1763,13 @@ function renderDataTagCards() {
 
         previousCard.after(card);
         previousCard = card;
+        tableColumnConfigs[statType] = dataTagTableColumns;
 
         statDetailHandlers[statType] = {
             getTitle: () => escapeHtml(tag),
             render: (detailContent, statsCache) => {
                 const group = statsCache.dataTagGroups.find(g => g.tag === tag);
-                createGameTable(detailContent, group.games, ['Name', 'Year', 'Acquisition Date'], { column: 'Name', direction: 'asc' });
+                createGameTable(detailContent, statType, group.games);
             },
         };
     });
@@ -3026,7 +3027,7 @@ const statDetailHandlers = {
     'unknown-acquisition-dates': {
         getTitle: () => 'Unknown Acquisition Dates',
         render: (detailContent, statsCache) => {
-            createGameTable(detailContent, statsCache.unknownGames, ['Name', 'Type', 'Year'], { column: 'Name', direction: 'asc' });
+            createGameTable(detailContent, 'unknown-acquisition-dates', statsCache.unknownGames);
         },
     },
     'never-played': {
@@ -3034,29 +3035,19 @@ const statDetailHandlers = {
             ? `Never Played <span style="white-space: nowrap">(Acquired or Arrived ${currentYear})</span>`
             : 'Never Played',
         render: (detailContent, statsCache) => {
-            const mainDate = game => {
-                const copy = getNeverPlayedCopy(game, currentYear);
-                return copy.inventoryDate || copy.acquisitionDate || '';
-            };
-            const sorted = [...statsCache.neverPlayedGames].sort((a, b) => mainDate(a).localeCompare(mainDate(b)));
-            createGameTable(detailContent, sorted, ['Name', 'Type', 'Year', 'Acquired/Arrived Date'], { column: 'Acquired/Arrived Date', direction: 'asc' }, currentYear);
+            createGameTable(detailContent, 'never-played', statsCache.neverPlayedGames, currentYear);
         },
     },
     'missing-price-paid': {
         getTitle: () => 'Missing Price Paid',
         render: (detailContent, statsCache) => {
-            const sorted = [...statsCache.missingPricePaidGames].sort((a, b) => {
-                const dateA = getGameAcquisitionDate(a) || '';
-                const dateB = getGameAcquisitionDate(b) || '';
-                return dateB.localeCompare(dateA);
-            });
-            createGameTable(detailContent, sorted, ['Name', 'Year', 'Acquisition Date'], { column: 'Acquisition Date', direction: 'desc' });
+            createGameTable(detailContent, 'missing-price-paid', statsCache.missingPricePaidGames);
         },
     },
     'unrated-games': {
         getTitle: () => 'Unrated Games',
         render: (detailContent, statsCache) => {
-            createGameTable(detailContent, statsCache.unratedGames, ['Name', 'Year', 'Last Played'], { column: 'Last Played', direction: 'desc' });
+            createGameTable(detailContent, 'unrated-games', statsCache.unratedGames);
         },
     },
     'preorders': {
@@ -3573,7 +3564,7 @@ function showGamesOwned(container) {
         return isGameOwned(game);
     });
 
-    createGameTable(container, games, ['Name', 'Year', 'Acquisition Date', 'Hours', 'Sessions', 'Plays'], { column: 'Name', direction: 'asc' }, currentYear);
+    createGameTable(container, 'total-games-owned', games, currentYear);
 }
 
 /**
@@ -6457,79 +6448,71 @@ function applyYearReviewMetricFilter(detailDiv, showAll) {
     });
 }
 
+// Header label and cell for each createGameTable column; tableColumnConfigs picks which columns a table shows
+const GAME_TABLE_CELLS = {
+    name: { label: 'Name', render: row => renderGameNameWithThumbnail(row.game) },
+    type: { label: 'Type', render: row => row.type },
+    year: { label: 'Year', render: row => row.game.year || 'N/A' },
+    date: { label: 'Acquisition Date', render: row => row.acquisitionDate || 'Unknown' },
+    arrived: { label: 'Acquired/Arrived Date', render: row => formatAcquiredOrArrivedDate(row.neverPlayedCopy) },
+    lastPlayed: { label: 'Last Played', render: row => row.game.lastPlayDate || 'Never' },
+    hours: { label: 'Hours', render: row => (row.totalMinutes / 60).toFixed(1) },
+    sessions: { label: 'Sessions', render: row => row.sessions },
+    plays: { label: 'Plays', render: row => row.plays },
+};
+
 /**
- * Helper function to create a game table
+ * Create a sortable game table with the columns tableColumnConfigs lists for statType
+ * @param {HTMLElement} container - Container element
+ * @param {string} statType - Stat type whose column configuration to use
+ * @param {Array} games - Game objects, one per row
+ * @param {number|null} filterYear - Year whose copy dates to show, or null for all time
  */
-function createGameTable(container, games, columns, defaultSort, filterYear = null) {
-    const table = document.createElement('table');
-
-    const headerRow = columns.map(col => {
-        const sortClass = col === defaultSort.column ? ` class="sorted-${defaultSort.direction}"` : '';
-        return `<th${sortClass}>${col}</th>`;
-    }).join('');
-
+function createGameTable(container, statType, games, filterYear = null) {
+    const columnKeys = tableColumnConfigs[statType].map(column => column.key);
     const metricValues = getMetricValuesThroughYear(gameData.plays, null);
     const noPlays = { totalMinutes: 0, uniqueDates: new Set(), playCount: 0 };
 
-    const rows = games.map(game => {
+    let rows = games.map(game => {
         const playData = metricValues.get(game.id) || noPlays;
-        const cells = [];
-        columns.forEach(col => {
-            switch(col) {
-                case 'Name':
-                    cells.push(`<td>${renderGameNameWithThumbnail(game)}</td>`);
-                    break;
-                case 'Type':
-                    const type = game.isBaseGame ? 'Base Game' :
-                                game.isExpandalone ? 'Expandalone' :
-                                game.isExpansion ? 'Expansion' : 'Unknown';
-                    cells.push(`<td>${type}</td>`);
-                    break;
-                case 'Year':
-                    cells.push(`<td>${game.year || 'N/A'}</td>`);
-                    break;
-                case 'Acquisition Date':
-                    let acqDate = getGameAcquisitionDate(game) || 'Unknown';
-                    // If year filter is active and game has copies, show the matching copy's date
-                    if (filterYear && game.copies && game.copies.length > 0) {
-                        const matchingCopy = game.copies.find(copy =>
-                            copy.acquisitionDate && copy.acquisitionDate.startsWith(filterYear.toString())
-                        );
-                        if (matchingCopy) {
-                            acqDate = matchingCopy.acquisitionDate;
-                        }
-                    }
-                    cells.push(`<td>${acqDate}</td>`);
-                    break;
-                case 'Acquired/Arrived Date':
-                    cells.push(`<td>${formatAcquiredOrArrivedDate(getNeverPlayedCopy(game, filterYear))}</td>`);
-                    break;
-                case 'Hours':
-                    cells.push(`<td>${(playData.totalMinutes / 60).toFixed(1)}</td>`);
-                    break;
-                case 'Sessions':
-                    cells.push(`<td>${playData.uniqueDates.size}</td>`);
-                    break;
-                case 'Plays':
-                    cells.push(`<td>${playData.playCount}</td>`);
-                    break;
-                case 'Last Played':
-                    cells.push(`<td>${game.lastPlayDate || 'Never'}</td>`);
-                    break;
-            }
-        });
-        return `<tr>${cells.join('')}</tr>`;
-    }).join('');
+        const matchingCopy = filterYear
+            ? game.copies.find(copy => copy.acquisitionDate?.startsWith(filterYear.toString()))
+            : null;
+        const neverPlayedCopy = columnKeys.includes('arrived') ? getNeverPlayedCopy(game, filterYear) : null;
+        return {
+            game,
+            type: game.isBaseGame ? 'Base Game'
+                : game.isExpandalone ? 'Expandalone'
+                : game.isExpansion ? 'Expansion' : 'Unknown',
+            acquisitionDate: matchingCopy?.acquisitionDate || getGameAcquisitionDate(game),
+            neverPlayedCopy,
+            acquiredOrArrivedDate: neverPlayedCopy?.inventoryDate || neverPlayedCopy?.acquisitionDate,
+            totalMinutes: playData.totalMinutes,
+            sessions: playData.uniqueDates.size,
+            plays: playData.playCount,
+        };
+    });
 
+    rows = sortTableData(rows, statType, currentSortCol, currentSortDir);
+
+    const headerHtml = createSortableHeaderHtml(
+        statType,
+        columnKeys.map(key => ({ key, label: GAME_TABLE_CELLS[key].label })),
+        currentSortCol,
+        currentSortDir,
+    );
+
+    const table = document.createElement('table');
     table.innerHTML = `
         <thead>
-            <tr>${headerRow}</tr>
+            <tr>${headerHtml}</tr>
         </thead>
         <tbody>
-            ${rows}
+            ${rows.map(row => `
+                <tr>${columnKeys.map(key => `<td>${GAME_TABLE_CELLS[key].render(row)}</td>`).join('')}</tr>
+            `).join('')}
         </tbody>
     `;
-
     container.appendChild(table);
 }
 
