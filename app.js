@@ -8,6 +8,7 @@ import {
   Metric,
   Milestone,
   isGameOwned,
+  getCopyArrivalDate,
   wasGameAcquiredInYear,
   isPlayInYear,
   getAvailableYears,
@@ -113,6 +114,11 @@ function getGameAcquisitionDate(game) {
 
   // If no owned copies, return first copy's date
   return game.copies[0]?.acquisitionDate || null;
+}
+
+function getGameArrivalDate(game) {
+  const copy = game.copies.find(c => c.status.owned === true) || game.copies[0];
+  return copy ? getCopyArrivalDate(copy) : null;
 }
 
 /**
@@ -2267,6 +2273,7 @@ function renderGameDetailModal(gameId) {
 
     // Acquisition date
     const acquisitionDate = getGameAcquisitionDate(game);
+    const arrivalDate = getGameArrivalDate(game);
 
     // Expansions
     const expansions = (game.expansionIds || [])
@@ -2389,7 +2396,7 @@ function renderGameDetailModal(gameId) {
         dateRows.push({ label: 'Acquired', value: formatDateWithYear(acquisitionDate) });
     }
     if (firstPlayDate) {
-        const preLogging = acquisitionDate && firstLoggedPlayDate && acquisitionDate < firstLoggedPlayDate;
+        const preLogging = arrivalDate && firstLoggedPlayDate && arrivalDate < firstLoggedPlayDate;
         const firstPlayedLabel = preLogging
             ? `First Played <span class="info-tooltip" data-tooltip="Game was acquired before logging started on ${formatDateWithYear(firstLoggedPlayDate)} — there may be earlier unlogged plays"><svg class="info-tooltip-icon" width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg></span>`
             : 'First Played';
