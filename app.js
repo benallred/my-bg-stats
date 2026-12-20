@@ -9,6 +9,8 @@ import {
   Milestone,
   isGameOwned,
   getCopyArrivalDate,
+  isCopyOnShelf,
+  didCopyArriveInYear,
   wasGameAcquiredInYear,
   isPlayInYear,
   getAvailableYears,
@@ -119,6 +121,19 @@ function getGameAcquisitionDate(game) {
 function getGameArrivalDate(game) {
   const copy = game.copies.find(c => c.status.owned === true) || game.copies[0];
   return copy ? getCopyArrivalDate(copy) : null;
+}
+
+function getNeverPlayedCopy(game, year = null) {
+  return year
+    ? game.copies.find(copy => didCopyArriveInYear(copy, year))
+    : game.copies.find(isCopyOnShelf);
+}
+
+function formatAcquiredOrArrivedDate(copy) {
+  if (copy.inventoryDate) {
+    return `${copy.inventoryDate} (acquired ${copy.acquisitionDate || 'Unknown'})`;
+  }
+  return copy.acquisitionDate || 'Unknown';
 }
 
 /**
@@ -2912,15 +2927,15 @@ const statDetailHandlers = {
     },
     'never-played': {
         getTitle: (currentYear) => currentYear
-            ? `Never Played <span style="white-space: nowrap">(Acquired ${currentYear})</span>`
+            ? `Never Played <span style="white-space: nowrap">(Acquired or Arrived ${currentYear})</span>`
             : 'Never Played',
         render: (detailContent, statsCache) => {
-            const sorted = [...statsCache.neverPlayedGames].sort((a, b) => {
-                const dateA = getGameAcquisitionDate(a) || '';
-                const dateB = getGameAcquisitionDate(b) || '';
-                return dateB.localeCompare(dateA);
-            });
-            createGameTable(detailContent, sorted, ['Name', 'Type', 'Year', 'Acquisition Date'], { column: 'Acquisition Date', direction: 'desc' });
+            const mainDate = game => {
+                const copy = getNeverPlayedCopy(game, currentYear);
+                return copy.inventoryDate || copy.acquisitionDate || '';
+            };
+            const sorted = [...statsCache.neverPlayedGames].sort((a, b) => mainDate(a).localeCompare(mainDate(b)));
+            createGameTable(detailContent, sorted, ['Name', 'Type', 'Year', 'Acquired/Arrived Date'], { column: 'Acquired/Arrived Date', direction: 'asc' }, currentYear);
         },
     },
     'missing-price-paid': {
@@ -6364,6 +6379,9 @@ function createGameTable(container, games, columns, defaultSort, filterYear = nu
                         }
                     }
                     cells.push(`<td>${acqDate}</td>`);
+                    break;
+                case 'Acquired/Arrived Date':
+                    cells.push(`<td>${formatAcquiredOrArrivedDate(getNeverPlayedCopy(game, filterYear))}</td>`);
                     break;
                 case 'Hours':
                     cells.push(`<td>${(playData.totalMinutes / 60).toFixed(1)}</td>`);
