@@ -1948,20 +1948,19 @@ footer p {
     transform: scale(1.1);
 }
 
-/* Shared tooltip (used by any element with data-tooltip) */
+/* Shared tooltip (used by any element with data-tooltip; positioned by initializeTooltips) */
 [data-tooltip] {
-    position: relative;
     display: inline-block;
     vertical-align: middle;
     cursor: help;
 }
 
-[data-tooltip]::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%);
+.tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
     background: var(--bg-card);
     color: var(--text-primary);
     border: 1px solid var(--card-border);
@@ -1977,12 +1976,12 @@ footer p {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.2s, visibility 0.2s;
-    z-index: 1000;
+    z-index: 10001;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     pointer-events: none;
 }
 
-[data-tooltip]:hover::after {
+.tooltip--visible {
     opacity: 1;
     visibility: visible;
 }
@@ -1990,6 +1989,11 @@ footer p {
 /* Info Tooltip */
 .info-tooltip {
     margin-left: 0.25rem;
+}
+
+/* Centers the icon on the label's capital letters rather than its lowercase midline */
+.widget__substat-label .info-tooltip {
+    vertical-align: -0.125em;
 }
 
 .info-tooltip .info-tooltip-icon {

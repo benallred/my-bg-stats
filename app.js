@@ -25,6 +25,9 @@ import {
   calculatePeopleHIndexIncrease,
   getPeopleHIndexBreakdown,
   getNewPeopleHIndexGames,
+  calculateHIndexExactlyRightPlays,
+  calculateStaircaseLevelExactlyRightPlays,
+  calculatePeopleHIndexExactlyRightPlays,
   calculateMilestoneIncrease,
   getNewMilestoneGames,
   getSkippedMilestoneCount,
@@ -263,6 +266,59 @@ let currentGalleryIndex = -1;
  * Initialize image modal for click-to-enlarge functionality
  * Creates modal element and sets up event listeners
  */
+/**
+ * Show every [data-tooltip] element's text in one shared tooltip kept inside the viewport.
+ * It lives on <body> so card transforms and the sticky header can't clip or cover it.
+ */
+function initializeTooltips() {
+    const tooltip = document.createElement('div');
+    tooltip.className = 'tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tooltip);
+
+    const hideTooltip = () => tooltip.classList.remove('tooltip--visible');
+
+    document.addEventListener('mouseover', (e) => {
+        const target = e.target.closest('[data-tooltip]');
+        if (!target) {
+            hideTooltip();
+            return;
+        }
+        tooltip.textContent = target.dataset.tooltip;
+        positionTooltip(tooltip, target);
+        tooltip.classList.add('tooltip--visible');
+    });
+    document.addEventListener('mouseout', (e) => {
+        if (!e.relatedTarget) hideTooltip();
+    });
+    window.addEventListener('scroll', hideTooltip, true);
+}
+
+/**
+ * Place the tooltip above its target, or below when the sticky header or the top of the viewport is in the way
+ * @param {HTMLElement} tooltip - Shared tooltip element
+ * @param {HTMLElement} target - Element being hovered
+ */
+function positionTooltip(tooltip, target) {
+    const gap = 8;
+    const margin = 8;
+    const targetRect = target.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const minTop = Math.max(margin, document.querySelector('header').getBoundingClientRect().bottom);
+    const viewportWidth = document.documentElement.clientWidth;
+
+    let top = targetRect.top - tooltipRect.height - gap;
+    if (top < minTop) {
+        top = targetRect.bottom + gap;
+    }
+
+    const centeredLeft = targetRect.left + targetRect.width / 2 - tooltipRect.width / 2;
+    const left = Math.min(Math.max(centeredLeft, margin), viewportWidth - tooltipRect.width - margin);
+
+    tooltip.style.top = `${top}px`;
+    tooltip.style.left = `${left}px`;
+}
+
 function initializeImageModal() {
   // Create modal element
   const modal = document.createElement('div');
@@ -660,6 +716,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // Initialize modals
         initializeImageModal();
         initializeGameDetailModal();
+        initializeTooltips();
 
         // Setup year filter
         setupYearFilter();
@@ -1041,6 +1098,7 @@ function updateAllStats() {
         traditionalHIndex: calculateTraditionalHIndex(gameData.games, gameData.plays, currentYear),
         playSessionHIndex: calculatePlaySessionHIndex(gameData.games, gameData.plays, currentYear),
         peopleHIndex: calculatePeopleHIndex(gameData.games, gameData.plays, gameData.selfPlayerId, gameData.anonymousPlayerId, currentYear),
+        peopleHIndexExactlyRightPlays: calculatePeopleHIndexExactlyRightPlays(gameData.games, gameData.plays, gameData.selfPlayerId, gameData.anonymousPlayerId, currentYear),
         hourStaircaseLevel: calculateHourStaircaseLevel(gameData.plays, currentYear),
         sessionStaircaseLevel: calculateSessionStaircaseLevel(gameData.games, gameData.plays, currentYear),
         playStaircaseLevel: calculatePlayStaircaseLevel(gameData.games, gameData.plays, currentYear),
@@ -1242,6 +1300,49 @@ function updateHIndexStats() {
 
     // Update Staircase Level
     document.querySelector('#staircase-level .widget__value').textContent = getCurrentStaircaseLevel();
+
+    const erpLabel = EXACTLY_RIGHT_LABELS[currentBaseMetric];
+    const erpTooltip = `${erpLabel.name}: the fewest additional ${currentBaseMetric} needed to reach the next level, if each one goes to exactly the right game.`;
+    ['h-index', 'staircase-level'].forEach(cardId => {
+        document.getElementById(`${cardId}-erp-abbreviation`).textContent = erpLabel.abbreviation;
+        document.getElementById(`${cardId}-erp-tooltip`).dataset.tooltip = erpTooltip;
+    });
+
+    const hIndexErp = calculateHIndexExactlyRightPlays(gameData.plays, currentYear, currentBaseMetric);
+    updateExactlyRightPlaysSubstat('h-index', hIndexErp.target, formatExactlyRightPlays(hIndexErp.exactlyRightPlays, currentBaseMetric));
+
+    const peopleErp = statsCache.peopleHIndexExactlyRightPlays;
+    updateExactlyRightPlaysSubstat('people-h-index', peopleErp.target, peopleErp.exactlyRightPlays);
+
+    const staircaseErp = calculateStaircaseLevelExactlyRightPlays(gameData.plays, currentYear, currentBaseMetric);
+    updateExactlyRightPlaysSubstat('staircase-level', staircaseErp.target, formatExactlyRightPlays(staircaseErp.exactlyRightPlays, currentBaseMetric));
+}
+
+const EXACTLY_RIGHT_LABELS = {
+    [Metric.HOURS]: { abbreviation: 'ERH', name: 'Exactly Right Hours' },
+    [Metric.SESSIONS]: { abbreviation: 'ERS', name: 'Exactly Right Sessions' },
+    [Metric.PLAYS]: { abbreviation: 'ERP', name: 'Exactly Right Plays' },
+};
+
+/**
+ * Format an ERP shortfall for display
+ * @param {number} shortfall - Shortfall in the metric's units (minutes for hours)
+ * @param {string} metric - Metric the shortfall is counted in
+ * @returns {string|number} Hours and minutes for hours, the count otherwise
+ */
+function formatExactlyRightPlays(shortfall, metric) {
+    return metric === Metric.HOURS ? formatDurationHM(shortfall) : shortfall;
+}
+
+/**
+ * Fill a card's ERP substat
+ * @param {string} cardId - Card element ID, also the prefix of its ERP element IDs
+ * @param {number} target - Next level
+ * @param {string|number} displayValue - Formatted shortfall
+ */
+function updateExactlyRightPlaysSubstat(cardId, target, displayValue) {
+    document.getElementById(`${cardId}-erp-target`).textContent = target;
+    document.getElementById(`${cardId}-erp`).textContent = displayValue;
 }
 
 /**
@@ -3120,12 +3221,16 @@ function showHIndexBreakdown(container, metric, hIndex) {
         valueKey = 'count';
     }
 
+    const target = hIndex + 1;
+    const unit = metric === Metric.HOURS ? 60 : 1;
+
     // Add rank and value properties for sorting, calculate contribution before sorting
     breakdown = breakdown.map((item, index) => {
         const rank = index + 1;
         const value = item[valueKey];
         const contributes = rank <= value && rank <= hIndex;
-        return { ...item, rank, value, contributes };
+        const erp = rank <= target ? Math.max(0, (target - value) * unit) : null;
+        return { ...item, rank, value, contributes, erp };
     });
 
     // Apply current sort
@@ -3137,6 +3242,7 @@ function showHIndexBreakdown(container, metric, hIndex) {
         { key: 'game', label: 'Game' },
         { key: 'value', label: columnHeader },
         { key: 'contributes', label: 'Contributes to H-Index?' },
+        { key: 'erp', label: `${EXACTLY_RIGHT_LABELS[metric].abbreviation} to ${target}` },
     ], currentSortCol, currentSortDir);
 
     const table = document.createElement('table');
@@ -3154,6 +3260,7 @@ function showHIndexBreakdown(container, metric, hIndex) {
                         <td>${renderGameNameWithThumbnail(item.game)}</td>
                         <td>${displayValue}</td>
                         <td>${item.contributes ? '✓' : ''}</td>
+                        <td>${item.erp === null ? '' : formatExactlyRightPlays(item.erp, metric)}</td>
                     </tr>
                 `;
             }).join('')}
@@ -3177,11 +3284,14 @@ function showPeopleHIndexBreakdown(container, hIndex) {
         currentYear,
     );
 
+    const target = hIndex + 1;
+
     // Add rank and contributes properties for sorting
     breakdown = breakdown.map((item, index) => {
         const rank = index + 1;
         const contributes = rank <= item.uniquePlayers && rank <= hIndex;
-        return { ...item, rank, contributes };
+        const erp = rank <= target ? Math.max(0, target - item.uniquePlayers) : null;
+        return { ...item, rank, contributes, erp };
     });
 
     // Apply current sort
@@ -3193,6 +3303,7 @@ function showPeopleHIndexBreakdown(container, hIndex) {
         { key: 'game', label: 'Game' },
         { key: 'players', label: 'Unique Players' },
         { key: 'contributes', label: 'Contributes to H-Index?' },
+        { key: 'erp', label: `ERP to ${target}` },
     ], currentSortCol, currentSortDir);
 
     const table = document.createElement('table');
@@ -3208,6 +3319,7 @@ function showPeopleHIndexBreakdown(container, hIndex) {
                     <td>${renderGameNameWithThumbnail(item.game)}</td>
                     <td>${item.uniquePlayers}</td>
                     <td>${item.contributes ? '✓' : ''}</td>
+                    <td>${item.erp === null ? '' : item.erp}</td>
                 </tr>
             `).join('')}
         </tbody>
@@ -3239,13 +3351,17 @@ function showStaircaseLevelBreakdown(container, metric, staircaseLevel) {
         valueKey = 'count';
     }
 
+    const target = staircaseLevel + 1;
+    const unit = metric === Metric.HOURS ? 60 : 1;
+
     // Add rank, value, threshold, and contributes properties for sorting
     breakdown = breakdown.map((item, index) => {
         const rank = index + 1;
         const value = item[valueKey];
         const threshold = rank <= staircaseLevel ? staircaseLevel - rank + 1 : 0;
         const contributes = rank <= staircaseLevel && value >= threshold;
-        return { ...item, rank, value, threshold, contributes };
+        const erp = rank <= target ? Math.max(0, (target - rank + 1 - value) * unit) : null;
+        return { ...item, rank, value, threshold, contributes, erp };
     });
 
     // Apply current sort
@@ -3258,6 +3374,7 @@ function showStaircaseLevelBreakdown(container, metric, staircaseLevel) {
         { key: 'value', label: columnHeader },
         { key: 'threshold', label: 'Threshold' },
         { key: 'contributes', label: 'Contributes?' },
+        { key: 'erp', label: `${EXACTLY_RIGHT_LABELS[metric].abbreviation} to ${target}` },
     ], currentSortCol, currentSortDir);
 
     const table = document.createElement('table');
@@ -3276,6 +3393,7 @@ function showStaircaseLevelBreakdown(container, metric, staircaseLevel) {
                         <td>${displayValue}</td>
                         <td>${item.threshold || ''}</td>
                         <td>${item.contributes ? '✓' : ''}</td>
+                        <td>${item.erp === null ? '' : formatExactlyRightPlays(item.erp, metric)}</td>
                     </tr>
                 `;
             }).join('')}

@@ -4,6 +4,7 @@ import {
   isPlayInOrBeforeYear,
   filterPlaysByYear,
   getMetricValuesThroughYear,
+  getMetricValuesInYear,
   getMetricValueFromPlayData,
 } from './play-helpers.js';
 import { Metric } from './constants.js';
@@ -116,6 +117,29 @@ describe('filterPlaysByYear', () => {
   test('returns empty array when plays array is empty', () => {
     const result = filterPlaysByYear([], 2023);
     expect(result).toHaveLength(0);
+  });
+});
+
+describe('getMetricValuesInYear', () => {
+  const plays = [
+    { gameId: 1, date: '2022-06-15', durationMin: 60 },
+    { gameId: 1, date: '2023-01-10', durationMin: 90 },
+    { gameId: 1, date: '2023-01-10', durationMin: 30 },
+    { gameId: 2, date: '2024-03-20', durationMin: 120 },
+  ];
+
+  test('counts only plays in the year', () => {
+    const result = getMetricValuesInYear(plays, 2023);
+    expect(result.has(2)).toBe(false);
+    expect(result.get(1).playCount).toBe(2);
+    expect(result.get(1).uniqueDates.size).toBe(1);
+    expect(result.get(1).totalMinutes).toBe(120);
+  });
+
+  test('counts all plays when year is null', () => {
+    const result = getMetricValuesInYear(plays);
+    expect(result.get(1).playCount).toBe(3);
+    expect(result.get(2).playCount).toBe(1);
   });
 });
 

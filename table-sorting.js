@@ -42,12 +42,14 @@ export const tableColumnConfigs = {
         { key: 'game', getValue: item => item.game.name, type: 'string' },
         { key: 'value', getValue: item => item.value, defaultDir: 'desc' },
         { key: 'contributes', getValue: item => item.contributes ? 1 : 0 },
+        { key: 'erp', getValue: item => item.erp },
     ],
     'people-h-index': [
         { key: 'rank', getValue: item => item.rank },
         { key: 'game', getValue: item => item.game.name, type: 'string' },
         { key: 'players', getValue: item => item.uniquePlayers, defaultDir: 'desc' },
         { key: 'contributes', getValue: item => item.contributes ? 1 : 0 },
+        { key: 'erp', getValue: item => item.erp },
     ],
     'staircase-level': [
         { key: 'rank', getValue: item => item.rank },
@@ -55,6 +57,7 @@ export const tableColumnConfigs = {
         { key: 'value', getValue: item => item.value, defaultDir: 'desc' },
         { key: 'threshold', getValue: item => item.threshold },
         { key: 'contributes', getValue: item => item.contributes ? 1 : 0 },
+        { key: 'erp', getValue: item => item.erp },
     ],
     'players': [
         { key: 'player', getValue: item => item.name, type: 'string' },

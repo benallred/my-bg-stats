@@ -45,10 +45,30 @@ function filterPlaysByYear(plays, year) {
  * @returns {Map} Map of gameId -> { playCount, totalMinutes, uniqueDates }
  */
 function getMetricValuesThroughYear(plays, year = null) {
+  return aggregateMetricValues(plays, play => isPlayInOrBeforeYear(play, year));
+}
+
+/**
+ * Calculate metric values (plays, sessions, hours) per game within a given year
+ * @param {Array} plays - Array of play objects
+ * @param {number|null} year - Include only plays in this year, or null for all time
+ * @returns {Map} Map of gameId -> { playCount, totalMinutes, uniqueDates }
+ */
+function getMetricValuesInYear(plays, year = null) {
+  return aggregateMetricValues(plays, play => isPlayInYear(play, year));
+}
+
+/**
+ * Sum metric values per game over the plays that pass a filter
+ * @param {Array} plays - Array of play objects
+ * @param {Function} includePlay - play => whether to count it
+ * @returns {Map} Map of gameId -> { playCount, totalMinutes, uniqueDates }
+ */
+function aggregateMetricValues(plays, includePlay) {
   const metricValues = new Map();
 
   plays.forEach(play => {
-    if (!isPlayInOrBeforeYear(play, year)) return;
+    if (!includePlay(play)) return;
 
     const currentValue = metricValues.get(play.gameId) || {
       playCount: 0,
@@ -89,5 +109,6 @@ export {
   isPlayInOrBeforeYear,
   filterPlaysByYear,
   getMetricValuesThroughYear,
+  getMetricValuesInYear,
   getMetricValueFromPlayData,
 };

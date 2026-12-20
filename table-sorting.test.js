@@ -240,36 +240,39 @@ describe('sortTableData - all table types', () => {
 
     test('h-index sorts by all columns', () => {
         const data = [
-            { rank: 1, game: { name: 'Catan' }, value: 5, contributes: true },
-            { rank: 2, game: { name: 'Azul' }, value: 10, contributes: false },
+            { rank: 1, game: { name: 'Catan' }, value: 5, contributes: true, erp: 1 },
+            { rank: 2, game: { name: 'Azul' }, value: 10, contributes: false, erp: 0 },
         ];
         expect(sortTableData(data, 'h-index', 'rank', 'asc')[0].rank).toBe(1);
         expect(sortTableData(data, 'h-index', 'game', 'asc')[0].game.name).toBe('Azul');
         expect(sortTableData(data, 'h-index', 'value', 'desc')[0].value).toBe(10);
         expect(sortTableData(data, 'h-index', 'contributes', 'desc')[0].contributes).toBe(true);
+        expect(sortTableData(data, 'h-index', 'erp', 'desc')[0].erp).toBe(1);
     });
 
     test('people-h-index sorts by all columns', () => {
         const data = [
-            { rank: 1, game: { name: 'Catan' }, uniquePlayers: 5, contributes: true },
-            { rank: 2, game: { name: 'Azul' }, uniquePlayers: 10, contributes: false },
+            { rank: 1, game: { name: 'Catan' }, uniquePlayers: 5, contributes: true, erp: 1 },
+            { rank: 2, game: { name: 'Azul' }, uniquePlayers: 10, contributes: false, erp: null },
         ];
         expect(sortTableData(data, 'people-h-index', 'rank', 'asc')[0].rank).toBe(1);
         expect(sortTableData(data, 'people-h-index', 'game', 'asc')[0].game.name).toBe('Azul');
         expect(sortTableData(data, 'people-h-index', 'players', 'desc')[0].uniquePlayers).toBe(10);
         expect(sortTableData(data, 'people-h-index', 'contributes', 'desc')[0].contributes).toBe(true);
+        expect(sortTableData(data, 'people-h-index', 'erp', 'asc')[0].erp).toBe(1);
     });
 
     test('staircase-level sorts by all columns', () => {
         const data = [
-            { rank: 1, game: { name: 'Catan' }, value: 10, threshold: 5, contributes: true },
-            { rank: 2, game: { name: 'Azul' }, value: 8, threshold: 4, contributes: false },
+            { rank: 1, game: { name: 'Catan' }, value: 10, threshold: 5, contributes: true, erp: 0 },
+            { rank: 2, game: { name: 'Azul' }, value: 8, threshold: 4, contributes: false, erp: 2 },
         ];
         expect(sortTableData(data, 'staircase-level', 'rank', 'asc')[0].rank).toBe(1);
         expect(sortTableData(data, 'staircase-level', 'game', 'asc')[0].game.name).toBe('Azul');
         expect(sortTableData(data, 'staircase-level', 'value', 'desc')[0].value).toBe(10);
         expect(sortTableData(data, 'staircase-level', 'threshold', 'desc')[0].threshold).toBe(5);
         expect(sortTableData(data, 'staircase-level', 'contributes', 'desc')[0].contributes).toBe(true);
+        expect(sortTableData(data, 'staircase-level', 'erp', 'desc')[0].erp).toBe(2);
     });
 
     test('players sorts by all columns', () => {
