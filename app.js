@@ -2681,6 +2681,7 @@ function renderGameDetailModal(gameId) {
 
     bodyEl.innerHTML = html;
     modal.style.display = 'flex';
+    bodyEl.scrollTop = 0;
 }
 
 /**
