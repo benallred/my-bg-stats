@@ -258,6 +258,22 @@ If the user has not specified how (or whether) the new feature/stat should appea
 
 When a stat is added to Year in Review, also follow "Year in Review Summary Updates" below.
 
+## Pre-Logging Years
+
+A pre-logging year is a year before the first logged play (`isPreLogging` from `getAvailableYears`). It has acquisition data but no plays, so every stat built from plays would show zeros.
+
+Give every dashboard card whose value comes from plays the `requires-plays` class in `index.html`, and give the same class to a group heading when every card under it has it. In a pre-logging year `updateSectionVisibility` puts `pre-logging` on `<body>`, and one CSS rule hides everything marked. `isPlayBasedStat` reads the same class to close an open detail when the user switches to a pre-logging year.
+
+Do not hide play-based cards with per-card JavaScript checks. A card that only needs collection data (acquisitions, prices, ratings of owned games) stays unmarked.
+
+```html
+<!-- CORRECT - play-based card is marked -->
+<article class="widget widget--1x1 clickable requires-plays" id="solo-card" data-stat="solo">
+
+<!-- INCORRECT - play-based card left unmarked shows zeros in pre-logging years -->
+<article class="widget widget--1x1 clickable" id="solo-card" data-stat="solo">
+```
+
 ## Year in Review Summary Updates
 
 When adding new details or stats to the Year in Review feature, always ask the user if and how they want the Summary section updated to reflect the new information.

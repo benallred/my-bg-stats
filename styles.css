@@ -330,6 +330,11 @@ header h1 {
     color: var(--text-muted);
 }
 
+/* !important: several of these cards set their own inline display when their stats update */
+body.pre-logging .requires-plays {
+    display: none !important;
+}
+
 .header-actions {
     display: flex;
     gap: 0.5rem;

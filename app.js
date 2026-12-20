@@ -813,29 +813,15 @@ function setupYearFilter() {
             const isNewYearPreLogging = currentYear && yearDataCache
                 && yearDataCache.find(y => y.year === currentYear)?.isPreLogging;
 
-            // Check if currently open stat is play-related (unavailable in pre-logging years)
-            const playRelatedStats = [
-                'h-index',
-                'total-plays',
-                'total-days-played',
-                'unique-games-played',
-                'total-play-time',
-                'fives',
-                'dimes',
-                'quarters',
-                'centuries',
-                'top-tens'
-            ];
-
             // Close detail section if:
-            // - It's a play-related stat and year is pre-logging, OR
+            // - It's a play-based stat and year is pre-logging, OR
             // - It's the year-review stat and switching to All Time (or pre-logging year), OR
             // - It's the achievements stat and switching away from All Time
             if (currentlyOpenStatType) {
                 const shouldCloseYearReview = currentlyOpenStatType === 'year-review' &&
                     (currentYear === null || isNewYearPreLogging);
                 const shouldClosePlayRelated = isNewYearPreLogging &&
-                    playRelatedStats.includes(currentlyOpenStatType);
+                    isPlayBasedStat(currentlyOpenStatType);
                 const shouldCloseAchievements = currentlyOpenStatType === 'achievements' &&
                     currentYear !== null;
 
@@ -1095,25 +1081,19 @@ function updateYearInfoBadge() {
  * Update section visibility based on year type
  */
 function updateSectionVisibility() {
-    const hIndexSection = document.getElementById('h-index-section');
-    const playStatsSection = document.getElementById('play-statistics-section');
-    const milestoneSection = document.getElementById('milestone-section');
-    const socialLocationsSection = document.getElementById('social-locations-section');
-    const playedRatingCard = document.getElementById('played-rating');
-
-    // Check if current year is pre-logging
     const isPreLogging = currentYear && yearDataCache
         && yearDataCache.find(y => y.year === currentYear)?.isPreLogging;
 
-    // Hide play-related sections in pre-logging years
-    const displayValue = isPreLogging ? 'none' : 'block';
+    document.body.classList.toggle('pre-logging', Boolean(isPreLogging));
+}
 
-    if (hIndexSection) hIndexSection.style.display = displayValue;
-    if (playStatsSection) playStatsSection.style.display = displayValue;
-    if (milestoneSection) milestoneSection.style.display = displayValue;
-    if (socialLocationsSection) socialLocationsSection.style.display = displayValue;
-    // Hide played games rating card in pre-logging years (section and collection card always visible)
-    if (playedRatingCard) playedRatingCard.style.display = displayValue;
+/**
+ * Whether a stat's card is built from plays, and so has nothing to show in a pre-logging year
+ * @param {string} statType - Stat type, as in the card's data-stat attribute
+ * @returns {boolean}
+ */
+function isPlayBasedStat(statType) {
+    return document.querySelector(`.widget[data-stat="${statType}"]`).classList.contains('requires-plays');
 }
 
 /**
@@ -1860,10 +1840,6 @@ function updateCostAnalysisStats() {
     }
     section.style.display = 'block';
 
-    // Check if current year is pre-logging
-    const isPreLogging = currentYear && yearDataCache
-        && yearDataCache.find(y => y.year === currentYear)?.isPreLogging;
-
     // Update Total Cost card
     const totalCostValue = statsCache.totalCostData.totalCost;
     const prefix = statsCache.totalCostData.gamesWithoutPrice > 0 ? '> ' : '';
@@ -1876,18 +1852,12 @@ function updateCostAnalysisStats() {
         : 'Sum of all owned copies';
     document.getElementById('total-cost-description').textContent = totalCostDescription;
 
-    // Show/hide cards based on pre-logging status
     totalCostCard.style.display = '';
-    avgCostCard.style.display = isPreLogging ? 'none' : '';
-    shelfOfShameCard.style.display = isPreLogging ? 'none' : '';
+    avgCostCard.style.display = '';
+    shelfOfShameCard.style.display = '';
 
-    if (!isPreLogging) {
-        // Update Average Cost Per Metric card
-        updateAvgCostPerMetricCard();
-
-        // Update Shelf of Shame card
-        updateShelfOfShameCard();
-    }
+    updateAvgCostPerMetricCard();
+    updateShelfOfShameCard();
 }
 
 /**
