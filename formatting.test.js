@@ -10,6 +10,8 @@ import {
   formatLargeNumber,
   getRatingColor,
   renderRatingHexagon,
+  renderInfoTooltip,
+  renderExperimentalBadge,
   escapeHtml,
   highlightMatches,
 } from './formatting.js';
@@ -261,5 +263,22 @@ describe('highlightMatches', () => {
 
   test('indexes by code point so astral characters stay intact', () => {
     expect(highlightMatches('🎲 Go', [0])).toBe('<strong>🎲</strong> Go');
+  });
+});
+
+describe('renderInfoTooltip', () => {
+  test('puts the text in the tooltip of an info icon', () => {
+    const html = renderInfoTooltip('Some explanation');
+    expect(html).toContain('class="info-tooltip"');
+    expect(html).toContain('data-tooltip="Some explanation"');
+    expect(html).toContain('class="info-tooltip-icon"');
+  });
+});
+
+describe('renderExperimentalBadge', () => {
+  test('renders the experimental badge with its tooltip', () => {
+    const html = renderExperimentalBadge();
+    expect(html).toContain('class="experimental-badge"');
+    expect(html).toContain('data-tooltip="Experimental:');
   });
 });

@@ -100,7 +100,7 @@ import {
   getMetricValuesThroughYear,
 } from './stats.js';
 
-import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
 import { tableColumnConfigs, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -2517,7 +2517,7 @@ function renderGameDetailModal(gameId) {
     if (firstPlayDate) {
         const preLogging = arrivalDate && firstLoggedPlayDate && arrivalDate < firstLoggedPlayDate;
         const firstPlayedLabel = preLogging
-            ? `First Played <span class="info-tooltip" data-tooltip="Game was acquired before logging started on ${formatDateWithYear(firstLoggedPlayDate)} — there may be earlier unlogged plays"><svg class="info-tooltip-icon" width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg></span>`
+            ? `First Played ${renderInfoTooltip(`Game was acquired before logging started on ${formatDateWithYear(firstLoggedPlayDate)} — there may be earlier unlogged plays`)}`
             : 'First Played';
         dateRows.push({ label: firstPlayedLabel, value: formatDateWithYear(firstPlayDate) });
     }
@@ -2555,7 +2555,7 @@ function renderGameDetailModal(gameId) {
 
     // Value Stats section (hidden feature)
     if (pricePaid !== null && isHiddenEnabled()) {
-        const priceInfoIcon = '<span class="info-tooltip" data-tooltip="Includes price of all owned expansions"><svg class="info-tooltip-icon" width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg></span>';
+        const priceInfoIcon = renderInfoTooltip('Includes price of all owned expansions');
         html += `<div class="game-detail-section-card">`;
         html += `<h4>Value</h4>`;
         html += `<div class="game-detail-row"><span class="label">Price Paid ${priceInfoIcon}</span><span class="value">${formatCostLabel(pricePaid)}</span></div>`;
@@ -2678,7 +2678,7 @@ const statDetailHandlers = {
     },
     'people-h-index': {
         getTitle: (currentYear) => {
-            const experimentalIcon = '<span class="experimental-badge" data-tooltip="Experimental: This metric is under evaluation and may be modified or removed." onclick="event.stopPropagation();"><svg class="experimental-icon" width="16" height="16" viewBox="0 0 16 16" aria-label="Experimental feature"><path d="M6 2.5V6L3.5 12.5C3.2 13.3 3.8 14 4.5 14H11.5C12.2 14 12.8 13.3 12.5 12.5L10 6V2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2.5H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10.5" r="1" fill="currentColor"/><circle cx="9" cy="11.5" r="0.7" fill="currentColor"/></svg></span>';
+            const experimentalIcon = renderExperimentalBadge();
             const infoIcon = '<svg class="info-icon" style="margin-left: 0.5rem; cursor: pointer;" width="16" height="16" viewBox="0 0 16 16" aria-label="Show People H-Index information" onclick="window.showPeopleHIndexModal(); event.stopPropagation();"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg>';
             const yearText = currentYear ? `<span style="white-space: nowrap">(${currentYear})</span>` : '<span style="white-space: nowrap">(All Time)</span>';
             return `People H-Index Breakdown ${yearText}${experimentalIcon}${infoIcon}`;
@@ -2695,7 +2695,7 @@ const statDetailHandlers = {
                 plays: 'Play Staircase Level',
             };
             const title = metricTitles[currentBaseMetric] || 'Staircase Level';
-            const experimentalIcon = '<span class="experimental-badge" data-tooltip="Experimental: This metric is under evaluation and may be modified or removed." onclick="event.stopPropagation();"><svg class="experimental-icon" width="16" height="16" viewBox="0 0 16 16" aria-label="Experimental feature"><path d="M6 2.5V6L3.5 12.5C3.2 13.3 3.8 14 4.5 14H11.5C12.2 14 12.8 13.3 12.5 12.5L10 6V2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2.5H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10.5" r="1" fill="currentColor"/><circle cx="9" cy="11.5" r="0.7" fill="currentColor"/></svg></span>';
+            const experimentalIcon = renderExperimentalBadge();
             const infoIcon = '<svg class="info-icon" style="margin-left: 0.5rem; cursor: pointer;" width="16" height="16" viewBox="0 0 16 16" aria-label="Show staircase level information" onclick="window.showStaircaseLevelModal(); event.stopPropagation();"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg>';
             const yearText = currentYear ? `<span style="white-space: nowrap">(${currentYear})</span>` : '<span style="white-space: nowrap">(All Time)</span>';
             return `${title} Breakdown ${yearText}${experimentalIcon}${infoIcon}`;
@@ -3001,7 +3001,7 @@ const statDetailHandlers = {
     },
     'avg-cost-per-metric': {
         getTitle: (currentYear) => {
-            const experimentalIcon = '<span class="experimental-badge" data-tooltip="Experimental: This metric is under evaluation and may be modified or removed." onclick="event.stopPropagation();"><svg class="experimental-icon" width="16" height="16" viewBox="0 0 16 16" aria-label="Experimental feature"><path d="M6 2.5V6L3.5 12.5C3.2 13.3 3.8 14 4.5 14H11.5C12.2 14 12.8 13.3 12.5 12.5L10 6V2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2.5H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10.5" r="1" fill="currentColor"/><circle cx="9" cy="11.5" r="0.7" fill="currentColor"/></svg></span>';
+            const experimentalIcon = renderExperimentalBadge();
             const metricLabels = {
                 hours: 'Cost Per Hour',
                 sessions: 'Cost Per Session',
