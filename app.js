@@ -2649,9 +2649,41 @@ function renderGameDetailModal(gameId) {
     // BGG link
     html += bggLink;
 
+    html += renderGameAchievementHistory([game, ...expansions]);
+
     bodyEl.innerHTML = html;
     modal.style.display = 'flex';
     bodyEl.scrollTop = 0;
+}
+
+/**
+ * Every achievement triggered by a play of the given games, most recent first.
+ * Expansions are included because the modal for an expansion or expandalone shows its base game.
+ * @param {Array} games - The modal's game followed by its expansions
+ * @returns {string} Section HTML, or '' when none of the games has an achievement
+ */
+function renderGameAchievementHistory(games) {
+    const gameById = new Map(games.map(g => [g.id, g]));
+    const achievements = statsCache.achievements.filter(a => gameById.has(a.gameId));
+    if (achievements.length === 0) return '';
+
+    const playerNameById = new Map(gameData.players.map(p => [p.playerId, p.name]));
+    const items = achievements.map(achievement => {
+        const meta = ACHIEVEMENT_TYPE_META[achievement.type];
+        const gameHtml = gameById.get(achievement.gameId).name;
+        return `<li class="game-detail-achievement">
+            <span class="achievement-chip ${meta.chipClass}" title="${meta.label}"><span class="achievement-chip__icon">${meta.icon}</span></span>
+            <div>
+                <div>${meta.renderText(achievement, gameHtml, playerNameById.get(achievement.playerId))}</div>
+                <div class="game-detail-achievement-date">${formatDateWithWeekdayAndYear(achievement.timestamp)}</div>
+            </div>
+        </li>`;
+    }).join('');
+
+    return `<div class="game-detail-section game-detail-achievements">
+        <h4>Achievement History (${achievements.length})</h4>
+        <ul class="game-detail-achievement-list">${items}</ul>
+    </div>`;
 }
 
 /**
