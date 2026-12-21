@@ -256,9 +256,9 @@ describe('sortTableData - all table types', () => {
             { game: { name: 'Catan', year: 1995 }, acquisitionDate: '2020-05-01', totalMinutes: 600, sessions: 4, plays: 9 },
             { game: { name: 'Azul', year: 2017 }, acquisitionDate: '2022-01-15', totalMinutes: 120, sessions: 7, plays: 3 },
         ];
-        expect(sortTableData(data, 'total-games-owned', null, null)[0].game.name).toBe('Azul');
+        expect(sortTableData(data, 'total-games-owned', null, null)[0].acquisitionDate).toBe('2020-05-01');
         expect(sortTableData(data, 'total-games-owned', 'year', 'desc')[0].game.year).toBe(2017);
-        expect(sortTableData(data, 'total-games-owned', 'date', 'asc')[0].acquisitionDate).toBe('2020-05-01');
+        expect(sortTableData(data, 'total-games-owned', 'name', 'asc')[0].game.name).toBe('Azul');
         expect(sortTableData(data, 'total-games-owned', 'hours', 'desc')[0].totalMinutes).toBe(600);
         expect(sortTableData(data, 'total-games-owned', 'sessions', 'desc')[0].sessions).toBe(7);
         expect(sortTableData(data, 'total-games-owned', 'plays', 'desc')[0].plays).toBe(9);
@@ -452,6 +452,7 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'bgg-entries', 'name', 'asc')[0].name).toBe('Azul');
         expect(sortTableData(data, 'bgg-entries', 'type', 'asc')[0].type).toBe('boardgame');
         expect(sortTableData(data, 'bgg-entries', 'date', 'desc')[0].acquisitionDate).toBe('2024-06-01');
+        expect(sortTableData(data, 'bgg-entries', null, null)[0].acquisitionDate).toBe('2024-01-01');
     });
 
     test('expansions sorts by all columns', () => {
@@ -462,6 +463,7 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'expansions', 'name', 'asc')[0].name).toBe('Azul: Crystal Mosaic');
         expect(sortTableData(data, 'expansions', 'type', 'asc')[0].type).toBe('Expansion');
         expect(sortTableData(data, 'expansions', 'date', 'desc')[0].acquisitionDate).toBe('2024-06-01');
+        expect(sortTableData(data, 'expansions', null, null)[0].acquisitionDate).toBe('2024-01-01');
     });
 
     test('played-rating sorts by all columns', () => {

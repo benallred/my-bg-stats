@@ -170,9 +170,9 @@ export const tableColumnConfigs = {
     'bgg-entries': [
         { key: 'name', getValue: item => item.name, type: 'string' },
         { key: 'type', getValue: item => item.type, type: 'string' },
-        { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'desc' },
+        { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'asc' },
     ],
-    'total-games-owned': gameTable(['name', 'year', 'date', 'hours', 'sessions', 'plays'], 'name', 'asc'),
+    'total-games-owned': gameTable(['name', 'year', 'date', 'hours', 'sessions', 'plays'], 'date', 'asc'),
     'unknown-acquisition-dates': gameTable(['name', 'type', 'year'], 'name', 'asc'),
     'never-played': gameTable(['name', 'type', 'year', 'arrived'], 'arrived', 'asc'),
     'missing-price-paid': gameTable(['name', 'year', 'date'], 'date', 'desc'),
@@ -180,7 +180,7 @@ export const tableColumnConfigs = {
     'expansions': [
         { key: 'name', getValue: item => item.name, type: 'string' },
         { key: 'type', getValue: item => item.type, type: 'string' },
-        { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'desc' },
+        { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'asc' },
     ],
 };
 

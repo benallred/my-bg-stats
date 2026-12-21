@@ -104,21 +104,22 @@ import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, 
 import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
+ * Helper: Get the copy whose acquisition date represents a game (first owned copy, else first copy)
+ * @param {Object} game - Game object
+ * @returns {Object|null} copy, or null if the game has no copies
+ */
+function getGameAcquisitionCopy(game) {
+  if (!game.copies || game.copies.length === 0) return null;
+  return game.copies.find(copy => copy.status.owned === true) || game.copies[0];
+}
+
+/**
  * Helper: Get acquisition date for a game (from first owned or first copy)
  * @param {Object} game - Game object
  * @returns {string|null} acquisition date in YYYY-MM-DD format or null
  */
 function getGameAcquisitionDate(game) {
-  if (!game.copies || game.copies.length === 0) return null;
-
-  // Prefer first owned copy, fallback to first copy
-  const ownedCopy = game.copies.find(copy => copy.status.owned === true);
-  if (ownedCopy) {
-    return ownedCopy.acquisitionDate || null;
-  }
-
-  // If no owned copies, return first copy's date
-  return game.copies[0]?.acquisitionDate || null;
+  return getGameAcquisitionCopy(game)?.acquisitionDate || null;
 }
 
 function getGameArrivalDate(game) {
@@ -130,6 +131,17 @@ function getNeverPlayedCopy(game, year = null) {
   return year
     ? game.copies.find(copy => didCopyArriveInYear(copy, year))
     : game.copies.find(isCopyOnShelf);
+}
+
+function formatAcquisitionDateWithDelivery(copy) {
+  const acquisitionDate = copy?.acquisitionDate || 'Unknown';
+  if (copy?.status.preordered) {
+    return `${acquisitionDate} (preordered, not delivered yet)`;
+  }
+  if (copy?.inventoryDate) {
+    return `${acquisitionDate} (delivered ${copy.inventoryDate})`;
+  }
+  return acquisitionDate;
 }
 
 function formatAcquiredOrArrivedDate(copy) {
@@ -3534,7 +3546,7 @@ function showBGGEntries(container) {
                 <tr>
                     <td>${renderGameNameWithThumbnail(entry.displayGame)}</td>
                     <td>${entry.type}</td>
-                    <td>${entry.acquisitionDate}</td>
+                    <td>${formatAcquisitionDateWithDelivery(entry.copy)}</td>
                 </tr>
             `).join('')}
         </tbody>
@@ -3614,12 +3626,17 @@ function showExpansions(container) {
     });
 
     // Pre-process entries for sorting
-    let entries = expansions.map(game => ({
-        game,
-        name: game.name,
-        type: game.isExpandalone ? 'Expandalone' : 'Expansion',
-        acquisitionDate: getGameAcquisitionDate(game) || '',
-    }));
+    let entries = expansions.map(game => {
+        const acquisitionCopy = (currentYear && game.copies.find(copy => copy.acquisitionDate?.startsWith(currentYear.toString())))
+            || getGameAcquisitionCopy(game);
+        return {
+            game,
+            name: game.name,
+            type: game.isExpandalone ? 'Expandalone' : 'Expansion',
+            acquisitionCopy,
+            acquisitionDate: acquisitionCopy?.acquisitionDate || '',
+        };
+    });
 
     // Apply current sort
     const statType = 'expansions';
@@ -3642,7 +3659,7 @@ function showExpansions(container) {
                 <tr>
                     <td>${renderGameNameWithThumbnail(entry.game)}</td>
                     <td>${entry.type}</td>
-                    <td>${entry.acquisitionDate || 'Unknown'}</td>
+                    <td>${formatAcquisitionDateWithDelivery(entry.acquisitionCopy)}</td>
                 </tr>
             `).join('')}
         </tbody>
@@ -6512,7 +6529,7 @@ const GAME_TABLE_CELLS = {
     name: { label: 'Name', render: row => renderGameNameWithThumbnail(row.game) },
     type: { label: 'Type', render: row => row.type },
     year: { label: 'Year', render: row => row.game.year || 'N/A' },
-    date: { label: 'Acquisition Date', render: row => row.acquisitionDate || 'Unknown' },
+    date: { label: 'Acquisition Date', render: row => formatAcquisitionDateWithDelivery(row.acquisitionCopy) },
     arrived: { label: 'Acquired/Arrived Date', render: row => formatAcquiredOrArrivedDate(row.neverPlayedCopy) },
     lastPlayed: { label: 'Last Played', render: row => row.game.lastPlayDate || 'Never' },
     hours: { label: 'Hours', render: row => (row.totalMinutes / 60).toFixed(1) },
@@ -6537,13 +6554,15 @@ function createGameTable(container, statType, games, filterYear = null) {
         const matchingCopy = filterYear
             ? game.copies.find(copy => copy.acquisitionDate?.startsWith(filterYear.toString()))
             : null;
+        const acquisitionCopy = matchingCopy || getGameAcquisitionCopy(game);
         const neverPlayedCopy = columnKeys.includes('arrived') ? getNeverPlayedCopy(game, filterYear) : null;
         return {
             game,
             type: game.isBaseGame ? 'Base Game'
                 : game.isExpandalone ? 'Expandalone'
                 : game.isExpansion ? 'Expansion' : 'Unknown',
-            acquisitionDate: matchingCopy?.acquisitionDate || getGameAcquisitionDate(game),
+            acquisitionCopy,
+            acquisitionDate: acquisitionCopy?.acquisitionDate || null,
             neverPlayedCopy,
             acquiredOrArrivedDate: neverPlayedCopy?.inventoryDate || neverPlayedCopy?.acquisitionDate,
             totalMinutes: playData.totalMinutes,
