@@ -457,11 +457,11 @@ describe('sortTableData - all table types', () => {
 
     test('expansions sorts by all columns', () => {
         const data = [
-            { name: 'Catan: Seafarers', type: 'Expansion', acquisitionDate: '2024-01-01' },
-            { name: 'Azul: Crystal Mosaic', type: 'Expansion', acquisitionDate: '2024-06-01' },
+            { game: { name: 'Catan: Seafarers' }, type: 'Expansion', acquisitionDate: '2024-01-01' },
+            { game: { name: 'Azul: Crystal Mosaic' }, type: 'Expandalone', acquisitionDate: '2024-06-01' },
         ];
-        expect(sortTableData(data, 'expansions', 'name', 'asc')[0].name).toBe('Azul: Crystal Mosaic');
-        expect(sortTableData(data, 'expansions', 'type', 'asc')[0].type).toBe('Expansion');
+        expect(sortTableData(data, 'expansions', 'name', 'asc')[0].game.name).toBe('Azul: Crystal Mosaic');
+        expect(sortTableData(data, 'expansions', 'type', 'desc')[0].type).toBe('Expansion');
         expect(sortTableData(data, 'expansions', 'date', 'desc')[0].acquisitionDate).toBe('2024-06-01');
         expect(sortTableData(data, 'expansions', null, null)[0].acquisitionDate).toBe('2024-01-01');
     });

@@ -3625,46 +3625,7 @@ function showExpansions(container) {
         return isGameOwned(game);
     });
 
-    // Pre-process entries for sorting
-    let entries = expansions.map(game => {
-        const acquisitionCopy = (currentYear && game.copies.find(copy => copy.acquisitionDate?.startsWith(currentYear.toString())))
-            || getGameAcquisitionCopy(game);
-        return {
-            game,
-            name: game.name,
-            type: game.isExpandalone ? 'Expandalone' : 'Expansion',
-            acquisitionCopy,
-            acquisitionDate: acquisitionCopy?.acquisitionDate || '',
-        };
-    });
-
-    // Apply current sort
-    const statType = 'expansions';
-    entries = sortTableData(entries, statType, currentSortCol, currentSortDir);
-
-    // Generate sortable headers
-    const headerHtml = createSortableHeaderHtml(statType, [
-        { key: 'name', label: 'Name' },
-        { key: 'type', label: 'Type' },
-        { key: 'date', label: 'Acquisition Date' },
-    ], currentSortCol, currentSortDir);
-
-    const table = document.createElement('table');
-    table.innerHTML = `
-        <thead>
-            <tr>${headerHtml}</tr>
-        </thead>
-        <tbody>
-            ${entries.map(entry => `
-                <tr>
-                    <td>${renderGameNameWithThumbnail(entry.game)}</td>
-                    <td>${entry.type}</td>
-                    <td>${formatAcquisitionDateWithDelivery(entry.acquisitionCopy)}</td>
-                </tr>
-            `).join('')}
-        </tbody>
-    `;
-    container.appendChild(table);
+    createGameTable(container, 'expansions', expansions, currentYear);
 }
 
 /**

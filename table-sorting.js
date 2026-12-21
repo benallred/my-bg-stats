@@ -172,16 +172,12 @@ export const tableColumnConfigs = {
         { key: 'type', getValue: item => item.type, type: 'string' },
         { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'asc' },
     ],
+    'expansions': gameTable(['name', 'type', 'date'], 'date', 'asc'),
     'total-games-owned': gameTable(['name', 'year', 'date', 'hours', 'sessions', 'plays'], 'date', 'asc'),
     'unknown-acquisition-dates': gameTable(['name', 'type', 'year'], 'name', 'asc'),
     'never-played': gameTable(['name', 'type', 'year', 'arrived'], 'arrived', 'asc'),
     'missing-price-paid': gameTable(['name', 'year', 'date'], 'date', 'desc'),
     'unrated-games': gameTable(['name', 'year', 'lastPlayed'], 'lastPlayed', 'desc'),
-    'expansions': [
-        { key: 'name', getValue: item => item.name, type: 'string' },
-        { key: 'type', getValue: item => item.type, type: 'string' },
-        { key: 'date', getValue: item => item.acquisitionDate, type: 'string', defaultDir: 'asc' },
-    ],
 };
 
 /**
