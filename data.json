@@ -8934,7 +8934,7 @@
           "copyId": "205ee7f3-4ce4-4bab-a364-cba9f1c04389",
           "versionName": "English edition",
           "acquisitionDate": "2026-05-13",
-          "inventoryDate": null,
+          "inventoryDate": "2026-12-07",
           "acquiredFrom": "Game Nerdz",
           "status": {
             "owned": true,
@@ -13587,6 +13587,39 @@
       "typicalPlayTimeMinutes": null
     },
     {
+      "id": 669,
+      "name": "QE",
+      "bggId": 266830,
+      "year": 2019,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "78a310c7-5ada-4457-b4b5-66566e3e12df",
+          "versionName": null,
+          "acquisitionDate": "2026-11-03",
+          "inventoryDate": null,
+          "acquiredFrom": "Game Nerdz",
+          "status": {
+            "owned": true,
+            "preordered": true
+          },
+          "pricePaid": 18.97,
+          "currency": "USD",
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/47o_swlkRbfpMH3hnFZgtA__small/img/gT07BJ5Ynlopp-UIQRIySERKUmI=/fit-in/200x150/filters:strip_icc()/pic4383594.png",
+      "coverUrl": "https://cf.geekdo-images.com/47o_swlkRbfpMH3hnFZgtA__original/img/V6-uacjfLFXQyOVHcLmEOVoZgf8=/0x0/filters:format(png)/pic4383594.png",
+      "expansionIds": [],
+      "typicalPlayTimeMinutes": null
+    },
+    {
       "id": 628,
       "name": "Race for the Galaxy",
       "bggId": 28143,
@@ -17344,7 +17377,7 @@
             "owned": true,
             "preordered": false
           },
-          "pricePaid": 72.73,
+          "pricePaid": 100.72,
           "currency": "USD",
           "publicComment": null
         }
@@ -17353,9 +17386,10 @@
       "coverUrl": "https://cf.geekdo-images.com/U6scsOGrPtVym4nCLaYjyw__original/img/bPFq87JbA919A2vxks_PFF2DwsY=/0x0/filters:format(png)/pic7387735.png",
       "expansionIds": [
         518,
-        595
+        595,
+        671
       ],
-      "typicalPlayTimeMinutes": 50
+      "typicalPlayTimeMinutes": 50.5
     },
     {
       "id": 518,
@@ -17427,6 +17461,39 @@
       ],
       "thumbnailUrl": "https://cf.geekdo-images.com/kfFVVstVXNGyfs5UGw7QTQ__small/img/aUkRCzwpSH2j6P-sv3XCWKr9sD0=/fit-in/200x150/filters:strip_icc()/pic9292165.jpg",
       "coverUrl": "https://cf.geekdo-images.com/kfFVVstVXNGyfs5UGw7QTQ__original/img/V1MS2fEPb8sz4jxYxcOb6UI9RxM=/0x0/filters:format(jpeg)/pic9292165.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 671,
+      "name": "Star Wars: The Deckbuilding Game – Rebels & Empire Reinforcements Expansion",
+      "bggId": 469673,
+      "year": 2026,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "e453fb1e-0f95-4b3e-889e-fe2b4c7705dc",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-11-18",
+          "inventoryDate": "2026-12-07",
+          "acquiredFrom": "Game Nerdz",
+          "status": {
+            "owned": true,
+            "preordered": false
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/xa_h0zPCNPYQCpe4VjkcuQ__small/img/toU9WsZa8t-7nmI9BIWWRSJ1ldE=/fit-in/200x150/filters:strip_icc()/pic9580388.png",
+      "coverUrl": "https://cf.geekdo-images.com/xa_h0zPCNPYQCpe4VjkcuQ__original/img/XD8y4XjjtkJ8nOY9xf1zcG0zVn8=/0x0/filters:format(png)/pic9580388.png",
       "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
@@ -21592,7 +21659,7 @@
             "owned": true,
             "preordered": false
           },
-          "pricePaid": 63.87,
+          "pricePaid": 87.86,
           "currency": "USD",
           "publicComment": "Drops half a point due to the need every game to consult the rules for an interaction between two units."
         }
@@ -21603,7 +21670,8 @@
         407,
         408,
         463,
-        464
+        464,
+        670
       ],
       "typicalPlayTimeMinutes": 45
     },
@@ -21674,6 +21742,39 @@
       ],
       "thumbnailUrl": "https://cf.geekdo-images.com/pPuOyAIrh6qYv0QvpfWP2A__thumb/img/dYqtsMygKr7AGcPc9Wnc2Q6W99E=/fit-in/200x150/filters:strip_icc()/pic4860409.jpg",
       "coverUrl": "https://cf.geekdo-images.com/pPuOyAIrh6qYv0QvpfWP2A__original/img/m60WN2A92kPpdHkt7hSDQimbhp0=/0x0/filters:format(jpeg)/pic4860409.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 670,
+      "name": "War Chest: Shock Tactics",
+      "bggId": 452783,
+      "year": 2026,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "a48fa026-3898-40bb-a783-29e0338fb487",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-07-26",
+          "inventoryDate": "2026-12-07",
+          "acquiredFrom": "Game Nerdz",
+          "status": {
+            "owned": true,
+            "preordered": false
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/RYgv6DifUE9Lc2ha1RdhzQ__small/img/ITWxZqXwmFRP-f8x4mOWWY6mkCg=/fit-in/200x150/filters:strip_icc()/pic9068115.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/RYgv6DifUE9Lc2ha1RdhzQ__original/img/nakvpUpXeY6E082145NFQLshkHc=/0x0/filters:format(jpeg)/pic9068115.jpg",
       "expansionIds": null,
       "typicalPlayTimeMinutes": null
     },
@@ -23245,6 +23346,19 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 239,
+      "copyId": "b6028168-4a48-4fff-83b3-b6d92c6d2d01",
+      "date": "2026-12-20",
+      "timestamp": "2026-12-20 14:13:55",
+      "durationMin": 89,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 153,
       "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
@@ -58045,5 +58159,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-18T22:59:59.000Z"
+  "generatedAt": "2026-12-20T21:13:55.000Z"
 }
