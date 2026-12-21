@@ -349,12 +349,30 @@ body.pre-logging .requires-plays {
         display: flex;
     }
 
+    /* Flattening .year-filter lets the search box be ordered after the info row. */
+    header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.75rem;
+    }
+
+    .year-filter {
+        display: contents;
+    }
+
+    .header-title-row,
+    .header-info-row {
+        flex-basis: 100%;
+    }
+
     header:not(.search-open) .game-search {
         display: none;
     }
 
     .game-search {
         flex: 1 1 100%;
+        order: 1;
     }
 
     #game-search-input {
