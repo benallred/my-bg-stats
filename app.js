@@ -4090,6 +4090,22 @@ function showVirtualShelf(container) {
         }
     });
 
+    const renderSortValueOverlay = (game) => {
+        switch (sortCol) {
+            case 'rating':
+                return renderRatingHexagon(game.rating, 'virtual-shelf-rating');
+            case 'hours':
+                return `<span class="virtual-shelf-value">${formatDurationHM(getMetric(game.id).totalMinutes)}</span>`;
+            case 'sessions':
+                return `<span class="virtual-shelf-value">${getMetric(game.id).uniqueDays}</span>`;
+            case 'plays':
+                return `<span class="virtual-shelf-value">${getMetric(game.id).playCount}</span>`;
+            case 'name':
+            default:
+                return '';
+        }
+    };
+
     // Render grid
     const grid = document.createElement('div');
     grid.className = 'virtual-shelf-grid';
@@ -4112,7 +4128,10 @@ function showVirtualShelf(container) {
             : `<div class="game-thumbnail-placeholder" title="${game.name}">${initials}</div>`;
         return `
             <div class="virtual-shelf-item" data-game-id="${game.id}">
-                ${imageHtml}
+                <div class="virtual-shelf-cover">
+                    ${imageHtml}
+                    ${renderSortValueOverlay(game)}
+                </div>
                 <div class="virtual-shelf-label">${game.name}</div>
             </div>
         `;
