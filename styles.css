@@ -964,7 +964,7 @@ table.breakdown-table th:nth-child(2) {
 }
 
 table.breakdown-table td:nth-child(2) {
-    background: inherit;
+    background: var(--bg-card);
     box-shadow: var(--shadow-sticky);
 }
 
