@@ -4090,16 +4090,25 @@ function showVirtualShelf(container) {
         }
     });
 
+    const renderValueLabel = (value, text) =>
+        value ? `<span class="virtual-shelf-value">${text}</span>` : '';
+
     const renderSortValueOverlay = (game) => {
         switch (sortCol) {
             case 'rating':
-                return renderRatingHexagon(game.rating, 'virtual-shelf-rating');
-            case 'hours':
-                return `<span class="virtual-shelf-value">${formatDurationHM(getMetric(game.id).totalMinutes)}</span>`;
-            case 'sessions':
-                return `<span class="virtual-shelf-value">${getMetric(game.id).uniqueDays}</span>`;
-            case 'plays':
-                return `<span class="virtual-shelf-value">${getMetric(game.id).playCount}</span>`;
+                return game.rating == null ? '' : renderRatingHexagon(game.rating, 'virtual-shelf-rating');
+            case 'hours': {
+                const { totalMinutes } = getMetric(game.id);
+                return renderValueLabel(totalMinutes, formatDurationHM(totalMinutes));
+            }
+            case 'sessions': {
+                const { uniqueDays } = getMetric(game.id);
+                return renderValueLabel(uniqueDays, uniqueDays);
+            }
+            case 'plays': {
+                const { playCount } = getMetric(game.id);
+                return renderValueLabel(playCount, playCount);
+            }
             case 'name':
             default:
                 return '';
