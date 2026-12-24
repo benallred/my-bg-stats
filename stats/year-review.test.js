@@ -8,6 +8,8 @@ import {
   getTopGamesByUniqueLocations,
   getAllLocationsBySession,
   getMostConsistentGame,
+  getYearOverYearComparison,
+  getTopIncreasedGames,
 } from './year-review.js';
 
 describe('getTimeAndActivityStats', () => {
@@ -1191,5 +1193,182 @@ describe('getMostConsistentGame', () => {
     const result = getMostConsistentGame(games, plays, 2024);
 
     expect(result).toBeNull();
+  });
+});
+
+describe('getYearOverYearComparison', () => {
+  const play = (gameId, date, durationMin) => ({ gameId, date, durationMin });
+
+  test('compares hours, sessions, plays and unique games in full for a finished year', () => {
+    const plays = [
+      play(1, '2022-01-01', 60),
+      play(1, '2023-03-01', 60),
+      play(2, '2023-12-30', 40),
+      play(1, '2024-02-01', 30),
+      play(1, '2024-02-01', 30),
+      play(2, '2024-05-01', 60),
+      play(3, '2024-06-01', 30),
+      play(1, '2025-01-05', 60),
+    ];
+
+    expect(getYearOverYearComparison(plays, 2024)).toEqual({
+      previousYear: 2023,
+      throughDate: null,
+      loggingStartDate: null,
+      minutes: { previous: 100, current: 150, percentChange: 50 },
+      sessions: { previous: 2, current: 3, percentChange: 50 },
+      plays: { previous: 2, current: 4, percentChange: 100 },
+      games: { previous: 2, current: 3, percentChange: 50 },
+    });
+  });
+
+  test('cuts the previous year off at the same date while the year is in progress', () => {
+    const plays = [
+      play(1, '2022-01-01', 60),
+      play(1, '2023-06-15', 60),
+      play(2, '2023-06-16', 500),
+      play(1, '2024-06-15', 30),
+      play(1, '2024-01-15', 15),
+    ];
+
+    const result = getYearOverYearComparison(plays, 2024);
+
+    expect(result.throughDate).toBe('2024-06-15');
+    expect(result.minutes).toEqual({ previous: 60, current: 45, percentChange: -25 });
+    expect(result.plays).toEqual({ previous: 1, current: 2, percentChange: 100 });
+  });
+
+  test('handles an in-progress year that ends on a leap day', () => {
+    const plays = [
+      play(1, '2023-02-28', 60),
+      play(1, '2023-03-01', 60),
+      play(1, '2024-02-29', 60),
+    ];
+
+    expect(getYearOverYearComparison(plays, 2024).plays.previous).toBe(1);
+  });
+
+  test('compares full years when the latest play is on December 31', () => {
+    const plays = [play(1, '2023-12-31', 60), play(1, '2024-12-31', 60)];
+
+    const result = getYearOverYearComparison(plays, 2024);
+
+    expect(result.throughDate).toBeNull();
+    expect(result.plays.previous).toBe(1);
+  });
+
+  test('reports when logging began partway through the previous year', () => {
+    const plays = [play(1, '2024-12-31', 60), play(1, '2023-09-27', 60)];
+
+    expect(getYearOverYearComparison(plays, 2024).loggingStartDate).toBe('2023-09-27');
+  });
+
+  test('does not report a logging start on January 1', () => {
+    const plays = [play(1, '2023-01-01', 60), play(1, '2024-12-31', 60)];
+
+    expect(getYearOverYearComparison(plays, 2024).loggingStartDate).toBeNull();
+  });
+
+  test('has no percent change when the previous total is zero', () => {
+    const plays = [play(1, '2023-01-01', 0), play(1, '2024-12-31', 60)];
+
+    expect(getYearOverYearComparison(plays, 2024).minutes).toEqual({ previous: 0, current: 60, percentChange: null });
+  });
+
+  test('returns null when either year has no plays to compare', () => {
+    const plays = [play(1, '2023-09-01', 60), play(1, '2024-06-01', 60)];
+
+    expect(getYearOverYearComparison(plays, 2023)).toBeNull(); // first year
+    expect(getYearOverYearComparison(plays, 2024)).toBeNull(); // nothing by June 1, 2023
+    expect(getYearOverYearComparison(plays, 2025)).toBeNull(); // no plays yet
+    expect(getYearOverYearComparison([], 2024)).toBeNull();
+  });
+});
+
+describe('getTopIncreasedGames', () => {
+  const games = [
+    { id: 1, name: 'Catan' },
+    { id: 2, name: 'Wingspan' },
+    { id: 3, name: 'Azul' },
+    { id: 4, name: 'Root' },
+  ];
+  const repeat = (count, gameId, date, durationMin) =>
+    Array.from({ length: count }, () => ({ gameId, date, durationMin }));
+  const nextYear = { gameId: 1, date: '2025-01-01', durationMin: 1 };
+
+  test('ranks returning games by increase for each metric', () => {
+    const plays = [
+      ...repeat(1, 1, '2023-01-01', 60),
+      ...repeat(1, 2, '2023-01-01', 10),
+      ...repeat(3, 1, '2024-01-01', 60),
+      ...repeat(3, 2, '2024-01-01', 10),
+      ...repeat(3, 2, '2024-01-02', 10),
+      nextYear,
+    ];
+
+    expect(getTopIncreasedGames(games, plays, 2024, 'hours', 3)).toEqual([
+      { game: games[0], previous: 60, current: 180, increase: 120 },
+      { game: games[1], previous: 10, current: 60, increase: 50 },
+    ]);
+    expect(getTopIncreasedGames(games, plays, 2024, 'sessions', 3)).toEqual([
+      { game: games[1], previous: 1, current: 2, increase: 1 },
+    ]);
+    expect(getTopIncreasedGames(games, plays, 2024, 'plays', 3)).toEqual([
+      { game: games[1], previous: 1, current: 6, increase: 5 },
+      { game: games[0], previous: 1, current: 3, increase: 2 },
+    ]);
+  });
+
+  test('leaves out new-to-me games but keeps games that skipped the previous year', () => {
+    const plays = [
+      ...repeat(1, 1, '2022-01-01', 60),
+      ...repeat(2, 1, '2024-01-01', 60),
+      ...repeat(9, 2, '2024-01-01', 60),
+      nextYear,
+    ];
+
+    expect(getTopIncreasedGames(games, plays, 2024, 'plays', 3)).toEqual([
+      { game: games[0], previous: 0, current: 2, increase: 2 },
+    ]);
+  });
+
+  test('compares an in-progress year with the same part of the previous year', () => {
+    const plays = [
+      ...repeat(1, 1, '2023-03-01', 60),
+      ...repeat(8, 1, '2023-11-01', 60),
+      ...repeat(3, 1, '2024-06-01', 60),
+    ];
+
+    expect(getTopIncreasedGames(games, plays, 2024, 'plays', 3)).toEqual([
+      { game: games[0], previous: 1, current: 3, increase: 2 },
+    ]);
+  });
+
+  test('breaks ties by hours, then sessions, then plays, and applies the count', () => {
+    const plays = [
+      ...repeat(1, 1, '2022-01-01', 10),
+      ...repeat(1, 2, '2022-01-01', 10),
+      ...repeat(1, 3, '2022-01-01', 10),
+      ...repeat(1, 4, '2022-01-01', 10),
+      // Every game gains 60 minutes. Root also has more minutes in total.
+      ...repeat(1, 4, '2023-01-01', 30),
+      ...repeat(1, 4, '2024-01-01', 90),
+      ...repeat(2, 1, '2024-01-01', 30),
+      ...repeat(3, 2, '2024-01-01', 20),
+      ...repeat(1, 3, '2024-01-01', 30),
+      ...repeat(1, 3, '2024-01-02', 30),
+      nextYear,
+    ];
+
+    const names = count => getTopIncreasedGames(games, plays, 2024, 'hours', count).map(item => item.game.name);
+
+    expect(names(4)).toEqual(['Root', 'Azul', 'Wingspan', 'Catan']);
+    expect(names(2)).toEqual(['Root', 'Azul']);
+  });
+
+  test('ignores plays of unknown games', () => {
+    const plays = [...repeat(1, 99, '2023-01-01', 60), ...repeat(5, 99, '2024-01-01', 60)];
+
+    expect(getTopIncreasedGames(games, plays, 2024, 'plays', 3)).toEqual([]);
   });
 });

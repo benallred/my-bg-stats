@@ -3,7 +3,7 @@
  */
 
 import { Metric } from './constants.js';
-import { filterPlaysByYear } from './play-helpers.js';
+import { filterPlaysByYear, getMetricValuesInYear, getMetricValueFromPlayData } from './play-helpers.js';
 
 /**
  * Get time and activity statistics for Gaming Year in Review
@@ -514,6 +514,113 @@ function getMostConsistentGame(games, plays, year) {
   };
 }
 
+/**
+ * Get the previous year's plays that are fair to compare with a year. While the
+ * year is still being logged (it holds the latest play), the previous year is
+ * cut off at the same calendar date.
+ * @param {Array} plays - Array of play objects
+ * @param {number} year - Year being compared with the one before it
+ * @returns {Object} { previousPlays, throughDate } where throughDate is the
+ *   latest play's date, or null when both years are compared in full
+ */
+function getComparablePreviousYearPlays(plays, year) {
+  const previousPlays = filterPlaysByYear(plays, year - 1);
+  const latestDate = plays.reduce((latest, play) => (play.date > latest ? play.date : latest), '');
+
+  if (!latestDate.startsWith(year.toString()) || latestDate.endsWith('-12-31')) {
+    return { previousPlays, throughDate: null };
+  }
+
+  const cutoffDate = `${year - 1}${latestDate.substring(4)}`;
+  return {
+    previousPlays: previousPlays.filter(play => play.date <= cutoffDate),
+    throughDate: latestDate,
+  };
+}
+
+/**
+ * Compare a year's totals with the previous year's
+ * @param {Array} plays - Array of play objects
+ * @param {number} year - Year to compare with the one before it
+ * @returns {Object|null} { previousYear, throughDate, loggingStartDate, minutes, sessions, plays, games },
+ *   or null if either year has no plays to compare. Each total is
+ *   { previous, current, percentChange }, with a null percentChange when previous is 0.
+ *   throughDate is set when both years only count through that calendar date.
+ *   loggingStartDate is set when logging began partway through the previous year.
+ */
+function getYearOverYearComparison(plays, year) {
+  const currentPlays = filterPlaysByYear(plays, year);
+  const { previousPlays, throughDate } = getComparablePreviousYearPlays(plays, year);
+
+  if (currentPlays.length === 0 || previousPlays.length === 0) {
+    return null;
+  }
+
+  const firstDate = plays.reduce((first, play) => (play.date < first ? play.date : first), plays[0].date);
+  const beganDuringPreviousYear = firstDate.startsWith((year - 1).toString()) && !firstDate.endsWith('-01-01');
+
+  const compare = (getTotal) => {
+    const previous = getTotal(previousPlays);
+    const current = getTotal(currentPlays);
+    return {
+      previous,
+      current,
+      percentChange: previous === 0 ? null : ((current - previous) / previous) * 100,
+    };
+  };
+
+  return {
+    previousYear: year - 1,
+    throughDate,
+    loggingStartDate: beganDuringPreviousYear ? firstDate : null,
+    minutes: compare(yearPlays => yearPlays.reduce((sum, play) => sum + play.durationMin, 0)),
+    sessions: compare(yearPlays => new Set(yearPlays.map(play => play.date)).size),
+    plays: compare(yearPlays => yearPlays.length),
+    games: compare(yearPlays => new Set(yearPlays.map(play => play.gameId)).size),
+  };
+}
+
+/**
+ * Get the games whose metric value grew the most over the previous year.
+ * New-to-me games are left out, because all of their play is an increase.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {number} year - Year to compare with the one before it
+ * @param {string} metric - Metric type: 'hours', 'sessions', or 'plays'
+ * @param {number} count - Number of games to return
+ * @returns {Array} Array of { game, previous, current, increase } sorted by increase
+ *   descending, then by this year's hours, sessions, plays. Hours values are in minutes.
+ */
+function getTopIncreasedGames(games, plays, year, metric, count) {
+  const gameMap = new Map(games.map(g => [g.id, g]));
+  const currentValues = getMetricValuesInYear(plays, year);
+  const previousValues = getMetricValuesInYear(getComparablePreviousYearPlays(plays, year).previousPlays, null);
+  const knownGameIds = new Set(
+    plays.filter(play => play.date < `${year}-01-01`).map(play => play.gameId),
+  );
+
+  const getValue = (playData) => (metric === Metric.HOURS
+    ? playData.totalMinutes
+    : getMetricValueFromPlayData(playData, metric));
+
+  return Array.from(currentValues.entries())
+    .filter(([gameId]) => knownGameIds.has(gameId) && gameMap.has(gameId))
+    .map(([gameId, playData]) => {
+      const previous = previousValues.has(gameId) ? getValue(previousValues.get(gameId)) : 0;
+      const current = getValue(playData);
+      return { game: gameMap.get(gameId), previous, current, increase: current - previous, playData };
+    })
+    .filter(item => item.increase > 0)
+    .sort((a, b) =>
+      b.increase - a.increase ||
+      b.playData.totalMinutes - a.playData.totalMinutes ||
+      b.playData.uniqueDates.size - a.playData.uniqueDates.size ||
+      b.playData.playCount - a.playData.playCount,
+    )
+    .slice(0, count)
+    .map(({ game, previous, current, increase }) => ({ game, previous, current, increase }));
+}
+
 export {
   getTimeAndActivityStats,
   getLoggingTotals,
@@ -523,4 +630,6 @@ export {
   getTopGamesByUniqueLocations,
   getAllLocationsBySession,
   getMostConsistentGame,
+  getYearOverYearComparison,
+  getTopIncreasedGames,
 };

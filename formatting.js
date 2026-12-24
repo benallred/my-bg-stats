@@ -94,6 +94,16 @@ export function formatLargeNumber(num) {
 }
 
 /**
+ * Format a percent change as a signed whole percent (e.g., "+12%", "-8%", "0%")
+ * @param {number} percent - Percent change
+ * @returns {string} Formatted percent change
+ */
+export function formatPercentChange(percent) {
+    const rounded = Math.round(percent) || 0; // turns -0 into 0
+    return `${rounded > 0 ? '+' : ''}${rounded.toLocaleString()}%`;
+}
+
+/**
  * Escape HTML-significant characters for safe insertion as element text content.
  * @param {string} str - Raw text
  * @returns {string} Escaped text
