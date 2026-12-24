@@ -2070,6 +2070,51 @@ footer p {
     transform: scale(1.1);
 }
 
+/* Filter scope icons: whether a stat follows the year filter and the base metric */
+.widget__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.scope-icons {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.detail-header .scope-icons {
+    margin: 0 auto 0 0.5rem;
+}
+
+/* The padding widens the hover and tap area; the negative margin keeps it from adding height */
+.scope-icon {
+    padding: 4px 3px;
+    margin: -4px 0;
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.scope-icon--follows {
+    color: var(--color-primary);
+    opacity: 1;
+}
+
+.scope-icon svg {
+    display: block;
+}
+
+@media (pointer: coarse) {
+    .scope-icon {
+        padding: 10px 8px;
+        margin: -10px 0;
+    }
+
+    .widget__title-row .scope-icons {
+        margin-right: -8px;
+    }
+}
+
 /* Experimental Badge */
 .experimental-badge {
     margin-left: 0.5rem;

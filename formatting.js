@@ -196,3 +196,32 @@ export function renderInfoTooltip(text) {
 export function renderExperimentalBadge() {
     return '<span class="experimental-badge" data-tooltip="Experimental: This metric is under evaluation and may be modified or removed." onclick="event.stopPropagation();"><svg class="experimental-icon" width="16" height="16" viewBox="0 0 16 16" aria-label="Experimental feature"><path d="M6 2.5V6L3.5 12.5C3.2 13.3 3.8 14 4.5 14H11.5C12.2 14 12.8 13.3 12.5 12.5L10 6V2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2.5H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10.5" r="1" fill="currentColor"/><circle cx="9" cy="11.5" r="0.7" fill="currentColor"/></svg></span>';
 }
+
+/**
+ * Render one filter scope icon: highlighted when the stat follows the filter, muted with a slash when it ignores it
+ * @param {boolean} follows - Whether the stat follows the filter
+ * @param {string} glyph - SVG markup of the filter's symbol
+ * @param {string} text - Tooltip text
+ * @returns {string} HTML string
+ */
+function renderScopeIcon(follows, glyph, text) {
+    const slash = follows ? '' : '<path d="M2 14L14 2"/>';
+    return `<span class="scope-icon${follows ? ' scope-icon--follows' : ''}" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}${slash}</svg></span>`;
+}
+
+/**
+ * Render the pair of icons that show whether a stat follows the year filter and the base metric
+ * @param {{followsYear: boolean, followsMetric: boolean}} scope - Filter scope, as in FILTER_SCOPES
+ * @returns {string} HTML string
+ */
+export function renderScopeIcons({ followsYear, followsMetric }) {
+    const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5H14M5 1.5V4M11 1.5V4"/>';
+    const bars = '<path d="M3.5 14V9.5M8 14V6M12.5 14V2.5"/>';
+    const yearText = followsYear
+        ? 'Follows the year filter'
+        : 'Always all time: ignores the year filter';
+    const metricText = followsMetric
+        ? 'Follows the base metric (hours, sessions, or plays)'
+        : 'Ignores the base metric (hours, sessions, or plays)';
+    return renderScopeIcon(followsYear, calendar, yearText) + renderScopeIcon(followsMetric, bars, metricText);
+}

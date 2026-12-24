@@ -274,6 +274,13 @@ Do not hide play-based cards with per-card JavaScript checks. A card that only n
 <article class="widget widget--1x1 clickable" id="solo-card" data-stat="solo">
 ```
 
+## Filter Scope Icons
+
+Every dashboard card and detail heading shows two icons: whether the stat follows the year filter, and whether it follows the base metric. Give each new card in `index.html` an entry in `FILTER_SCOPES` (`stats/filter-scope.js`), keyed by the card's id. A test fails when a card has no entry or an entry has no card.
+
+- **Follows the year filter**: the card's or detail's content changes with the selected year, including "through that year" stats
+- **Follows the base metric**: the values, titles, or listed rows change with hours, sessions, or plays. Picking only a table's default sort column does not count.
+
 ## Year in Review Summary Updates
 
 When adding new details or stats to the Year in Review feature, always ask the user if and how they want the Summary section updated to reflect the new information.

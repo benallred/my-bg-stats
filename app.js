@@ -98,9 +98,11 @@ import {
   searchGames,
   getLinkedBaseGame,
   getMetricValuesThroughYear,
+  FILTER_SCOPES,
+  DATA_TAG_FILTER_SCOPE,
 } from './stats.js';
 
-import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge, renderScopeIcons } from './formatting.js';
 import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -279,7 +281,7 @@ let currentGalleryIndex = -1;
  * Creates modal element and sets up event listeners
  */
 /**
- * Show every [data-tooltip] element's text in one shared tooltip kept inside the viewport.
+ * Show every [data-tooltip] element's text in one shared tooltip kept inside the viewport, on hover or tap.
  * It lives on <body> so card transforms and the sticky header can't clip or cover it.
  */
 function initializeTooltips() {
@@ -290,7 +292,7 @@ function initializeTooltips() {
 
     const hideTooltip = () => tooltip.classList.remove('tooltip--visible');
 
-    document.addEventListener('mouseover', (e) => {
+    const showTooltipFor = (e) => {
         const target = e.target.closest('[data-tooltip]');
         if (!target) {
             hideTooltip();
@@ -299,9 +301,20 @@ function initializeTooltips() {
         tooltip.textContent = target.dataset.tooltip;
         positionTooltip(tooltip, target);
         tooltip.classList.add('tooltip--visible');
+    };
+
+    // A mouse shows the tooltip on hover. Touch has no hover, so a tap shows it and the next touch hides it.
+    document.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'mouse') showTooltipFor(e);
     });
-    document.addEventListener('mouseout', (e) => {
-        if (!e.relatedTarget) hideTooltip();
+    document.addEventListener('pointerout', (e) => {
+        if (e.pointerType === 'mouse' && !e.relatedTarget) hideTooltip();
+    });
+    document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') hideTooltip();
+    });
+    document.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'mouse') showTooltipFor(e);
     });
     window.addEventListener('scroll', hideTooltip, true);
 }
@@ -724,6 +737,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Add the per-tag diagnostics cards before stats and listeners run
         renderDataTagCards();
+        renderCardScopeIcons();
 
         // Initialize modals
         initializeImageModal();
@@ -1792,6 +1806,32 @@ function renderDataTagCards() {
                 createGameTable(detailContent, statType, group.games);
             },
         };
+    });
+}
+
+/**
+ * Get the filter scope of a dashboard card
+ * @param {HTMLElement} card - Card element
+ * @returns {{followsYear: boolean, followsMetric: boolean}}
+ */
+function getCardFilterScope(card) {
+    return card.dataset.dataTag ? DATA_TAG_FILTER_SCOPE : FILTER_SCOPES[card.id];
+}
+
+/**
+ * Put the filter scope icons next to every card's title.
+ *
+ * The icons go in a row around the title, not inside it, because the metric-aware
+ * and year-aware cards replace their title's text on every update.
+ */
+function renderCardScopeIcons() {
+    document.querySelectorAll('.widget').forEach(card => {
+        const title = card.querySelector('.widget__title');
+        const row = document.createElement('div');
+        row.className = 'widget__title-row';
+        title.replaceWith(row);
+        row.append(title);
+        row.insertAdjacentHTML('beforeend', `<span class="scope-icons">${renderScopeIcons(getCardFilterScope(card))}</span>`);
     });
 }
 
@@ -3168,6 +3208,7 @@ function showDetailSection(statType) {
 
     // Set title using handler
     detailTitle.innerHTML = handler.getTitle(currentYear);
+    document.getElementById('detail-scope-icons').innerHTML = renderScopeIcons(getCardFilterScope(clickedCard));
 
     // Render content using handler
     handler.render(detailContent, statsCache, currentYear);
