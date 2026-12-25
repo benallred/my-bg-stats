@@ -1613,6 +1613,12 @@ footer p {
     border-bottom: 1px solid var(--border-light);
 }
 
+.year-review-note {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
 .year-review-game-item {
     display: flex;
     justify-content: space-between;

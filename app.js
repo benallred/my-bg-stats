@@ -68,6 +68,8 @@ import {
   getTopGamesByUniqueLocations,
   getAllLocationsBySession,
   getMostConsistentGame,
+  getYearOverYearComparison,
+  getTopIncreasedGames,
   ValueClub,
   getTotalCost,
   getValueClubGames,
@@ -100,7 +102,7 @@ import {
   getMetricValuesThroughYear,
 } from './stats.js';
 
-import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, formatPercentChange, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
 import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -1277,6 +1279,12 @@ function updateAllStats() {
 
             // Most consistent game (played in most months)
             mostConsistentGame: getMostConsistentGame(gameData.games, gameData.plays, currentYear),
+
+            // Year-over-year comparison
+            yearOverYear: getYearOverYearComparison(gameData.plays, currentYear),
+            topIncreasedGamesByHours: getTopIncreasedGames(gameData.games, gameData.plays, currentYear, Metric.HOURS, 3),
+            topIncreasedGamesBySessions: getTopIncreasedGames(gameData.games, gameData.plays, currentYear, Metric.SESSIONS, 3),
+            topIncreasedGamesByPlays: getTopIncreasedGames(gameData.games, gameData.plays, currentYear, Metric.PLAYS, 3),
         };
         // Populate value club cache dynamically for each tier and metric
         ValueClub.values.forEach(tierValue => {
@@ -5362,6 +5370,26 @@ function showYearReviewDetail(container, statsCache) {
         summaryBullets.push(activityBullet);
     }
 
+    // Year-over-year summary
+    const yearOverYear = statsCache.yearReview.yearOverYear;
+    if (yearOverYear) {
+        const describeChange = (label, { percentChange }) => {
+            if (percentChange === null) return `${label} up from 0`;
+            const percent = Math.round(percentChange);
+            if (percent === 0) return `${label} about even`;
+            return `${label} ${percent > 0 ? 'up' : 'down'} ${Math.abs(percent).toLocaleString()}%`;
+        };
+        const changeParts = [
+            describeChange('<span class="metric-name hours">hours</span>', yearOverYear.minutes),
+            describeChange('<span class="metric-name sessions">sessions</span>', yearOverYear.sessions),
+            describeChange('<span class="metric-name plays">plays</span>', yearOverYear.plays),
+            describeChange('unique games', yearOverYear.games),
+        ];
+        const periodStart = yearOverYear.loggingStartDate ? ` from ${formatDateShort(yearOverYear.loggingStartDate)}` : '';
+        const periodEnd = yearOverYear.throughDate ? ` through ${formatDateShort(yearOverYear.throughDate)}` : '';
+        summaryBullets.push(`Compared to ${yearOverYear.previousYear}${periodStart}${periodEnd}: ${formatNaturalList(changeParts)}`);
+    }
+
     // Players summary (count + top by hours)
     const topPlayerHours = statsCache.yearReview.topPlayerByHours;
     const playerCount = statsCache.playerStats?.uniquePlayerCount || 0;
@@ -5563,10 +5591,90 @@ function showYearReviewDetail(container, statsCache) {
         </div>`
         : '';
 
+    // Build Year-over-Year section
+    let yearOverYearHtml = '';
+    if (yearOverYear) {
+        const { previousYear, throughDate, loggingStartDate } = yearOverYear;
+
+        const formatHours = (minutes) => (minutes / 60).toFixed(1);
+        const formatCount = (count) => count.toLocaleString();
+        const formatChange = ({ previous, current, percentChange }, formatValue) => {
+            const range = `(from ${formatValue(previous)} to ${formatValue(current)})`;
+            return percentChange === null ? range : `${formatPercentChange(percentChange)} ${range}`;
+        };
+
+        const notes = [];
+        if (throughDate) {
+            notes.push(`Both years are counted through ${formatDateShort(throughDate)}.`);
+        }
+        if (loggingStartDate) {
+            notes.push(`Logging began ${formatDateWithYear(loggingStartDate)}, so ${previousYear} is a partial year.`);
+        }
+
+        const renderTopIncreasesRow = (metric, topIncreases, formatValue) => {
+            if (topIncreases.length === 0) return '';
+
+            return `
+                <tr class="year-review-row year-review-row-clickable" data-detail="top-increases-${metric}" data-metric="${metric}">
+                    <td class="year-review-label-detail">
+                        <span class="year-review-expand-icon">▶</span>
+                        Top ${topIncreases.length} returning games by added <span class="metric-name ${metric}">${metric}</span>:
+                    </td>
+                    <td class="year-review-value-detail">
+                        <span class="top-games-thumbnails">${topIncreases.map(item => renderGameThumbnailOnly(item.game)).join('')}</span>
+                    </td>
+                </tr>
+                <tr class="year-review-expanded-content" data-detail="top-increases-${metric}" data-metric="${metric}" style="display: none;">
+                    <td colspan="2">
+                        <div class="year-review-games-list">
+                            ${topIncreases.map(item => `
+                                <div class="year-review-game-item">
+                                    <span class="year-review-game-name">${renderGameNameWithThumbnail(item.game)}</span>
+                                    <span class="year-review-game-value">+${formatValue(item.increase)} ${metric} (from ${formatValue(item.previous)} to ${formatValue(item.current)})</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        };
+
+        yearOverYearHtml = `
+            <div class="year-review-subsection">
+                <h3 class="year-review-subsection-heading">Compared to ${previousYear}</h3>
+                ${notes.length > 0 ? `<p class="year-review-note">${notes.join(' ')}</p>` : ''}
+                <table class="year-review-table">
+                    <tbody>
+                        <tr class="year-review-row" data-metric="hours">
+                            <td class="year-review-label-detail">Change in <span class="metric-name hours">hours</span>:</td>
+                            <td class="year-review-value-detail">${formatChange(yearOverYear.minutes, formatHours)}</td>
+                        </tr>
+                        <tr class="year-review-row" data-metric="sessions">
+                            <td class="year-review-label-detail">Change in <span class="metric-name sessions">sessions</span>:</td>
+                            <td class="year-review-value-detail">${formatChange(yearOverYear.sessions, formatCount)}</td>
+                        </tr>
+                        <tr class="year-review-row" data-metric="plays">
+                            <td class="year-review-label-detail">Change in <span class="metric-name plays">plays</span>:</td>
+                            <td class="year-review-value-detail">${formatChange(yearOverYear.plays, formatCount)}</td>
+                        </tr>
+                        <tr class="year-review-row">
+                            <td class="year-review-label-detail">Change in unique games played:</td>
+                            <td class="year-review-value-detail">${formatChange(yearOverYear.games, formatCount)}</td>
+                        </tr>
+                        ${renderTopIncreasesRow('hours', statsCache.yearReview.topIncreasedGamesByHours, formatHours)}
+                        ${renderTopIncreasesRow('sessions', statsCache.yearReview.topIncreasedGamesBySessions, formatCount)}
+                        ${renderTopIncreasesRow('plays', statsCache.yearReview.topIncreasedGamesByPlays, formatCount)}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
     const detailDiv = document.createElement('div');
     detailDiv.className = 'year-review-detail';
     detailDiv.innerHTML = `
         ${summaryHtml}
+        ${yearOverYearHtml}
         <div class="year-review-subsection">
             <h3 class="year-review-subsection-heading">Index Growth</h3>
             <table class="year-review-table">

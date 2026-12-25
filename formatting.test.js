@@ -8,6 +8,7 @@ import {
   formatDateWithWeekdayAndYear,
   formatDateWithYear,
   formatLargeNumber,
+  formatPercentChange,
   getRatingColor,
   renderRatingHexagon,
   renderInfoTooltip,
@@ -134,6 +135,23 @@ describe('formatLargeNumber', () => {
 
   test('handles zero', () => {
     expect(formatLargeNumber(0)).toBe('0.0');
+  });
+});
+
+describe('formatPercentChange', () => {
+  test('signs increases and decreases', () => {
+    expect(formatPercentChange(12.4)).toBe('+12%');
+    expect(formatPercentChange(-8.6)).toBe('-9%');
+  });
+
+  test('shows changes that round to zero without a sign', () => {
+    expect(formatPercentChange(0)).toBe('0%');
+    expect(formatPercentChange(0.4)).toBe('0%');
+    expect(formatPercentChange(-0.4)).toBe('0%');
+  });
+
+  test('adds commas to large changes', () => {
+    expect(formatPercentChange(1234)).toBe('+1,234%');
   });
 });
 
