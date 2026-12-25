@@ -12,6 +12,7 @@ import {
   renderRatingHexagon,
   renderInfoTooltip,
   renderExperimentalBadge,
+  renderScopeIcons,
   escapeHtml,
   highlightMatches,
 } from './formatting.js';
@@ -280,5 +281,23 @@ describe('renderExperimentalBadge', () => {
     const html = renderExperimentalBadge();
     expect(html).toContain('class="experimental-badge"');
     expect(html).toContain('data-tooltip="Experimental:');
+  });
+});
+
+describe('renderScopeIcons', () => {
+  test('highlights both icons when the stat follows both filters', () => {
+    const html = renderScopeIcons({ followsYear: true, followsMetric: true });
+    expect(html.match(/scope-icon--follows/g)).toHaveLength(2);
+    expect(html).toContain('data-tooltip="Follows the year filter"');
+    expect(html).toContain('data-tooltip="Follows the base metric (hours, sessions, or plays)"');
+    expect(html).not.toContain('M2 14L14 2');
+  });
+
+  test('slashes both icons when the stat ignores both filters', () => {
+    const html = renderScopeIcons({ followsYear: false, followsMetric: false });
+    expect(html).not.toContain('scope-icon--follows');
+    expect(html).toContain('data-tooltip="Always all time: ignores the year filter"');
+    expect(html).toContain('data-tooltip="Ignores the base metric (hours, sessions, or plays)"');
+    expect(html.match(/M2 14L14 2/g)).toHaveLength(2);
   });
 });
