@@ -1996,6 +1996,84 @@ footer p {
     }
 }
 
+/* Charts detail: small column charts, two across when there is room */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1.5rem 2rem;
+    padding-top: 1rem;
+}
+
+.chart-title {
+    color: var(--text-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.chart-empty {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.chart-columns {
+    display: flex;
+    list-style: none;
+}
+
+/* The label comes first in the markup so a screen reader says it before the value.
+   Scoped to the list so this display outranks the shared [data-tooltip] rule. */
+.chart-columns .chart-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    cursor: default;
+    text-align: center;
+}
+
+.chart-track {
+    height: 9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.chart-value {
+    height: 1.25rem;
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+}
+
+.chart-bar {
+    width: 60%;
+    max-width: 24px;
+    height: calc((100% - 1.25rem) * var(--bar-share));
+    border-radius: 4px 4px 0 0;
+}
+
+.chart-column:hover .chart-bar {
+    filter: brightness(1.12);
+}
+
+.chart-label {
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+}
+
+/* Twelve month labels touch at the default size on the narrowest phones */
+@media (max-width: 360px) {
+    .chart-label {
+        font-size: 0.65rem;
+    }
+}
+
 /* Info Icon */
 .info-icon {
     display: inline-block;

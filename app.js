@@ -98,9 +98,13 @@ import {
   searchGames,
   getLinkedBaseGame,
   getMetricValuesThroughYear,
+  getPlayTotalsByYear,
+  getPlayTotalsByMonth,
+  getPlayTotalsByWeekday,
+  getRatingDistribution,
 } from './stats.js';
 
-import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, getRatingColor, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
 import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -1046,6 +1050,11 @@ function setupBaseMetricFilter() {
             // Refresh Top 10's detail section if open (metric-aware values)
             if (currentlyOpenStatType === 'top-tens') {
                 showDetailSection('top-tens');
+            }
+
+            // Refresh charts if open (metric-aware columns)
+            if (currentlyOpenStatType === 'charts') {
+                showDetailSection('charts');
             }
 
             // Update year-review filter if open and toggle is not checked
@@ -2888,6 +2897,17 @@ const statDetailHandlers = {
         render: (detailContent) => {
             showPlayedRatingBreakdown(detailContent);
         }
+    },
+    'charts': {
+        getTitle: (currentYear) => {
+            const yearText = currentYear
+                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                : '<span style="white-space: nowrap">(All Time)</span>';
+            return `Charts ${yearText}`;
+        },
+        render: (detailContent, statsCache) => {
+            showChartsDetail(detailContent, statsCache);
+        },
     },
     'top-tens': {
         getTitle: (currentYear) => {
@@ -5144,6 +5164,122 @@ function showTopTensDetail(container, statsCache) {
     if (isLoadingFromPermalink && findTopTenList(sections, selectedTopTenTag)) {
         requestAnimationFrame(() => scrollTopTenPanelIntoView(detailDiv));
     }
+}
+
+const CHART_MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CHART_WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * Render a column chart. Every column prints its value, so the chart needs no
+ * value axis and reads the same on a phone, where there is no hover.
+ * @param {string} titleHtml - Chart heading
+ * @param {Array} columns - Array of { label, value, valueText, color, tooltip }
+ * @param {string} emptyText - Shown instead when every column is zero
+ * @returns {string} HTML string
+ */
+function renderColumnChart(titleHtml, columns, emptyText) {
+    const maxValue = Math.max(...columns.map(column => column.value));
+    const body = maxValue === 0
+        ? `<p class="chart-empty">${emptyText}</p>`
+        : `<ol class="chart-columns">
+            ${columns.map(column => `
+                <li class="chart-column" data-tooltip="${column.tooltip}">
+                    <span class="chart-label">${column.label}</span>
+                    <span class="chart-track">
+                        <span class="chart-value">${column.valueText}</span>
+                        <span class="chart-bar" style="--bar-share: ${column.value / maxValue}; background-color: ${column.color};"></span>
+                    </span>
+                </li>
+            `).join('')}
+        </ol>`;
+
+    return `
+        <section class="chart">
+            <h3 class="chart-title">${titleHtml}</h3>
+            ${body}
+        </section>
+    `;
+}
+
+/**
+ * Build chart columns from play totals, sized by the current base metric. The
+ * tooltip gives all three metrics.
+ * @param {Array} totals - Array of { key, minutes, sessions, plays }
+ * @param {Function} getLabel - key => column label
+ * @returns {Array} Columns for renderColumnChart
+ */
+function buildPlayTotalColumns(totals, getLabel) {
+    const pluralize = (count, noun) => `${count.toLocaleString()} ${noun}${count === 1 ? '' : 's'}`;
+
+    return totals.map(total => {
+        const label = getLabel(total.key);
+        const value = currentBaseMetric === Metric.HOURS ? total.minutes / 60 : total[currentBaseMetric];
+
+        return {
+            label,
+            value,
+            valueText: value > 0 && value < 1 ? '&lt;1' : Math.round(value).toLocaleString(),
+            color: `var(--color-metric-${currentBaseMetric})`,
+            tooltip: `${label}: ${formatLargeNumber(total.minutes / 60)} hours, ${pluralize(total.sessions, 'session')}, ${pluralize(total.plays, 'play')}`,
+        };
+    });
+}
+
+/**
+ * Build chart columns from a rating breakdown, colored like the rating hexagons
+ * @param {Array} gameRatings - Array of { game, rating }
+ * @returns {Array} Columns for renderColumnChart
+ */
+function buildRatingColumns(gameRatings) {
+    return getRatingDistribution(gameRatings).map(({ rating, count }) => ({
+        label: rating,
+        value: count,
+        valueText: count,
+        color: getRatingColor(rating),
+        tooltip: `${count} game${count === 1 ? '' : 's'} rated ${rating === 10 ? rating : `${rating} to ${rating}.9`}`,
+    }));
+}
+
+/**
+ * Show the charts: play totals over time and by weekday for the current base
+ * metric, then the rating distribution of played and owned games.
+ */
+function showChartsDetail(container, statsCache) {
+    const metricLabels = { hours: 'Hours', sessions: 'Sessions', plays: 'Plays' };
+    const metricHtml = `<span class="metric-name ${currentBaseMetric}">${metricLabels[currentBaseMetric]}</span>`;
+
+    const overTimeChart = currentYear
+        ? renderColumnChart(
+            `${metricHtml} by month`,
+            buildPlayTotalColumns(getPlayTotalsByMonth(gameData.plays, currentYear), month => CHART_MONTH_LABELS[month - 1]),
+            `No plays in ${currentYear}.`,
+        )
+        : renderColumnChart(
+            `${metricHtml} by year`,
+            buildPlayTotalColumns(getPlayTotalsByYear(gameData.plays), year => year),
+            'No plays logged.',
+        );
+
+    container.innerHTML = `
+        <div class="charts-grid">
+            ${overTimeChart}
+            ${renderColumnChart(
+                `${metricHtml} by day of the week`,
+                buildPlayTotalColumns(getPlayTotalsByWeekday(gameData.plays, currentYear), day => CHART_WEEKDAY_LABELS[day]),
+                'No plays logged.',
+            )}
+            ${renderColumnChart(
+                'Ratings of games played',
+                buildRatingColumns(statsCache.playedRatingData.gameRatings),
+                'No rated games played in this period.',
+            )}
+            ${renderColumnChart(
+                currentYear ? `Ratings of games acquired in ${currentYear}` : 'Ratings of games owned',
+                buildRatingColumns(statsCache.collectionRatingData.gameRatings),
+                currentYear ? `No games acquired and rated in ${currentYear}.` : 'No rated games in collection.',
+            )}
+        </div>
+    `;
 }
 
 /**
