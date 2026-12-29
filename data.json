@@ -7298,7 +7298,7 @@
         618,
         629
       ],
-      "typicalPlayTimeMinutes": 32
+      "typicalPlayTimeMinutes": 33
     },
     {
       "id": 629,
@@ -13656,7 +13656,7 @@
       "expansionIds": [
         645
       ],
-      "typicalPlayTimeMinutes": null
+      "typicalPlayTimeMinutes": 38
     },
     {
       "id": 645,
@@ -16903,6 +16903,74 @@
       "typicalPlayTimeMinutes": 10
     },
     {
+      "id": 672,
+      "name": "Star Trek: Star Realms – Borg: Invasion Expansion",
+      "bggId": 446541,
+      "year": 2025,
+      "rating": null,
+      "isBaseGame": false,
+      "isExpansion": true,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "456f0410-995e-48a8-b742-86175f2cf471",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-11-06",
+          "inventoryDate": "2026-12-25",
+          "acquiredFrom": "Amazon",
+          "status": {
+            "owned": true,
+            "preordered": false
+          },
+          "pricePaid": null,
+          "currency": null,
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/RE_MYdUoBE9BlJQOXJBBAQ__small/img/a2ChJnsJEZdZuj4tjZcDdE7S2Ws=/fit-in/200x150/filters:strip_icc()/pic8886652.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/RE_MYdUoBE9BlJQOXJBBAQ__original/img/Kg5f8Tshae_wpokbXhx76gnLQ-Q=/0x0/filters:format(jpeg)/pic8886652.jpg",
+      "expansionIds": null,
+      "typicalPlayTimeMinutes": null
+    },
+    {
+      "id": 673,
+      "name": "Star Trek: Star Realms Core Set",
+      "bggId": 422345,
+      "year": 2024,
+      "rating": null,
+      "isBaseGame": true,
+      "isExpansion": false,
+      "isExpandalone": false,
+      "isNonReplayable": false,
+      "tags": [],
+      "dataTags": [],
+      "copies": [
+        {
+          "copyId": "a3e6072a-ed63-4351-b7fa-8bbba0b02322",
+          "versionName": "English edition",
+          "acquisitionDate": "2026-07-26",
+          "inventoryDate": "2026-12-25",
+          "acquiredFrom": "Game Nerdz",
+          "status": {
+            "owned": true,
+            "preordered": false
+          },
+          "pricePaid": 23.49,
+          "currency": "USD",
+          "publicComment": null
+        }
+      ],
+      "thumbnailUrl": "https://cf.geekdo-images.com/MYn8lw4n1n73zXCNCDd5MQ__small/img/3gQ-QJoQsZErD60IoDz4fRCRt08=/fit-in/200x150/filters:strip_icc()/pic8260214.jpg",
+      "coverUrl": "https://cf.geekdo-images.com/MYn8lw4n1n73zXCNCDd5MQ__original/img/0b0_XGIR_J5OyZTqchbiV6KPl-I=/0x0/filters:format(jpeg)/pic8260214.jpg",
+      "expansionIds": [
+        672
+      ],
+      "typicalPlayTimeMinutes": 104
+    },
+    {
       "id": 403,
       "name": "Star Trek: The Dice Game",
       "bggId": 191387,
@@ -17389,7 +17457,7 @@
         595,
         671
       ],
-      "typicalPlayTimeMinutes": 50.5
+      "typicalPlayTimeMinutes": 51
     },
     {
       "id": 518,
@@ -23346,6 +23414,131 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 570,
+      "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
+      "date": "2026-12-28",
+      "timestamp": "2026-12-28 18:43:23",
+      "durationMin": 42,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        10,
+        11
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 628,
+      "copyId": "1d30d8c4-287e-4b4c-852d-f066cbfefef4",
+      "date": "2026-12-28",
+      "timestamp": "2026-12-28 14:14:39",
+      "durationMin": 32,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 239,
+      "copyId": "b6028168-4a48-4fff-83b3-b6d92c6d2d01",
+      "date": "2026-12-27",
+      "timestamp": "2026-12-27 20:48:27",
+      "durationMin": 56,
+      "durationEstimated": false,
+      "players": [
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 673,
+      "copyId": "a3e6072a-ed63-4351-b7fa-8bbba0b02322",
+      "date": "2026-12-27",
+      "timestamp": "2026-12-27 14:19:51",
+      "durationMin": 104,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        35,
+        4
+      ],
+      "locationId": 7
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-26",
+      "timestamp": "2026-12-26 21:19:14",
+      "durationMin": 18,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 640,
+      "copyId": "3b4f6289-2b1f-4efe-a521-8d3597b9f8bb",
+      "date": "2026-12-26",
+      "timestamp": "2026-12-26 20:48:00",
+      "durationMin": 30,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 570,
+      "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
+      "date": "2026-12-26",
+      "timestamp": "2026-12-26 13:52:38",
+      "durationMin": 42,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        11
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 628,
+      "copyId": "1d30d8c4-287e-4b4c-852d-f066cbfefef4",
+      "date": "2026-12-25",
+      "timestamp": "2026-12-25 12:40:16",
+      "durationMin": 38,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 628,
+      "copyId": "1d30d8c4-287e-4b4c-852d-f066cbfefef4",
+      "date": "2026-12-24",
+      "timestamp": "2026-12-24 10:21:39",
+      "durationMin": 66,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 239,
       "copyId": "b6028168-4a48-4fff-83b3-b6d92c6d2d01",
@@ -58159,5 +58352,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-20T21:13:55.000Z"
+  "generatedAt": "2026-12-29T01:43:23.000Z"
 }
