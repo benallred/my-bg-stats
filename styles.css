@@ -2023,14 +2023,19 @@ footer p {
 .chart-legend {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.25rem 1rem;
     margin-bottom: 0.25rem;
-    list-style: none;
-    color: var(--text-secondary);
-    font-size: 0.75rem;
 }
 
-.chart-legend li::before {
+.chart-legend-item {
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.chart-legend-item::before {
     content: '';
     display: inline-block;
     width: 1.25rem;
@@ -2039,8 +2044,29 @@ footer p {
     vertical-align: middle;
 }
 
-.chart-legend li + li::before {
+.chart-legend-toggle {
+    padding: 0.25rem 0.7rem;
+    background: none;
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.chart-legend-toggle::before {
     border-top-style: dashed;
+}
+
+.chart-legend-toggle[aria-pressed="false"]::before {
+    border-top-color: var(--text-light);
+}
+
+.chart-legend-toggle:hover {
+    background-color: var(--bg-table-row-hover);
+}
+
+.chart-legend-toggle[aria-pressed="true"] {
+    border-color: var(--chart-color);
+    color: var(--text-primary);
 }
 
 .line-chart {
@@ -2216,6 +2242,10 @@ footer p {
     .detail-section:not(.detail-section--chart-view) .stat-charts,
     .detail-section--chart-view .detail-content > :not(.stat-charts) {
         display: none;
+    }
+
+    .chart-legend-toggle {
+        padding: 0.5rem 0.9rem;
     }
 
     .line-chart {

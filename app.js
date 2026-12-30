@@ -604,6 +604,7 @@ let showAllAchievementMetrics = false;
 let selectedTopTenTag = null;
 let showAllTopTenGames = false;
 let isChartViewSelected = false; // Phones show either the charts or the table
+let isTierAndHigherLineShown = false; // Milestone and value club charts can add a line for higher tiers
 
 // Assigned in initializeImageModal; renderModals drives the image modal through
 // this handle because its state (zoom, gallery index) is encapsulated there.
@@ -3422,8 +3423,9 @@ function formatChartDollars(value) {
 }
 
 /**
- * Render a chart's all-time value at the end of every month as a line, with a
- * second line and a legend when the chart also counts higher tiers
+ * Render a chart's all-time value at the end of every month as a line. A tier's
+ * chart also gets a legend that shows or hides its line for higher tiers. That line
+ * starts hidden because it stretches the axis and flattens the tier's own line.
  */
 function renderRunningLine(chart) {
     const getCopyDate = chart.getCopyDate ?? (copy => copy.acquisitionDate);
@@ -3431,15 +3433,22 @@ function renderRunningLine(chart) {
         ? gameData.games.flatMap(game => game.copies).map(getCopyDate).filter(Boolean).sort()[0]
         : firstLoggedPlayDate;
     const months = getMonthRange(startDate, gameData.generatedAt);
+    const lines = chart.tierAndHigherLine && isTierAndHigherLineShown ? [chart, chart.tierAndHigherLine] : [chart];
     // An average or median has no value until its first rated or priced game
-    const lines = [chart, chart.tierAndHigherLine].filter(Boolean);
     const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => lines.map(line => line.calculateValue(games, plays, null)))
         .map(({ month, value }) => ({ month, values: value }))
         .filter(point => point.values[0] !== null);
     const values = points.flatMap(point => point.values);
     const formatTooltipValue = chart.formatTooltipValue ?? chart.formatValue;
 
-    if (!values.some(value => value > 0)) return '<p class="chart-empty">Nothing to chart yet.</p>';
+    const legend = chart.tierAndHigherLine ? `
+        <div class="chart-legend">
+            <span class="chart-legend-item">${chart.getLineLabel()}</span>
+            <button type="button" class="chart-legend-item chart-legend-toggle" aria-pressed="${isTierAndHigherLineShown}">${chart.tierAndHigherLine.getLineLabel()}</button>
+        </div>
+    ` : '';
+
+    if (!values.some(value => value > 0)) return `${legend}<p class="chart-empty">Nothing to chart yet.</p>`;
 
     const ticks = getAxisTicks(chart.startsAxisNearMin ? Math.min(...values) : 0, Math.max(...values));
     const axisMin = ticks[0];
@@ -3453,11 +3462,6 @@ function renderRunningLine(chart) {
             ? `${formatChartMonth(month)}: ${texts[0]}`
             : [formatChartMonth(month), ...lines.map((line, i) => `${line.getLineLabel()}: ${texts[i]}`)].join('\n');
     };
-    const legend = lines.length === 1 ? '' : `
-        <ul class="chart-legend">
-            ${lines.map(line => `<li>${line.getLineLabel()}</li>`).join('')}
-        </ul>
-    `;
 
     const januaries = points.map((point, i) => ({ year: Number(point.month.slice(0, 4)), index: i, isJanuary: point.month.endsWith('-01') }))
         .filter(point => point.isJanuary);
@@ -3547,6 +3551,15 @@ function createStatCharts(statType) {
     }).join('');
 
     element.addEventListener('click', (event) => {
+        if (event.target.closest('.chart-legend-toggle')) {
+            isTierAndHigherLineShown = !isTierAndHigherLineShown;
+            const updatedCharts = createStatCharts(statType);
+            element.replaceWith(updatedCharts);
+            updatedCharts.querySelector('.chart-legend-toggle').focus();
+            updateURL();
+            return;
+        }
+
         const column = event.target.closest('.column-chart-column');
         if (!column) return;
 
@@ -7065,6 +7078,7 @@ function loadFromPermalink() {
     const topTenParam = urlParams.get('topTen');
     const topTenShowAllParam = urlParams.get('topTenShowAll');
     const detailViewParam = urlParams.get('detailView');
+    const chartHigherTiersParam = urlParams.get('chartHigherTiers');
 
     // Initialize showAllYearReviewMetrics from URL before early return check
     if (showAllMetricsParam === 'true') {
@@ -7092,6 +7106,10 @@ function loadFromPermalink() {
 
     if (detailViewParam === 'chart') {
         isChartViewSelected = true;
+    }
+
+    if (chartHigherTiersParam === 'true') {
+        isTierAndHigherLineShown = true;
     }
 
     if (!yearParam && !baseMetricParam && !statParam && !modalParam && !shelfGameParam && !photoParam) {
@@ -7329,6 +7347,11 @@ function updateURL() {
     // Add the phone chart view if selected (persists even when section is closed)
     if (isChartViewSelected) {
         params.set('detailView', 'chart');
+    }
+
+    // Add the higher tiers line if shown (persists even when section is closed)
+    if (isTierAndHigherLineShown) {
+        params.set('chartHigherTiers', 'true');
     }
 
     // Add showAllMetrics param if toggle is enabled (persists even when section is closed)
