@@ -66,10 +66,17 @@ export const tableColumnConfigs = {
         { key: 'minmaxtime', getValues: item => [item.minMinutes, item.maxMinutes] },
         { key: 'medavgtime', getValues: item => [item.medianMinutes, item.avgMinutes] },
     ],
-    'games-played': [
+    'total-plays': [
         { key: 'game', getValue: item => item.game.name, type: 'string' },
         { key: 'plays', getValue: item => item.plays, defaultDir: 'desc' },
         { key: 'status', sortable: false },
+    ],
+    'unique-games-played': [
+        { key: 'name', getValue: item => item.game.name, type: 'string' },
+        { key: 'firstPlayed', getValue: item => item.firstPlayDate, type: 'string', defaultDir: 'desc' },
+        { key: 'lastPlayed', getValue: item => item.lastPlayDate, type: 'string' },
+        { key: 'total', getValue: item => item.total },
+        { key: 'others', getValue: item => item.isOthers ? 1 : 0 },
     ],
     'h-index': [
         { key: 'rank', getValue: item => item.rank },
