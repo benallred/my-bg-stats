@@ -1040,80 +1040,16 @@ function setupBaseMetricFilter() {
 
     baseMetricSelect.addEventListener('change', (e) => {
         currentBaseMetric = e.target.value;
+        Object.assign(statsCache, calculateMetricStats());
+        updateMetricCards();
 
-        updateHIndexStats();
-        updateHIndexCardLabels();
-        updateMilestoneStats();
-        updateMilestoneCardLabels();
-        updateMilestoneCumulativeSubstats();
-
-        // Recalculate cost/value club data for new metric and update UI
-        statsCache.costPerMetricData = getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear);
-        statsCache.fiveDollarClubData = getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear);
-        statsCache.twoFiftyClubData = getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear);
-        statsCache.oneDollarClubData = getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.ONE_DOLLAR, currentYear);
-        statsCache.fiftyCentClubData = getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIFTY_CENTS, currentYear);
-        statsCache.topTenSections = groupTagsByNamespace(getTopGamesByTag(gameData.games, gameData.plays, currentBaseMetric, currentYear));
-        updateCostAnalysisStats();
-        updateValueClubsStats();
-        updateSocialLocationStats();
-        updatePlayedRatingStats();
-
-        // Only refresh sections if not loading from permalink
-        if (!isLoadingFromPermalink) {
-            // Refresh h-index and staircase-level detail sections if open
-            if (currentlyOpenStatType === 'h-index' || currentlyOpenStatType === 'staircase-level') {
-                showDetailSection(currentlyOpenStatType);
-            }
-
-            // Refresh unique games detail section if open
-            if (currentlyOpenStatType === 'unique-games-played') {
-                showDetailSection(currentlyOpenStatType);
-            }
-
-            // Refresh milestone detail sections if open
-            const milestoneStats = ['fives', 'dimes', 'quarters', 'centuries'];
-            if (milestoneStats.includes(currentlyOpenStatType)) {
-                showDetailSection(currentlyOpenStatType);
-            }
-
-            // Refresh value club detail sections if open
-            const valueClubStats = ['five-dollar-club', 'two-fifty-club', 'one-dollar-club', 'fifty-cent-club'];
-            if (valueClubStats.includes(currentlyOpenStatType)) {
-                showDetailSection(currentlyOpenStatType);
-            }
-
-            // Refresh solo detail section if open
-            if (currentlyOpenStatType === 'solo') {
-                showDetailSection('solo');
-            }
-
-            // Refresh played-rating detail section if open (metric-aware column)
-            if (currentlyOpenStatType === 'played-rating') {
-                showDetailSection('played-rating');
-            }
-
-            // Refresh Top 10's detail section if open (metric-aware values)
-            if (currentlyOpenStatType === 'top-tens') {
-                showDetailSection('top-tens');
-            }
-
-            // Update year-review filter if open and toggle is not checked
-            if (currentlyOpenStatType === 'year-review') {
-                const toggleCheckbox = document.getElementById('year-review-show-all-metrics');
-                const detailDiv = document.querySelector('.year-review-detail');
-                if (toggleCheckbox && detailDiv && !toggleCheckbox.checked) {
-                    applyYearReviewMetricFilter(detailDiv, false);
-                }
-            }
-
-            // Refresh achievements detail if open (metric-aware rows)
-            if (currentlyOpenStatType === 'achievements') {
-                showDetailSection('achievements');
-            }
+        if (currentlyOpenStatType === 'year-review' && statsCache.yearReview) {
+            // Filter in place so expanded rows stay open
+            applyYearReviewMetricFilter(document.querySelector('.year-review-detail'), showAllYearReviewMetrics);
+        } else if (currentlyOpenStatType) {
+            showDetailSection(currentlyOpenStatType);
         }
 
-        // Update URL when base metric changes
         updateURL();
     });
 }
@@ -1156,6 +1092,37 @@ function updateSectionVisibility() {
  */
 function isPlayBasedStat(statType) {
     return document.querySelector(`.widget[data-stat="${statType}"]`).classList.contains('requires-plays');
+}
+
+/**
+ * Calculate the cached stats that depend on the base metric
+ * @returns {Object} Entries for statsCache
+ */
+function calculateMetricStats() {
+    return {
+        // Top 10's by tag (rating-ranked, metric value respects the year filter)
+        topTenSections: groupTagsByNamespace(getTopGamesByTag(gameData.games, gameData.plays, currentBaseMetric, currentYear)),
+        costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
+        fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
+        twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
+        oneDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.ONE_DOLLAR, currentYear),
+        fiftyCentClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIFTY_CENTS, currentYear),
+    };
+}
+
+/**
+ * Update every card that shows a value or label for the base metric
+ */
+function updateMetricCards() {
+    updateHIndexStats();
+    updateHIndexCardLabels();
+    updateMilestoneStats();
+    updateMilestoneCardLabels();
+    updateMilestoneCumulativeSubstats();
+    updateSocialLocationStats();
+    updatePlayedRatingStats();
+    updateCostAnalysisStats();
+    updateValueClubsStats();
 }
 
 /**
@@ -1202,16 +1169,10 @@ function updateAllStats() {
         // Rating stats
         playedRatingData: getPlayedRatingBreakdown(gameData.games, gameData.plays, currentYear),
         collectionRatingData: getCollectionRatingBreakdown(gameData.games, currentYear),
-        // Top 10's by tag (rating-ranked, metric value respects the year filter)
-        topTenSections: groupTagsByNamespace(getTopGamesByTag(gameData.games, gameData.plays, currentBaseMetric, currentYear)),
         // Cost Analysis stats (hidden)
         totalCostData: getTotalCost(gameData.games, currentYear),
-        costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         shelfOfShameData: getShelfOfShame(gameData.games, gameData.plays, currentYear),
-        fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
-        twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
-        oneDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.ONE_DOLLAR, currentYear),
-        fiftyCentClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIFTY_CENTS, currentYear),
+        ...calculateMetricStats(),
     };
 
     // Calculate year-in-review stats when year filter is active
@@ -1340,20 +1301,12 @@ function updateAllStats() {
         statsCache.yearReview.shelfOfShameChanges = getShelfOfShameChanges(gameData.games, gameData.plays, currentYear);
     }
 
-    updateHIndexStats();
-    updateHIndexCardLabels();
+    updateMetricCards();
     updateCollectionStats();
     updatePlayStats();
-    updateMilestoneStats();
-    updateMilestoneCardLabels();
-    updateMilestoneCumulativeSubstats();
-    updateSocialLocationStats();
     updateCollectionRatingStats();
-    updatePlayedRatingStats();
     updateTopTensStats();
     updateDiagnosticsSection();
-    updateCostAnalysisStats();
-    updateValueClubsStats();
     updateYearInReview();
     updateAchievements();
 }
