@@ -98,6 +98,9 @@ import {
   searchGames,
   getLinkedBaseGame,
   getMetricValuesThroughYear,
+  getMonthRange,
+  getValueByMonth,
+  getAxisTicks,
 } from './stats.js';
 
 import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
@@ -561,6 +564,7 @@ let selectedAchievementType = null;
 let showAllAchievementMetrics = false;
 let selectedTopTenTag = null;
 let showAllTopTenGames = false;
+let isChartViewSelected = false; // Phones show either the charts or the table
 
 // Assigned in initializeImageModal; renderModals drives the image modal through
 // this handle because its state (zoom, gallery index) is encapsulated there.
@@ -2120,6 +2124,14 @@ function setupEventListeners() {
         showDetailSection('year-review');
     });
 
+    // Chart/table toggle (phones only)
+    document.getElementById('chart-view-btn').addEventListener('click', () => {
+        isChartViewSelected = !isChartViewSelected;
+        updateDetailView();
+        document.getElementById('detail-content').scrollTop = 0;
+        updateURL();
+    });
+
     // Permalink button
     document.getElementById('permalink-btn').addEventListener('click', () => copyPermalink());
 
@@ -2698,6 +2710,15 @@ function renderGameAchievementHistory(games) {
     </div>`;
 }
 
+const CHART_METRIC_NOUNS = {
+    hours: 'Hour',
+    sessions: 'Session',
+    plays: 'Play',
+};
+
+const CHART_VIEW_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="9" width="3.5" height="6" rx="1"/><rect x="6.25" y="5" width="3.5" height="10" rx="1"/><rect x="11.5" y="1" width="3.5" height="14" rx="1"/></svg>';
+const TABLE_VIEW_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="2.5" rx="1"/><rect x="1" y="6.75" width="14" height="2.5" rx="1"/><rect x="1" y="11.5" width="14" height="2.5" rx="1"/></svg>';
+
 /**
  * Configuration map for stat detail handlers
  * Each handler defines how to display title, summary, and content for a stat type
@@ -2766,6 +2787,10 @@ const statDetailHandlers = {
         render: (detailContent) => {
             showExpansions(detailContent);
         }
+    },
+    'total-plays': {
+        getTitle: (currentYear) => currentYear ? `Plays in <span style="white-space: nowrap">${currentYear}</span>` : 'Plays <span style="white-space: nowrap">(All Time)</span>',
+        render: () => {}, // Charts only
     },
     'unique-games-played': {
         getTitle: (currentYear) => currentYear ? `Unique Games Played in <span style="white-space: nowrap">${currentYear}</span>` : 'Unique Games Played <span style="white-space: nowrap">(All Time)</span>',
@@ -3102,11 +3127,390 @@ const statDetailHandlers = {
 };
 
 /**
+ * Charts shown above a stat's details, keyed by stat type. A stat may have any
+ * number of charts; one with no entry has none.
+ *
+ * - getTitle: names the value being charted
+ * - getValue: (games, plays, year) => the number the card shows for that year,
+ *   or for All Time when year is null
+ * - formatValue: value => text
+ * - grows: true when the all-time value builds on what came before (an h-index),
+ *   so All Time draws it as a line. False when each year stands alone (hours
+ *   played), so All Time draws one column per year. A selected year always gets
+ *   the columns, with that year highlighted.
+ * - usesCollection: true when the value starts with the first acquisition rather
+ *   than the first logged play
+ * - usesMetric: true when the value follows the base metric
+ * - getCopyDate: optional, copy => date it starts to count (default: acquired)
+ */
+const statCharts = {
+    'h-index': [{
+        getTitle: () => `${CHART_METRIC_NOUNS[currentBaseMetric]} h-index`,
+        getValue: (games, plays, year) => {
+            switch (currentBaseMetric) {
+                case Metric.SESSIONS:
+                    return calculatePlaySessionHIndex(games, plays, year);
+                case Metric.PLAYS:
+                    return calculateTraditionalHIndex(games, plays, year);
+                case Metric.HOURS:
+                default:
+                    return calculateHourHIndex(plays, year);
+            }
+        },
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: true,
+    }],
+    'people-h-index': [{
+        getTitle: () => 'People h-index',
+        getValue: (games, plays, year) => calculatePeopleHIndex(games, plays, gameData.selfPlayerId, gameData.anonymousPlayerId, year),
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'staircase-level': [{
+        getTitle: () => `${CHART_METRIC_NOUNS[currentBaseMetric]} staircase level`,
+        getValue: (games, plays, year) => {
+            switch (currentBaseMetric) {
+                case Metric.SESSIONS:
+                    return calculateSessionStaircaseLevel(games, plays, year);
+                case Metric.PLAYS:
+                    return calculatePlayStaircaseLevel(games, plays, year);
+                case Metric.HOURS:
+                default:
+                    return calculateHourStaircaseLevel(plays, year);
+            }
+        },
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: true,
+    }],
+    'total-games-owned': [{
+        getTitle: () => currentYear ? 'Games acquired' : 'Games owned',
+        getValue: (games, plays, year) => getTotalGamesOwned(games, year),
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: true,
+        usesMetric: false,
+    }],
+    'total-expansions': [{
+        getTitle: () => currentYear ? 'Expansions acquired' : 'Expansions owned',
+        getValue: (games, plays, year) => getTotalExpansions(games, year).total,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: true,
+        usesMetric: false,
+    }],
+    'total-bgg-entries': [{
+        getTitle: () => currentYear ? 'BGG entries acquired' : 'BGG entries owned',
+        getValue: (games, plays, year) => getTotalBGGEntries(games, year),
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: true,
+        usesMetric: false,
+    }],
+    'total-plays': [{
+        getTitle: () => 'Plays',
+        getValue: (games, plays, year) => getTotalPlays(plays, year),
+        formatValue: formatChartCount,
+        grows: false,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'unique-games-played': [{
+        getTitle: () => 'Unique games',
+        getValue: (games, plays, year) => getTotalGamesPlayed(games, plays, year).total,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'total-days-played': [{
+        getTitle: () => 'Days played',
+        getValue: (games, plays, year) => getTotalDaysPlayed(plays, year),
+        formatValue: formatChartCount,
+        grows: false,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'total-play-time': [{
+        getTitle: () => 'Hours played',
+        getValue: (games, plays, year) => getTotalPlayTime(plays, year).totalHours,
+        formatValue: formatChartCount,
+        grows: false,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'fives': [createMilestoneChart(Milestone.FIVES, 'Fives')],
+    'dimes': [createMilestoneChart(Milestone.DIMES, 'Dimes')],
+    'quarters': [createMilestoneChart(Milestone.QUARTERS, 'Quarters')],
+    'centuries': [createMilestoneChart(Milestone.CENTURIES, 'Centuries')],
+    'players': [{
+        getTitle: () => 'Players',
+        getValue: (games, plays, year) => getPlayerStats(plays, gameData.players, gameData.selfPlayerId, gameData.anonymousPlayerId, year).uniquePlayerCount,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'solo': [{
+        getTitle: () => `Solo ${currentBaseMetric}`,
+        getValue: (games, plays, year) => {
+            const soloStats = getSoloGameStats(plays, games, gameData.selfPlayerId, year);
+            switch (currentBaseMetric) {
+                case Metric.SESSIONS:
+                    return soloStats.totalSoloSessions;
+                case Metric.PLAYS:
+                    return soloStats.totalSoloPlays;
+                case Metric.HOURS:
+                default:
+                    return soloStats.totalSoloMinutes / 60;
+            }
+        },
+        formatValue: formatChartCount,
+        grows: false,
+        usesCollection: false,
+        usesMetric: true,
+    }],
+    'locations': [{
+        getTitle: () => 'Locations',
+        getValue: (games, plays, year) => getLocationStats(plays, gameData.locations, year).locationCount,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: false,
+    }],
+    'collection-rating': [{
+        getTitle: () => 'Average rating of games acquired',
+        getValue: (games, plays, year) => getCollectionRatingBreakdown(games, year).average,
+        formatValue: value => value.toFixed(1),
+        grows: false,
+        usesCollection: true,
+        usesMetric: false,
+    }],
+    'played-rating': [{
+        getTitle: () => `${currentBaseMetric[0].toUpperCase()}${currentBaseMetric.slice(1)}-weighted rating`,
+        getValue: (games, plays, year) => getPlayedRatingBreakdown(games, plays, year).weightedAverage[currentBaseMetric],
+        formatValue: value => value.toFixed(1),
+        grows: false,
+        usesCollection: false,
+        usesMetric: true,
+    }],
+    'total-cost': [{
+        getTitle: () => 'Total cost',
+        getValue: (games, plays, year) => getTotalCost(games, year).totalCost,
+        formatValue: formatChartDollars,
+        grows: true,
+        usesCollection: true,
+        usesMetric: false,
+    }],
+    'avg-cost-per-metric': [{
+        getTitle: () => `Median cost per ${CHART_METRIC_NOUNS[currentBaseMetric].toLowerCase()}`,
+        getValue: (games, plays, year) => getCostPerMetricStats(games, plays, currentBaseMetric, year).median,
+        formatValue: value => `$${value.toFixed(2)}`,
+        grows: true,
+        usesCollection: false,
+        usesMetric: true,
+        getCopyDate: getCopyArrivalDate,
+    }],
+    'shelf-of-shame': [{
+        getTitle: () => 'Shelf of Shame cost',
+        getValue: (games, plays, year) => getShelfOfShame(games, plays, year).totalCost,
+        formatValue: formatChartDollars,
+        grows: true,
+        usesCollection: false,
+        usesMetric: false,
+        getCopyDate: getCopyArrivalDate,
+    }],
+    'five-dollar-club': [createValueClubChart(ValueClub.FIVE_DOLLAR, '$5')],
+    'two-fifty-club': [createValueClubChart(ValueClub.TWO_FIFTY, '$2.50')],
+    'one-dollar-club': [createValueClubChart(ValueClub.ONE_DOLLAR, '$1')],
+    'fifty-cent-club': [createValueClubChart(ValueClub.FIFTY_CENTS, '50¢')],
+};
+
+function createMilestoneChart(tier, title) {
+    return {
+        getTitle: () => title,
+        getValue: (games, plays, year) => getMilestones(games, plays, year, currentBaseMetric)[tier].length,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: true,
+    };
+}
+
+function createValueClubChart(tier, label) {
+    return {
+        getTitle: () => `Games in the ${label} club`,
+        getValue: (games, plays, year) => getValueClubGames(games, plays, currentBaseMetric, tier, year).count,
+        formatValue: formatChartCount,
+        grows: true,
+        usesCollection: false,
+        usesMetric: true,
+    };
+}
+
+function formatChartCount(value) {
+    return value > 0 && value < 1 ? '<1' : Math.round(value).toLocaleString();
+}
+
+function formatChartDollars(value) {
+    return `$${Math.round(value).toLocaleString()}`;
+}
+
+/**
+ * Render a chart's all-time value at the end of every month as a line
+ */
+function renderGrowthChart(chart) {
+    const getCopyDate = chart.getCopyDate ?? (copy => copy.acquisitionDate);
+    const startDate = chart.usesCollection
+        ? gameData.games.flatMap(game => game.copies).map(getCopyDate).filter(Boolean).sort()[0]
+        : firstLoggedPlayDate;
+    const months = getMonthRange(startDate, gameData.generatedAt);
+    // A median has no value until a priced game exists; it plots as zero until then
+    const points = getValueByMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.getValue(games, plays, null))
+        .map(point => ({ ...point, value: point.value ?? 0 }));
+    const maxValue = Math.max(...points.map(point => point.value));
+
+    if (maxValue === 0) return '<p class="chart-empty">Nothing to chart yet.</p>';
+
+    const ticks = getAxisTicks(maxValue);
+    const axisMax = ticks[ticks.length - 1];
+    const toX = index => (index + 0.5) / points.length * 100;
+    const toY = value => 100 - value / axisMax * 100;
+    const line = points.map((point, i) => `${toX(i)},${toY(point.value)}`).join(' ');
+
+    const januaries = points.map((point, i) => ({ year: Number(point.month.slice(0, 4)), index: i, isJanuary: point.month.endsWith('-01') }))
+        .filter(point => point.isJanuary);
+    const yearStep = Math.ceil(januaries.length / 6);
+
+    return `
+        <div class="line-chart">
+            <div class="line-chart-axis">
+                ${ticks.map(tick => `<span style="top: ${toY(tick)}%">${tick.toLocaleString()}</span>`).join('')}
+            </div>
+            <div class="line-chart-plot">
+                ${ticks.map(tick => `<span class="line-chart-gridline" style="top: ${toY(tick)}%"></span>`).join('')}
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon points="${toX(0)},100 ${line} ${toX(points.length - 1)},100"/>
+                    <polyline points="${line}"/>
+                </svg>
+                <div class="line-chart-months">
+                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${chart.formatValue(point.value).replace('<', '&lt;')}"></span>`).join('')}
+                </div>
+            </div>
+            <div class="line-chart-years">
+                ${januaries.filter(point => point.year % yearStep === 0).map(point => `<span style="left: ${toX(point.index)}%">${point.year}</span>`).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function formatChartMonth(month) {
+    const [year, monthNumber] = month.split('-').map(Number);
+    return new Date(year, monthNumber - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+/**
+ * Render a chart's value in every year as columns. Each column prints its value,
+ * so it needs no axis. With a year selected, that column stands out; choosing a
+ * column selects its year, and choosing the selected one returns to All Time.
+ */
+function renderYearColumns(chart) {
+    const columns = yearDataCache
+        .filter(yearInfo => chart.usesCollection || yearInfo.hasPlays)
+        .map(({ year }) => ({ year, value: chart.getValue(gameData.games, gameData.plays, year) }))
+        .reverse();
+    const maxValue = Math.max(...columns.map(column => column.value ?? 0));
+
+    return `
+        <div class="column-chart${columns.length > 10 ? ' column-chart--dense' : ''}${currentYear ? ' column-chart--year-selected' : ''}">
+            ${columns.map(({ year, value }) => {
+                const text = value === null ? '–' : chart.formatValue(value).replace('<', '&lt;');
+                return `
+                    <button type="button" class="column-chart-column" data-year="${year}" aria-pressed="${year === currentYear}" aria-label="${year}: ${value === null ? 'none' : text}">
+                        <span class="column-chart-track">
+                            <span class="column-chart-value">${text}</span>
+                            <span class="column-chart-bar" style="--bar-share: ${maxValue === 0 ? 0 : (value ?? 0) / maxValue}"></span>
+                        </span>
+                        <span class="column-chart-label"><span class="column-chart-century">${String(year).slice(0, 2)}</span>${String(year).slice(2)}</span>
+                    </button>
+                `;
+            }).join('')}
+        </div>
+    `;
+}
+
+/**
+ * Build the charts for a stat
+ * @param {string} statType - Stat type
+ * @returns {HTMLElement|null} Element to place above the details, or null if the stat has no charts
+ */
+function createStatCharts(statType) {
+    const charts = statCharts[statType];
+    if (!charts) return null;
+
+    const element = document.createElement('div');
+    element.className = 'stat-charts';
+    element.innerHTML = charts.map(chart => {
+        const isLine = chart.grows && !currentYear;
+        const note = isLine && chart.usesCollection
+            ? '<p class="chart-note">Counts what you own today. Copies with no acquisition date count from the start.</p>'
+            : '';
+        return `
+            <section class="chart" style="--chart-color: var(${chart.usesMetric ? `--color-metric-${currentBaseMetric}` : '--color-primary'})">
+                <h3 class="chart-title">${chart.getTitle()} ${isLine ? 'over time' : 'by year'}</h3>
+                ${isLine ? renderGrowthChart(chart) : renderYearColumns(chart)}
+                ${note}
+            </section>
+        `;
+    }).join('');
+
+    element.addEventListener('click', (event) => {
+        const column = event.target.closest('.column-chart-column');
+        if (!column) return;
+
+        const yearSelect = document.getElementById('year-select');
+        yearSelect.value = Number(column.dataset.year) === currentYear ? 'all' : column.dataset.year;
+        yearSelect.dispatchEvent(new Event('change'));
+    });
+
+    return element;
+}
+
+/**
+ * Show the detail view that applies: on phones either the charts or the table,
+ * flipped by the header button; on wider screens CSS always shows both.
+ */
+function updateDetailView() {
+    const detailSection = document.getElementById('detail-section');
+    const detailContent = document.getElementById('detail-content');
+    const button = document.getElementById('chart-view-btn');
+    const hasCharts = detailContent.querySelector('.stat-charts') !== null;
+    const hasTable = detailContent.querySelector(':scope > :not(.stat-charts)') !== null;
+    const isChartView = hasCharts && (isChartViewSelected || !hasTable);
+    const label = isChartView ? 'Show table' : 'Show chart';
+
+    detailSection.classList.toggle('detail-section--chart-view', isChartView);
+    button.hidden = !hasCharts || !hasTable;
+    button.innerHTML = isChartView ? TABLE_VIEW_ICON : CHART_VIEW_ICON;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+}
+
+/**
  * Re-render detail content without animation (used for sorting)
  */
 function rerenderDetailContent(statType) {
     const detailContent = document.getElementById('detail-content');
     const detailStatSummary = document.getElementById('detail-stat-summary');
+
+    // Sorting doesn't change the charts, so keep them and the scroll position past them
+    const charts = detailContent.querySelector('.stat-charts');
+    const scrollTop = charts ? Math.min(detailContent.scrollTop, charts.offsetHeight) : 0;
 
     // Clear previous content
     detailContent.innerHTML = '';
@@ -3119,6 +3523,10 @@ function rerenderDetailContent(statType) {
 
     // Render content using handler
     handler.render(detailContent, statsCache, currentYear);
+    if (charts) {
+        detailContent.prepend(charts);
+        detailContent.scrollTop = scrollTop;
+    }
 
     // Call renderSummary if handler provides custom summary rendering
     if (handler.renderSummary) {
@@ -3171,6 +3579,12 @@ function showDetailSection(statType) {
 
     // Render content using handler
     handler.render(detailContent, statsCache, currentYear);
+
+    const charts = createStatCharts(statType);
+    if (charts) {
+        detailContent.prepend(charts);
+    }
+    updateDetailView();
 
     // Call renderSummary if handler provides custom summary rendering (e.g., year-review toggle)
     if (handler.renderSummary) {
@@ -6573,6 +6987,7 @@ function loadFromPermalink() {
     const achievementAllMetricsParam = urlParams.get('achievementAllMetrics');
     const topTenParam = urlParams.get('topTen');
     const topTenShowAllParam = urlParams.get('topTenShowAll');
+    const detailViewParam = urlParams.get('detailView');
 
     // Initialize showAllYearReviewMetrics from URL before early return check
     if (showAllMetricsParam === 'true') {
@@ -6596,6 +7011,10 @@ function loadFromPermalink() {
 
     if (topTenShowAllParam === 'true') {
         showAllTopTenGames = true;
+    }
+
+    if (detailViewParam === 'chart') {
+        isChartViewSelected = true;
     }
 
     if (!yearParam && !baseMetricParam && !statParam && !modalParam && !shelfGameParam && !photoParam) {
@@ -6828,6 +7247,11 @@ function updateURL() {
                 params.set('topTenShowAll', 'true');
             }
         }
+    }
+
+    // Add the phone chart view if selected (persists even when section is closed)
+    if (isChartViewSelected) {
+        params.set('detailView', 'chart');
     }
 
     // Add showAllMetrics param if toggle is enabled (persists even when section is closed)
