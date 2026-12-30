@@ -3173,6 +3173,8 @@ const statDetailHandlers = {
  * - getValue: (games, plays, year) => the number the card shows for that year,
  *   or for All Time when year is null
  * - formatValue: value => text
+ * - formatPoint: optional, value => text in the line's tooltip, for a value that
+ *   moves by less than formatValue shows (default: formatValue)
  * - usesCollection: true when the value starts with the first acquisition rather
  *   than the first logged play
  * - usesMetric: true when the value follows the base metric
@@ -3320,6 +3322,7 @@ const statCharts = {
         getTitle: () => `Average rating of games ${currentYear ? 'acquired' : 'owned'}`,
         getValue: (games, plays, year) => getCollectionRatingBreakdown(games, year).average,
         formatValue: value => value.toFixed(1),
+        formatPoint: value => value.toFixed(2),
         fitsAxis: true,
         usesCollection: true,
         usesMetric: false,
@@ -3328,6 +3331,7 @@ const statCharts = {
         getTitle: () => `${currentBaseMetric[0].toUpperCase()}${currentBaseMetric.slice(1)}-weighted rating`,
         getValue: (games, plays, year) => getPlayedRatingBreakdown(games, plays, year).weightedAverage[currentBaseMetric],
         formatValue: value => value.toFixed(1),
+        formatPoint: value => value.toFixed(2),
         fitsAxis: true,
         usesCollection: false,
         usesMetric: true,
@@ -3402,6 +3406,7 @@ function renderRunningChart(chart) {
     const points = getValueByMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.getValue(games, plays, null))
         .filter(point => point.value !== null);
     const values = points.map(point => point.value);
+    const formatPoint = chart.formatPoint ?? chart.formatValue;
 
     if (!values.some(value => value > 0)) return '<p class="chart-empty">Nothing to chart yet.</p>';
 
@@ -3428,7 +3433,7 @@ function renderRunningChart(chart) {
                     <polyline points="${line}"/>
                 </svg>
                 <div class="line-chart-months">
-                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${chart.formatValue(point.value).replace('<', '&lt;')}"></span>`).join('')}
+                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${formatPoint(point.value).replace('<', '&lt;')}"></span>`).join('')}
                 </div>
             </div>
             <div class="line-chart-years">
