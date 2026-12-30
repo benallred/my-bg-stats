@@ -339,11 +339,11 @@ describe('getUniqueGamesPlayed', () => {
     ]);
   });
 
-  test('limits games, last play, and totals to the year but keeps the first play ever', () => {
+  test('limits games, dates, and totals to the year', () => {
     expect(getUniqueGamesPlayed(testGames, testPlays, 2024)).toEqual([
       {
         game: testGames[0],
-        firstPlayDate: '2022-01-01',
+        firstPlayDate: '2024-03-02',
         lastPlayDate: '2024-03-05',
         totalMinutes: 90,
         sessions: 2,

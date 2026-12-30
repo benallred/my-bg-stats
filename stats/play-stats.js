@@ -131,8 +131,7 @@ function getTotalGamesPlayed(games, plays, year = null) {
  * @param {Array} plays - Array of play objects
  * @param {number|null} year - Optional year filter
  * @returns {Array} Array of {game, firstPlayDate, lastPlayDate, totalMinutes, sessions, plays, isOthers}.
- *   firstPlayDate is the first play ever, even when it was before the year. lastPlayDate and
- *   the totals count only plays in the year. isOthers is true when no play ever used my copy.
+ *   The dates and totals count only plays in the year. isOthers is true when no play ever used my copy.
  */
 function getUniqueGamesPlayed(games, plays, year = null) {
   const firstPlayDates = new Map();
@@ -141,14 +140,16 @@ function getUniqueGamesPlayed(games, plays, year = null) {
 
   plays.forEach(play => {
     const { gameId, date } = play;
+    if (play.copyId !== null) {
+      myGameIds.add(gameId);
+    }
+    if (!isPlayInYear(play, year)) return;
+
     if (!firstPlayDates.has(gameId) || date < firstPlayDates.get(gameId)) {
       firstPlayDates.set(gameId, date);
     }
-    if (isPlayInYear(play, year) && (!lastPlayDates.has(gameId) || date > lastPlayDates.get(gameId))) {
+    if (!lastPlayDates.has(gameId) || date > lastPlayDates.get(gameId)) {
       lastPlayDates.set(gameId, date);
-    }
-    if (play.copyId !== null) {
-      myGameIds.add(gameId);
     }
   });
 

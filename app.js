@@ -4095,6 +4095,7 @@ function showUniqueGamesPlayed(container) {
         plays: { label: 'Total Plays', getTotal: item => item.plays, format: total => total },
     };
     const metricColumn = metricColumns[currentBaseMetric];
+    const yearSuffix = currentYear ? ` in ${currentYear}` : '';
 
     const rows = sortTableData(
         getUniqueGamesPlayed(gameData.games, gameData.plays, currentYear)
@@ -4106,8 +4107,8 @@ function showUniqueGamesPlayed(container) {
 
     const headerHtml = createSortableHeaderHtml(statType, [
         { key: 'name', label: 'Name' },
-        { key: 'firstPlayed', label: 'First Played' },
-        { key: 'lastPlayed', label: 'Last Played' },
+        { key: 'firstPlayed', label: `First Played${yearSuffix}` },
+        { key: 'lastPlayed', label: `Last Played${yearSuffix}` },
         { key: 'total', label: metricColumn.label },
         { key: 'others', label: 'Others\' 👥' },
     ], currentSortCol, currentSortDir);
