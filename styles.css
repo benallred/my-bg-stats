@@ -553,7 +553,7 @@ body.pre-logging .requires-plays {
     line-height: 1.2;
 }
 
-/* A card that always counts one metric, whatever the base metric is */
+/* A card whose value keeps one color, whatever the base metric is */
 .widget--hours {
     --widget-color: var(--color-metric-hours);
 }
@@ -564,6 +564,10 @@ body.pre-logging .requires-plays {
 
 .widget--plays {
     --widget-color: var(--color-metric-plays);
+}
+
+.widget--unique-games {
+    --widget-color: var(--color-unique-games);
 }
 
 .widget--1x1 .widget__value {
