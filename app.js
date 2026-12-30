@@ -3176,6 +3176,7 @@ const statDetailHandlers = {
  * - usesCollection: true when the value starts with the first acquisition rather
  *   than the first logged play
  * - usesMetric: true when the value follows the base metric
+ * - metric: optional, the one metric the value always counts, which sets its color
  * - getCopyDate: optional, copy => date it starts to count (default: acquired)
  * - fitsAxis: optional, true to start the line's axis near its lowest value
  *   instead of zero, for an average that only moves within a narrow band
@@ -3252,6 +3253,7 @@ const statCharts = {
         formatValue: formatChartCount,
         usesCollection: false,
         usesMetric: false,
+        metric: Metric.PLAYS,
     }],
     'unique-games-played': [{
         getTitle: () => 'Unique games',
@@ -3266,6 +3268,7 @@ const statCharts = {
         formatValue: formatChartCount,
         usesCollection: false,
         usesMetric: false,
+        metric: Metric.SESSIONS,
     }],
     'total-play-time': [{
         getTitle: () => 'Hours played',
@@ -3273,6 +3276,7 @@ const statCharts = {
         formatValue: formatChartCount,
         usesCollection: false,
         usesMetric: false,
+        metric: Metric.HOURS,
     }],
     'fives': [createMilestoneChart(Milestone.FIVES, 'Fives')],
     'dimes': [createMilestoneChart(Milestone.DIMES, 'Dimes')],
@@ -3479,11 +3483,12 @@ function createStatCharts(statType) {
     const element = document.createElement('div');
     element.className = 'stat-charts';
     element.innerHTML = charts.map(chart => {
+        const metric = chart.usesMetric ? currentBaseMetric : chart.metric;
         const note = !currentYear && chart.usesCollection
             ? '<p class="chart-note">Counts what you own today. Copies with no acquisition date count from the start.</p>'
             : '';
         return `
-            <section class="chart" style="--chart-color: var(${chart.usesMetric ? `--color-metric-${currentBaseMetric}` : '--color-primary'})">
+            <section class="chart" style="--chart-color: var(${metric ? `--color-metric-${metric}` : '--color-primary'})">
                 <h3 class="chart-title">${chart.getTitle()} ${currentYear ? 'by year' : 'over time'}</h3>
                 ${currentYear ? renderYearColumns(chart) : renderRunningChart(chart)}
                 ${note}

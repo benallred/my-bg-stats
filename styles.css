@@ -549,8 +549,21 @@ body.pre-logging .requires-plays {
 .widget__value {
     font-size: 1.5rem;
     font-weight: bold;
-    color: var(--color-primary);
+    color: var(--widget-color, var(--color-primary));
     line-height: 1.2;
+}
+
+/* A card that always counts one metric, whatever the base metric is */
+.widget--hours {
+    --widget-color: var(--color-metric-hours);
+}
+
+.widget--sessions {
+    --widget-color: var(--color-metric-sessions);
+}
+
+.widget--plays {
+    --widget-color: var(--color-metric-plays);
 }
 
 .widget--1x1 .widget__value {
