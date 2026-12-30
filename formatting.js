@@ -216,12 +216,13 @@ function renderScopeIcon(follows, glyph, text) {
  */
 export function renderScopeIcons({ followsYear, followsMetric }) {
     const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5H14M5 1.5V4M11 1.5V4"/>';
-    const bars = '<path d="M3.5 14V9.5M8 14V6M12.5 14V2.5"/>';
+    // A gauge, because bars would look like the chart button beside the detail heading
+    const gauge = '<path d="M3 13.5A6.5 6.5 0 1 1 13 13.5M8 9.5L5 6"/>';
     const yearText = followsYear
         ? 'Follows the year filter'
         : 'Always all time: ignores the year filter';
     const metricText = followsMetric
         ? 'Follows the base metric (hours, sessions, or plays)'
         : 'Ignores the base metric (hours, sessions, or plays)';
-    return renderScopeIcon(followsYear, calendar, yearText) + renderScopeIcon(followsMetric, bars, metricText);
+    return renderScopeIcon(followsYear, calendar, yearText) + renderScopeIcon(followsMetric, gauge, metricText);
 }
