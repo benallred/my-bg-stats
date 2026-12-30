@@ -216,7 +216,7 @@ function renderScopeIcon(follows, glyph, text) {
  */
 export function renderScopeIcons({ followsYear, followsMetric }) {
     const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5H14M5 1.5V4M11 1.5V4"/>';
-    // A gauge, because bars would look like the chart button beside the detail heading
+    // A gauge, because bars would look like the detail header's chart button
     const gauge = '<path d="M3 13.5A6.5 6.5 0 1 1 13 13.5M8 9.5L5 6"/>';
     const yearText = followsYear
         ? 'Follows the year filter'

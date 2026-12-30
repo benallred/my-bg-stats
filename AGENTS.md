@@ -287,7 +287,7 @@ Do not hide play-based cards with per-card JavaScript checks. A card that only n
 
 ## Filter Scope Icons
 
-Every dashboard card and detail heading shows two icons: whether the stat follows the year filter, and whether it follows the base metric. Give each new card in `index.html` an entry in `FILTER_SCOPES` (`stats/filter-scope.js`), keyed by the card's id. A test fails when a card has no entry or an entry has no card.
+Every dashboard card shows two icons: whether the stat follows the year filter, and whether it follows the base metric. Give each new card in `index.html` an entry in `FILTER_SCOPES` (`stats/filter-scope.js`), keyed by the card's id. A test fails when a card has no entry or an entry has no card.
 
 - **Follows the year filter**: the card's or detail's content changes with the selected year, including "through that year" stats
 - **Follows the base metric**: the values, titles, or listed rows change with hours, sessions, or plays. Picking only a table's default sort column does not count.
