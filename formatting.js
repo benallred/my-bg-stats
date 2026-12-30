@@ -198,31 +198,25 @@ export function renderExperimentalBadge() {
 }
 
 /**
- * Render one filter scope icon: highlighted when the stat follows the filter, muted with a slash when it ignores it
- * @param {boolean} follows - Whether the stat follows the filter
+ * Render a slashed icon for a filter that a stat ignores
  * @param {string} glyph - SVG markup of the filter's symbol
  * @param {string} text - Tooltip text
  * @returns {string} HTML string
  */
-function renderScopeIcon(follows, glyph, text) {
-    const slash = follows ? '' : '<path d="M2 14L14 2"/>';
-    return `<span class="scope-icon${follows ? ' scope-icon--follows' : ''}" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}${slash}</svg></span>`;
+function renderScopeIcon(glyph, text) {
+    return `<span class="scope-icon" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}<path d="M2 14L14 2"/></svg></span>`;
 }
 
 /**
- * Render the pair of icons that show whether a stat follows the year filter and the base metric
+ * Render an icon for each filter (year, base metric) that a stat ignores
  * @param {{followsYear: boolean, followsMetric: boolean}} scope - Filter scope, as in FILTER_SCOPES
- * @returns {string} HTML string
+ * @returns {string} HTML string, empty when the stat follows both filters
  */
 export function renderScopeIcons({ followsYear, followsMetric }) {
     const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5H14M5 1.5V4M11 1.5V4"/>';
     // A gauge, because bars would look like the detail header's chart button
     const gauge = '<path d="M3 13.5A6.5 6.5 0 1 1 13 13.5M8 9.5L5 6"/>';
-    const yearText = followsYear
-        ? 'Follows the year filter'
-        : 'Always all time: ignores the year filter';
-    const metricText = followsMetric
-        ? 'Follows the base metric (hours, sessions, or plays)'
-        : 'Ignores the base metric (hours, sessions, or plays)';
-    return renderScopeIcon(followsYear, calendar, yearText) + renderScopeIcon(followsMetric, gauge, metricText);
+    const yearIcon = followsYear ? '' : renderScopeIcon(calendar, 'Always all time: ignores the year filter');
+    const metricIcon = followsMetric ? '' : renderScopeIcon(gauge, 'Ignores the base metric (hours, sessions, or plays)');
+    return yearIcon + metricIcon;
 }

@@ -285,19 +285,28 @@ describe('renderExperimentalBadge', () => {
 });
 
 describe('renderScopeIcons', () => {
-  test('highlights both icons when the stat follows both filters', () => {
-    const html = renderScopeIcons({ followsYear: true, followsMetric: true });
-    expect(html.match(/scope-icon--follows/g)).toHaveLength(2);
-    expect(html).toContain('data-tooltip="Follows the year filter"');
-    expect(html).toContain('data-tooltip="Follows the base metric (hours, sessions, or plays)"');
-    expect(html).not.toContain('M2 14L14 2');
+  const yearTooltip = 'data-tooltip="Always all time: ignores the year filter"';
+  const metricTooltip = 'data-tooltip="Ignores the base metric (hours, sessions, or plays)"';
+
+  test('shows nothing when the stat follows both filters', () => {
+    expect(renderScopeIcons({ followsYear: true, followsMetric: true })).toBe('');
   });
 
-  test('slashes both icons when the stat ignores both filters', () => {
+  test('shows only the base metric icon when the stat ignores only the base metric', () => {
+    const html = renderScopeIcons({ followsYear: true, followsMetric: false });
+    expect(html).toContain(metricTooltip);
+    expect(html).not.toContain(yearTooltip);
+  });
+
+  test('shows only the year icon when the stat ignores only the year filter', () => {
+    const html = renderScopeIcons({ followsYear: false, followsMetric: true });
+    expect(html).toContain(yearTooltip);
+    expect(html).not.toContain(metricTooltip);
+  });
+
+  test('shows both icons when the stat ignores both filters', () => {
     const html = renderScopeIcons({ followsYear: false, followsMetric: false });
-    expect(html).not.toContain('scope-icon--follows');
-    expect(html).toContain('data-tooltip="Always all time: ignores the year filter"');
-    expect(html).toContain('data-tooltip="Ignores the base metric (hours, sessions, or plays)"');
-    expect(html.match(/M2 14L14 2/g)).toHaveLength(2);
+    expect(html).toContain(yearTooltip);
+    expect(html).toContain(metricTooltip);
   });
 });

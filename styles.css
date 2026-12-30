@@ -2356,7 +2356,7 @@ footer p {
     transform: scale(1.1);
 }
 
-/* Filter scope icons: whether a stat follows the year filter and the base metric */
+/* Filter scope icons: one for each filter (year, base metric) that a stat ignores */
 .widget__title-row {
     display: flex;
     justify-content: space-between;
@@ -2375,11 +2375,6 @@ footer p {
     margin: -4px 0;
     color: var(--text-muted);
     opacity: 0.6;
-}
-
-.scope-icon--follows {
-    color: var(--color-primary);
-    opacity: 1;
 }
 
 .scope-icon svg {
