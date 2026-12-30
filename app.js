@@ -38,6 +38,7 @@ import {
   getTotalDaysPlayed,
   getDailySessionStats,
   getTotalGamesPlayed,
+  getUniqueGamesPlayed,
   getTotalPlayTime,
   getMilestones,
   getMilestoneCountThroughYear,
@@ -1062,6 +1063,11 @@ function setupBaseMetricFilter() {
         if (!isLoadingFromPermalink) {
             // Refresh h-index and staircase-level detail sections if open
             if (currentlyOpenStatType === 'h-index' || currentlyOpenStatType === 'staircase-level') {
+                showDetailSection(currentlyOpenStatType);
+            }
+
+            // Refresh unique games detail section if open
+            if (currentlyOpenStatType === 'unique-games-played') {
                 showDetailSection(currentlyOpenStatType);
             }
 
@@ -2830,12 +2836,14 @@ const statDetailHandlers = {
     },
     'total-plays': {
         getTitle: (currentYear) => currentYear ? `Plays in <span style="white-space: nowrap">${currentYear}</span>` : 'Plays <span style="white-space: nowrap">(All Time)</span>',
-        render: () => {}, // Charts only
+        render: (detailContent) => {
+            showPlaysByGame(detailContent);
+        },
     },
     'unique-games-played': {
         getTitle: (currentYear) => currentYear ? `Unique Games Played in <span style="white-space: nowrap">${currentYear}</span>` : 'Unique Games Played <span style="white-space: nowrap">(All Time)</span>',
         render: (detailContent) => {
-            showGamesPlayed(detailContent);
+            showUniqueGamesPlayed(detailContent);
         }
     },
     'total-play-time': {
@@ -4133,9 +4141,57 @@ function showExpansions(container) {
 }
 
 /**
- * Show games played table
+ * Show unique games played table
  */
-function showGamesPlayed(container) {
+function showUniqueGamesPlayed(container) {
+    const statType = 'unique-games-played';
+    const metricColumns = {
+        hours: { label: 'Total Hours', getTotal: item => item.totalMinutes / 60, format: total => total.toFixed(1) },
+        sessions: { label: 'Total Sessions', getTotal: item => item.sessions, format: total => total },
+        plays: { label: 'Total Plays', getTotal: item => item.plays, format: total => total },
+    };
+    const metricColumn = metricColumns[currentBaseMetric];
+
+    const rows = sortTableData(
+        getUniqueGamesPlayed(gameData.games, gameData.plays, currentYear)
+            .map(item => ({ ...item, total: metricColumn.getTotal(item) })),
+        statType,
+        currentSortCol,
+        currentSortDir,
+    );
+
+    const headerHtml = createSortableHeaderHtml(statType, [
+        { key: 'name', label: 'Name' },
+        { key: 'firstPlayed', label: 'First Played' },
+        { key: 'lastPlayed', label: 'Last Played' },
+        { key: 'total', label: metricColumn.label },
+        { key: 'others', label: 'Others\' 👥' },
+    ], currentSortCol, currentSortDir);
+
+    const table = document.createElement('table');
+    table.innerHTML = `
+        <thead>
+            <tr>${headerHtml}</tr>
+        </thead>
+        <tbody>
+            ${rows.map(item => `
+                <tr>
+                    <td>${renderGameNameWithThumbnail(item.game)}</td>
+                    <td class="no-wrap">${item.firstPlayDate}</td>
+                    <td class="no-wrap">${item.lastPlayDate}</td>
+                    <td>${metricColumn.format(item.total)}</td>
+                    <td>${item.isOthers ? '👥' : ''}</td>
+                </tr>
+            `).join('')}
+        </tbody>
+    `;
+    container.appendChild(table);
+}
+
+/**
+ * Show plays by game table
+ */
+function showPlaysByGame(container) {
     const playCountsPerGame = new Map();
     const ownedGamesInYear = new Set();
 
@@ -4168,7 +4224,7 @@ function showGamesPlayed(container) {
     });
 
     // Apply current sort
-    const statType = 'games-played';
+    const statType = 'total-plays';
     gamesWithPlays = sortTableData(gamesWithPlays, statType, currentSortCol, currentSortDir);
 
     // Generate sortable headers

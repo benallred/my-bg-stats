@@ -4,7 +4,7 @@
 
 import { calculateMedian } from '../utils.js';
 import { Metric } from './constants.js';
-import { isPlayInYear, filterPlaysByYear } from './play-helpers.js';
+import { isPlayInYear, filterPlaysByYear, getMetricValuesInYear } from './play-helpers.js';
 
 /**
  * Get total plays logged
@@ -123,6 +123,45 @@ function getTotalGamesPlayed(games, plays, year = null) {
     myGames: myGamesIds.size,
     othersGames: othersGamesIds.size,
   };
+}
+
+/**
+ * Get each unique game played, with its first and last play dates
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {number|null} year - Optional year filter
+ * @returns {Array} Array of {game, firstPlayDate, lastPlayDate, totalMinutes, sessions, plays, isOthers}.
+ *   The dates and totals count only plays in the year. isOthers is true when no play ever used my copy.
+ */
+function getUniqueGamesPlayed(games, plays, year = null) {
+  const firstPlayDates = new Map();
+  const lastPlayDates = new Map();
+  const myGameIds = new Set();
+
+  plays.forEach(play => {
+    const { gameId, date } = play;
+    if (play.copyId !== null) {
+      myGameIds.add(gameId);
+    }
+    if (!isPlayInYear(play, year)) return;
+
+    if (!firstPlayDates.has(gameId) || date < firstPlayDates.get(gameId)) {
+      firstPlayDates.set(gameId, date);
+    }
+    if (!lastPlayDates.has(gameId) || date > lastPlayDates.get(gameId)) {
+      lastPlayDates.set(gameId, date);
+    }
+  });
+
+  return Array.from(getMetricValuesInYear(plays, year), ([gameId, metricValues]) => ({
+    game: games.find(g => g.id === gameId),
+    firstPlayDate: firstPlayDates.get(gameId),
+    lastPlayDate: lastPlayDates.get(gameId),
+    totalMinutes: metricValues.totalMinutes,
+    sessions: metricValues.uniqueDates.size,
+    plays: metricValues.playCount,
+    isOthers: !myGameIds.has(gameId),
+  }));
 }
 
 /**
@@ -581,6 +620,7 @@ export {
   getTotalDaysPlayed,
   getDailySessionStats,
   getTotalGamesPlayed,
+  getUniqueGamesPlayed,
   getTotalPlayTime,
   getPlayTimeByGame,
   getDaysPlayedByGame,
