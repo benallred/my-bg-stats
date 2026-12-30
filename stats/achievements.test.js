@@ -304,6 +304,18 @@ describe('getIndexAchievements', () => {
     expect(stair.map(a => a.threshold)).toEqual([1, 2]);
   });
 
+  test('keeps levels right when a game overtakes others tied above it', () => {
+    const threeGames = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    // Plays per game: 1,1,1 -> game 3 overtakes the tie -> 3,2,2
+    const plays = [1, 2, 3, 3, 3, 2, 1].map((gameId, i) => play(dayN(i), 30, '10:00:00', gameId, [SELF]));
+    const levels = type => getIndexAchievements(threeGames, plays, SELF, ANON)
+      .filter(a => a.type === type && a.metric === Metric.PLAYS)
+      .map(a => [a.threshold, a.timestamp.slice(0, 10)]);
+
+    expect(levels(AchievementType.H_INDEX)).toEqual([[1, dayN(0)], [2, dayN(5)]]);
+    expect(levels(AchievementType.STAIRCASE)).toEqual([[1, dayN(0)], [2, dayN(3)], [3, dayN(5)]]);
+  });
+
   test('ignores plays for unknown games', () => {
     const plays = [play(dayN(0), 6000, '10:00:00', 999, [SELF, 10])];
     expect(getIndexAchievements(games, plays, SELF, ANON)).toEqual([]);
