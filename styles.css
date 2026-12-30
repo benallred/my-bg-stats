@@ -2020,6 +2020,55 @@ footer p {
     font-size: 0.75rem;
 }
 
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.chart-legend-item {
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.chart-legend-item::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.4rem;
+    border-top: 2px solid var(--chart-color);
+    vertical-align: middle;
+}
+
+.chart-legend-toggle {
+    padding: 0.25rem 0.7rem;
+    background: none;
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.chart-legend-toggle::before {
+    border-top-style: dashed;
+}
+
+.chart-legend-toggle[aria-pressed="false"]::before {
+    border-top-color: var(--text-light);
+}
+
+.chart-legend-toggle:hover {
+    background-color: var(--bg-table-row-hover);
+}
+
+.chart-legend-toggle[aria-pressed="true"] {
+    border-color: var(--chart-color);
+    color: var(--text-primary);
+}
+
 .line-chart {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -2074,6 +2123,10 @@ footer p {
     vector-effect: non-scaling-stroke;
 }
 
+.line-chart-plot polyline + polyline {
+    stroke-dasharray: 5 4;
+}
+
 /* A sideways drag moves the tooltip; an up or down one still scrolls */
 .line-chart-months {
     position: absolute;
@@ -2100,10 +2153,9 @@ footer p {
     border-left: 1px solid var(--text-light);
 }
 
-.line-chart-month.tooltip-target::after {
-    content: '';
+.line-chart-point {
+    display: none;
     position: absolute;
-    top: var(--point-y);
     left: 50%;
     width: 8px;
     height: 8px;
@@ -2111,6 +2163,10 @@ footer p {
     background: var(--chart-color);
     box-shadow: 0 0 0 2px var(--bg-card);
     transform: translate(-50%, -50%);
+}
+
+.line-chart-month.tooltip-target .line-chart-point {
+    display: block;
 }
 
 .line-chart-years {
@@ -2188,6 +2244,10 @@ footer p {
         display: none;
     }
 
+    .chart-legend-toggle {
+        padding: 0.5rem 0.9rem;
+    }
+
     .line-chart {
         grid-template-rows: 12rem 1.25rem;
     }
@@ -2241,7 +2301,7 @@ footer p {
     border-radius: 4px;
     font-size: 0.75rem;
     font-weight: normal;
-    white-space: normal;
+    white-space: pre-line;
     width: 200px;
     text-align: center;
     text-transform: none;
