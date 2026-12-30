@@ -1487,6 +1487,7 @@ function updateHIndexCardLabels() {
  * Update milestone card labels based on current base metric and year
  */
 function updateMilestoneCardLabels() {
+    const yearSuffix = currentYear ? ` in ${currentYear}` : ' total';
     const labels = {
         hours: {
             fives: `Games played 5-9 hours${yearSuffix}`,
@@ -1950,6 +1951,7 @@ function updateAvgCostPerMetricCard() {
     }
 
     // Update description
+    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     const unit = metricUnits[currentBaseMetric] || 'hour';
     document.getElementById('avg-cost-description').textContent =
         `Median cost per ${unit} (of ${data.gameCount} owned games${yearSuffix})`;
@@ -1979,6 +1981,7 @@ function updateShelfOfShameCard() {
         `${data.count} game${data.count === 1 ? '' : 's'}`;
 
     // Update description based on year filter
+    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     document.getElementById('shelf-of-shame-description').textContent =
         `Owned games never played${yearSuffix} (since logging began)`;
 }
@@ -2031,6 +2034,7 @@ function updateValueClubsStats() {
  * Update value club card descriptions based on current metric
  */
 function updateValueClubCardLabels() {
+    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     const metricUnits = {
         hours: 'hour',
         sessions: 'session',
