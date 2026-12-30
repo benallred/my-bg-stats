@@ -5256,7 +5256,7 @@ function showAchievementsDetail(container, statsCache) {
                         <span class="achievement-chip__icon">${meta.icon}</span>
                     </span>
                 </td>
-                <td class="achievement-desc">${meta.renderText(achievement, gameHtml, playerName)}</td>
+                <td><div class="achievement-desc">${meta.renderText(achievement, gameHtml, playerName)}</div></td>
                 <td>${formatDateWithWeekdayAndYear(achievement.timestamp)}</td>
             </tr>
         `;
