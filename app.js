@@ -99,7 +99,7 @@ import {
   getLinkedBaseGame,
   getMetricValuesThroughYear,
   getMonthRange,
-  getValueByMonth,
+  calculateValueAsOfEachMonth,
   getAxisTicks,
 } from './stats.js';
 
@@ -3170,18 +3170,18 @@ const statDetailHandlers = {
  * number of charts; one with no entry has none.
  *
  * - getTitle: names the value being charted
- * - getValue: (games, plays, year) => the number the card shows for that year,
+ * - calculateValue: (games, plays, year) => the number the card shows for that year,
  *   or for All Time when year is null
  * - formatValue: value => text
- * - formatPoint: optional, value => text in the line's tooltip, for a value that
+ * - formatTooltipValue: optional, value => text in the line's tooltip, for a value that
  *   moves by less than formatValue shows (default: formatValue)
- * - usesCollection: true when the value starts with the first acquisition rather
+ * - startsAtFirstAcquisition: true when the value starts with the first acquisition rather
  *   than the first logged play
- * - usesMetric: true when the value follows the base metric
+ * - followsBaseMetric: true when the value follows the base metric
  * - color: optional, CSS color variable for a value that ignores the base metric
  *   (default: --color-primary)
  * - getCopyDate: optional, copy => date it starts to count (default: acquired)
- * - fitsAxis: optional, true to start the line's axis near its lowest value
+ * - startsAxisNearMin: optional, true to start the line's axis near its lowest value
  *   instead of zero, for an average that only moves within a narrow band
  *
  * All Time draws the running value as a line. A selected year draws every year
@@ -3190,7 +3190,7 @@ const statDetailHandlers = {
 const statCharts = {
     'h-index': [{
         getTitle: () => `${CHART_METRIC_NOUNS[currentBaseMetric]} h-index`,
-        getValue: (games, plays, year) => {
+        calculateValue: (games, plays, year) => {
             switch (currentBaseMetric) {
                 case Metric.SESSIONS:
                     return calculatePlaySessionHIndex(games, plays, year);
@@ -3202,19 +3202,19 @@ const statCharts = {
             }
         },
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     }],
     'people-h-index': [{
         getTitle: () => 'People h-index',
-        getValue: (games, plays, year) => calculatePeopleHIndex(games, plays, gameData.selfPlayerId, gameData.anonymousPlayerId, year),
+        calculateValue: (games, plays, year) => calculatePeopleHIndex(games, plays, gameData.selfPlayerId, gameData.anonymousPlayerId, year),
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
     }],
     'staircase-level': [{
         getTitle: () => `${CHART_METRIC_NOUNS[currentBaseMetric]} staircase level`,
-        getValue: (games, plays, year) => {
+        calculateValue: (games, plays, year) => {
             switch (currentBaseMetric) {
                 case Metric.SESSIONS:
                     return calculateSessionStaircaseLevel(games, plays, year);
@@ -3226,60 +3226,60 @@ const statCharts = {
             }
         },
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     }],
     'total-games-owned': [{
         getTitle: () => currentYear ? 'Games acquired' : 'Games owned',
-        getValue: (games, plays, year) => getTotalGamesOwned(games, year),
+        calculateValue: (games, plays, year) => getTotalGamesOwned(games, year),
         formatValue: formatChartCount,
-        usesCollection: true,
-        usesMetric: false,
+        startsAtFirstAcquisition: true,
+        followsBaseMetric: false,
     }],
     'total-expansions': [{
         getTitle: () => currentYear ? 'Expansions acquired' : 'Expansions owned',
-        getValue: (games, plays, year) => getTotalExpansions(games, year).total,
+        calculateValue: (games, plays, year) => getTotalExpansions(games, year).total,
         formatValue: formatChartCount,
-        usesCollection: true,
-        usesMetric: false,
+        startsAtFirstAcquisition: true,
+        followsBaseMetric: false,
     }],
     'total-bgg-entries': [{
         getTitle: () => currentYear ? 'BGG entries acquired' : 'BGG entries owned',
-        getValue: (games, plays, year) => getTotalBGGEntries(games, year),
+        calculateValue: (games, plays, year) => getTotalBGGEntries(games, year),
         formatValue: formatChartCount,
-        usesCollection: true,
-        usesMetric: false,
+        startsAtFirstAcquisition: true,
+        followsBaseMetric: false,
     }],
     'total-plays': [{
         getTitle: () => 'Plays',
-        getValue: (games, plays, year) => getTotalPlays(plays, year),
+        calculateValue: (games, plays, year) => getTotalPlays(plays, year),
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
         color: '--color-metric-plays',
     }],
     'unique-games-played': [{
         getTitle: () => 'Unique games',
-        getValue: (games, plays, year) => getTotalGamesPlayed(games, plays, year).total,
+        calculateValue: (games, plays, year) => getTotalGamesPlayed(games, plays, year).total,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
         color: '--color-unique-games',
     }],
     'total-days-played': [{
         getTitle: () => 'Days played',
-        getValue: (games, plays, year) => getTotalDaysPlayed(plays, year),
+        calculateValue: (games, plays, year) => getTotalDaysPlayed(plays, year),
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
         color: '--color-metric-sessions',
     }],
     'total-play-time': [{
         getTitle: () => 'Hours played',
-        getValue: (games, plays, year) => getTotalPlayTime(plays, year).totalHours,
+        calculateValue: (games, plays, year) => getTotalPlayTime(plays, year).totalHours,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
         color: '--color-metric-hours',
     }],
     'fives': [createMilestoneChart(Milestone.FIVES, 'Fives')],
@@ -3288,14 +3288,14 @@ const statCharts = {
     'centuries': [createMilestoneChart(Milestone.CENTURIES, 'Centuries')],
     'players': [{
         getTitle: () => 'Players',
-        getValue: (games, plays, year) => getPlayerStats(plays, gameData.players, gameData.selfPlayerId, gameData.anonymousPlayerId, year).uniquePlayerCount,
+        calculateValue: (games, plays, year) => getPlayerStats(plays, gameData.players, gameData.selfPlayerId, gameData.anonymousPlayerId, year).uniquePlayerCount,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
     }],
     'solo': [{
         getTitle: () => `Solo ${currentBaseMetric}`,
-        getValue: (games, plays, year) => {
+        calculateValue: (games, plays, year) => {
             const soloStats = getSoloGameStats(plays, games, gameData.selfPlayerId, year);
             switch (currentBaseMetric) {
                 case Metric.SESSIONS:
@@ -3308,55 +3308,55 @@ const statCharts = {
             }
         },
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     }],
     'locations': [{
         getTitle: () => 'Locations',
-        getValue: (games, plays, year) => getLocationStats(plays, gameData.locations, year).locationCount,
+        calculateValue: (games, plays, year) => getLocationStats(plays, gameData.locations, year).locationCount,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
     }],
     'collection-rating': [{
         getTitle: () => `Average rating of games ${currentYear ? 'acquired' : 'owned'}`,
-        getValue: (games, plays, year) => getCollectionRatingBreakdown(games, year).average,
+        calculateValue: (games, plays, year) => getCollectionRatingBreakdown(games, year).average,
         formatValue: value => value.toFixed(1),
-        formatPoint: value => value.toFixed(2),
-        fitsAxis: true,
-        usesCollection: true,
-        usesMetric: false,
+        formatTooltipValue: value => value.toFixed(2),
+        startsAxisNearMin: true,
+        startsAtFirstAcquisition: true,
+        followsBaseMetric: false,
     }],
     'played-rating': [{
         getTitle: () => `${currentBaseMetric[0].toUpperCase()}${currentBaseMetric.slice(1)}-weighted rating`,
-        getValue: (games, plays, year) => getPlayedRatingBreakdown(games, plays, year).weightedAverage[currentBaseMetric],
+        calculateValue: (games, plays, year) => getPlayedRatingBreakdown(games, plays, year).weightedAverage[currentBaseMetric],
         formatValue: value => value.toFixed(1),
-        formatPoint: value => value.toFixed(2),
-        fitsAxis: true,
-        usesCollection: false,
-        usesMetric: true,
+        formatTooltipValue: value => value.toFixed(2),
+        startsAxisNearMin: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     }],
     'total-cost': [{
         getTitle: () => 'Total cost',
-        getValue: (games, plays, year) => getTotalCost(games, year).totalCost,
+        calculateValue: (games, plays, year) => getTotalCost(games, year).totalCost,
         formatValue: formatChartDollars,
-        usesCollection: true,
-        usesMetric: false,
+        startsAtFirstAcquisition: true,
+        followsBaseMetric: false,
     }],
     'avg-cost-per-metric': [{
         getTitle: () => `Median cost per ${CHART_METRIC_NOUNS[currentBaseMetric].toLowerCase()}`,
-        getValue: (games, plays, year) => getCostPerMetricStats(games, plays, currentBaseMetric, year).median,
+        calculateValue: (games, plays, year) => getCostPerMetricStats(games, plays, currentBaseMetric, year).median,
         formatValue: value => `$${value.toFixed(2)}`,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
         getCopyDate: getCopyArrivalDate,
     }],
     'shelf-of-shame': [{
         getTitle: () => 'Shelf of Shame cost',
-        getValue: (games, plays, year) => getShelfOfShame(games, plays, year).totalCost,
+        calculateValue: (games, plays, year) => getShelfOfShame(games, plays, year).totalCost,
         formatValue: formatChartDollars,
-        usesCollection: false,
-        usesMetric: false,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: false,
         getCopyDate: getCopyArrivalDate,
     }],
     'five-dollar-club': [createValueClubChart(ValueClub.FIVE_DOLLAR, '$5')],
@@ -3368,20 +3368,20 @@ const statCharts = {
 function createMilestoneChart(tier, title) {
     return {
         getTitle: () => title,
-        getValue: (games, plays, year) => getMilestones(games, plays, year, currentBaseMetric)[tier].length,
+        calculateValue: (games, plays, year) => getMilestones(games, plays, year, currentBaseMetric)[tier].length,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     };
 }
 
 function createValueClubChart(tier, label) {
     return {
         getTitle: () => `Games in the ${label} club`,
-        getValue: (games, plays, year) => getValueClubGames(games, plays, currentBaseMetric, tier, year).count,
+        calculateValue: (games, plays, year) => getValueClubGames(games, plays, currentBaseMetric, tier, year).count,
         formatValue: formatChartCount,
-        usesCollection: false,
-        usesMetric: true,
+        startsAtFirstAcquisition: false,
+        followsBaseMetric: true,
     };
 }
 
@@ -3396,21 +3396,21 @@ function formatChartDollars(value) {
 /**
  * Render a chart's all-time value at the end of every month as a line
  */
-function renderRunningChart(chart) {
+function renderRunningLine(chart) {
     const getCopyDate = chart.getCopyDate ?? (copy => copy.acquisitionDate);
-    const startDate = chart.usesCollection
+    const startDate = chart.startsAtFirstAcquisition
         ? gameData.games.flatMap(game => game.copies).map(getCopyDate).filter(Boolean).sort()[0]
         : firstLoggedPlayDate;
     const months = getMonthRange(startDate, gameData.generatedAt);
     // An average or median has no value until its first rated or priced game
-    const points = getValueByMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.getValue(games, plays, null))
+    const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.calculateValue(games, plays, null))
         .filter(point => point.value !== null);
     const values = points.map(point => point.value);
-    const formatPoint = chart.formatPoint ?? chart.formatValue;
+    const formatTooltipValue = chart.formatTooltipValue ?? chart.formatValue;
 
     if (!values.some(value => value > 0)) return '<p class="chart-empty">Nothing to chart yet.</p>';
 
-    const ticks = getAxisTicks(chart.fitsAxis ? Math.min(...values) : 0, Math.max(...values));
+    const ticks = getAxisTicks(chart.startsAxisNearMin ? Math.min(...values) : 0, Math.max(...values));
     const axisMin = ticks[0];
     const axisMax = ticks[ticks.length - 1];
     const toX = index => (index + 0.5) / points.length * 100;
@@ -3429,11 +3429,11 @@ function renderRunningChart(chart) {
             <div class="line-chart-plot">
                 ${ticks.map(tick => `<span class="line-chart-gridline" style="top: ${toY(tick)}%"></span>`).join('')}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    ${chart.fitsAxis ? '' : `<polygon points="${toX(0)},100 ${line} ${toX(points.length - 1)},100"/>`}
+                    ${chart.startsAxisNearMin ? '' : `<polygon points="${toX(0)},100 ${line} ${toX(points.length - 1)},100"/>`}
                     <polyline points="${line}"/>
                 </svg>
                 <div class="line-chart-months">
-                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${formatPoint(point.value).replace('<', '&lt;')}"></span>`).join('')}
+                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${formatTooltipValue(point.value).replace('<', '&lt;')}"></span>`).join('')}
                 </div>
             </div>
             <div class="line-chart-years">
@@ -3455,8 +3455,8 @@ function formatChartMonth(month) {
  */
 function renderYearColumns(chart) {
     const columns = yearDataCache
-        .filter(yearInfo => chart.usesCollection || yearInfo.hasPlays)
-        .map(({ year }) => ({ year, value: chart.getValue(gameData.games, gameData.plays, year) }))
+        .filter(yearInfo => chart.startsAtFirstAcquisition || yearInfo.hasPlays)
+        .map(({ year }) => ({ year, value: chart.calculateValue(gameData.games, gameData.plays, year) }))
         .reverse();
     const maxValue = Math.max(...columns.map(column => column.value ?? 0));
 
@@ -3490,14 +3490,14 @@ function createStatCharts(statType) {
     const element = document.createElement('div');
     element.className = 'stat-charts';
     element.innerHTML = charts.map(chart => {
-        const color = chart.usesMetric ? `--color-metric-${currentBaseMetric}` : chart.color ?? '--color-primary';
-        const note = !currentYear && chart.usesCollection
+        const color = chart.followsBaseMetric ? `--color-metric-${currentBaseMetric}` : chart.color ?? '--color-primary';
+        const note = !currentYear && chart.startsAtFirstAcquisition
             ? '<p class="chart-note">Counts what you own today. Copies with no acquisition date count from the start.</p>'
             : '';
         return `
             <section class="chart" style="--chart-color: var(${color})">
                 <h3 class="chart-title">${chart.getTitle()} ${currentYear ? 'by year' : 'over time'}</h3>
-                ${currentYear ? renderYearColumns(chart) : renderRunningChart(chart)}
+                ${currentYear ? renderYearColumns(chart) : renderRunningLine(chart)}
                 ${note}
             </section>
         `;

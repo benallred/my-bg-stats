@@ -31,23 +31,23 @@ function getMonthRange(startDate, endDate) {
  * @param {Array} plays - Array of play objects
  * @param {Array<string>} months - Months as YYYY-MM
  * @param {Function} getCopyDate - copy => date it joined the collection, or null if unknown
- * @param {Function} getValue - (games, plays) => value of the stat
+ * @param {Function} calculateValue - (games, plays) => value of the stat
  * @returns {Array} Array of { month, value }
  */
-function getValueByMonth(games, plays, months, getCopyDate, getValue) {
+function calculateValueAsOfEachMonth(games, plays, months, getCopyDate, calculateValue) {
   return months.map(month => {
-    const isByMonth = date => date.slice(0, 7) <= month;
-    const gamesByMonth = games.map(game => ({
+    const isOnOrBeforeMonth = date => date.slice(0, 7) <= month;
+    const gamesAsOfMonth = games.map(game => ({
       ...game,
       copies: game.copies.filter(copy => {
         const date = getCopyDate(copy);
-        return !date || isByMonth(date);
+        return !date || isOnOrBeforeMonth(date);
       }),
     }));
 
     return {
       month,
-      value: getValue(gamesByMonth, plays.filter(play => isByMonth(play.date))),
+      value: calculateValue(gamesAsOfMonth, plays.filter(play => isOnOrBeforeMonth(play.date))),
     };
   });
 }
@@ -70,6 +70,6 @@ function getAxisTicks(min, max) {
 
 export {
   getMonthRange,
-  getValueByMonth,
+  calculateValueAsOfEachMonth,
   getAxisTicks,
 };

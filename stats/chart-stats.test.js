@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { getMonthRange, getValueByMonth, getAxisTicks } from './chart-stats.js';
+import { getMonthRange, calculateValueAsOfEachMonth, getAxisTicks } from './chart-stats.js';
 
 describe('getMonthRange', () => {
   test('lists every month across a year boundary, including both ends', () => {
@@ -11,14 +11,14 @@ describe('getMonthRange', () => {
   });
 });
 
-describe('getValueByMonth', () => {
+describe('calculateValueAsOfEachMonth', () => {
   const months = ['2024-01', '2024-02', '2024-03'];
   const getAcquisitionDate = copy => copy.acquisitionDate;
 
   test('recalculates from the plays logged by the end of each month', () => {
     const plays = [{ date: '2024-01-31' }, { date: '2024-03-01' }, { date: '2024-03-15' }];
 
-    expect(getValueByMonth([], plays, months, getAcquisitionDate, (_, playsByMonth) => playsByMonth.length)).toEqual([
+    expect(calculateValueAsOfEachMonth([], plays, months, getAcquisitionDate, (_, playsAsOfMonth) => playsAsOfMonth.length)).toEqual([
       { month: '2024-01', value: 1 },
       { month: '2024-02', value: 1 },
       { month: '2024-03', value: 3 },
@@ -30,9 +30,9 @@ describe('getValueByMonth', () => {
       { id: 1, copies: [{ acquisitionDate: '2024-02-10' }, { acquisitionDate: '2024-03-10' }] },
       { id: 2, copies: [{ acquisitionDate: null }] },
     ];
-    const countCopies = gamesByMonth => gamesByMonth.reduce((total, game) => total + game.copies.length, 0);
+    const countCopies = gamesAsOfMonth => gamesAsOfMonth.reduce((total, game) => total + game.copies.length, 0);
 
-    const result = getValueByMonth(games, [], months, getAcquisitionDate, countCopies);
+    const result = calculateValueAsOfEachMonth(games, [], months, getAcquisitionDate, countCopies);
 
     expect(result.map(point => point.value)).toEqual([1, 2, 3]);
     expect(games[0].copies).toHaveLength(2);
