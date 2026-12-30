@@ -265,6 +265,7 @@ A card's charts are registered in `statCharts` in `app.js`, keyed by stat type. 
 - Charts show change over time, not the makeup of the current number.
 - `calculateValue` returns the same number the card shows, so the chart always agrees with the card.
 - On All Time, every chart is a line of the running value (total hours so far, h-index so far), never one column per year.
+- A tier's chart (milestones, value clubs) adds a dashed line for that tier and higher, because a tier shrinks as its games move up.
 - With a year selected, every chart is columns that compare that year with the others.
 - Above 768px charts sit above the details. At or below it, the header button flips between the charts and the table.
 

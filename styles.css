@@ -2020,6 +2020,29 @@ footer p {
     font-size: 0.75rem;
 }
 
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+    list-style: none;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.chart-legend li::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.4rem;
+    border-top: 2px solid var(--chart-color);
+    vertical-align: middle;
+}
+
+.chart-legend li + li::before {
+    border-top-style: dashed;
+}
+
 .line-chart {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -2074,6 +2097,10 @@ footer p {
     vector-effect: non-scaling-stroke;
 }
 
+.line-chart-plot polyline + polyline {
+    stroke-dasharray: 5 4;
+}
+
 /* A sideways drag moves the tooltip; an up or down one still scrolls */
 .line-chart-months {
     position: absolute;
@@ -2100,10 +2127,9 @@ footer p {
     border-left: 1px solid var(--text-light);
 }
 
-.line-chart-month.tooltip-target::after {
-    content: '';
+.line-chart-point {
+    display: none;
     position: absolute;
-    top: var(--point-y);
     left: 50%;
     width: 8px;
     height: 8px;
@@ -2111,6 +2137,10 @@ footer p {
     background: var(--chart-color);
     box-shadow: 0 0 0 2px var(--bg-card);
     transform: translate(-50%, -50%);
+}
+
+.line-chart-month.tooltip-target .line-chart-point {
+    display: block;
 }
 
 .line-chart-years {
@@ -2241,7 +2271,7 @@ footer p {
     border-radius: 4px;
     font-size: 0.75rem;
     font-weight: normal;
-    white-space: normal;
+    white-space: pre-line;
     width: 200px;
     text-align: center;
     text-transform: none;

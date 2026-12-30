@@ -3183,6 +3183,9 @@ const statDetailHandlers = {
  * - getCopyDate: optional, copy => date it starts to count (default: acquired)
  * - startsAxisNearMin: optional, true to start the line's axis near its lowest value
  *   instead of zero, for an average that only moves within a narrow band
+ * - tierAndHigherLine: optional, { getLineLabel, calculateValue } for a second line that
+ *   also counts the games in higher tiers, since a tier shrinks as its games move up
+ * - getLineLabel: names the chart's own line, needed only beside a second one
  *
  * All Time draws the running value as a line. A selected year draws every year
  * as a column, with that year highlighted.
@@ -3366,23 +3369,48 @@ const statCharts = {
 };
 
 function createMilestoneChart(tier, title) {
+    const { nextThreshold } = Milestone.getThreshold(tier);
+    const countGames = (games, plays, year, tiers) => {
+        const milestones = getMilestones(games, plays, year, currentBaseMetric);
+        return tiers.reduce((total, countedTier) => total + milestones[countedTier].length, 0);
+    };
+
     return {
         getTitle: () => title,
-        calculateValue: (games, plays, year) => getMilestones(games, plays, year, currentBaseMetric)[tier].length,
+        calculateValue: (games, plays, year) => countGames(games, plays, year, [tier]),
         formatValue: formatChartCount,
         startsAtFirstAcquisition: false,
         followsBaseMetric: true,
+        getLineLabel: () => `${tier}-${nextThreshold - 1} ${currentBaseMetric}`,
+        tierAndHigherLine: nextThreshold && {
+            getLineLabel: () => `${tier}+ ${currentBaseMetric}`,
+            calculateValue: (games, plays, year) => countGames(games, plays, year, getTierAndHigher(Milestone, tier)),
+        },
     };
 }
 
 function createValueClubChart(tier, label) {
+    const { nextThreshold } = ValueClub.getThreshold(tier);
+    const getUnit = () => CHART_METRIC_NOUNS[currentBaseMetric].toLowerCase();
+    const countGames = (games, plays, year, tiers) => tiers
+        .reduce((total, countedTier) => total + getValueClubGames(games, plays, currentBaseMetric, countedTier, year).count, 0);
+
     return {
         getTitle: () => `Games in the ${label} club`,
-        calculateValue: (games, plays, year) => getValueClubGames(games, plays, currentBaseMetric, tier, year).count,
+        calculateValue: (games, plays, year) => countGames(games, plays, year, [tier]),
         formatValue: formatChartCount,
         startsAtFirstAcquisition: false,
         followsBaseMetric: true,
+        getLineLabel: () => `${formatCostLabel(nextThreshold)}-${label} per ${getUnit()}`,
+        tierAndHigherLine: nextThreshold && {
+            getLineLabel: () => `${label} or less per ${getUnit()}`,
+            calculateValue: (games, plays, year) => countGames(games, plays, year, getTierAndHigher(ValueClub, tier)),
+        },
     };
+}
+
+function getTierAndHigher(tierCollection, tier) {
+    return tierCollection.values.slice(tierCollection.values.indexOf(tier));
 }
 
 function formatChartCount(value) {
@@ -3394,7 +3422,8 @@ function formatChartDollars(value) {
 }
 
 /**
- * Render a chart's all-time value at the end of every month as a line
+ * Render a chart's all-time value at the end of every month as a line, with a
+ * second line and a legend when the chart also counts higher tiers
  */
 function renderRunningLine(chart) {
     const getCopyDate = chart.getCopyDate ?? (copy => copy.acquisitionDate);
@@ -3403,9 +3432,11 @@ function renderRunningLine(chart) {
         : firstLoggedPlayDate;
     const months = getMonthRange(startDate, gameData.generatedAt);
     // An average or median has no value until its first rated or priced game
-    const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.calculateValue(games, plays, null))
-        .filter(point => point.value !== null);
-    const values = points.map(point => point.value);
+    const lines = [chart, chart.tierAndHigherLine].filter(Boolean);
+    const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => lines.map(line => line.calculateValue(games, plays, null)))
+        .map(({ month, value }) => ({ month, values: value }))
+        .filter(point => point.values[0] !== null);
+    const values = points.flatMap(point => point.values);
     const formatTooltipValue = chart.formatTooltipValue ?? chart.formatValue;
 
     if (!values.some(value => value > 0)) return '<p class="chart-empty">Nothing to chart yet.</p>';
@@ -3415,13 +3446,25 @@ function renderRunningLine(chart) {
     const axisMax = ticks[ticks.length - 1];
     const toX = index => (index + 0.5) / points.length * 100;
     const toY = value => 100 - (value - axisMin) / (axisMax - axisMin) * 100;
-    const line = points.map((point, i) => `${toX(i)},${toY(point.value)}`).join(' ');
+    const linePoints = lines.map((_, lineIndex) => points.map((point, i) => `${toX(i)},${toY(point.values[lineIndex])}`).join(' '));
+    const getTooltip = ({ month, values }) => {
+        const texts = values.map(value => formatTooltipValue(value).replace('<', '&lt;'));
+        return lines.length === 1
+            ? `${formatChartMonth(month)}: ${texts[0]}`
+            : [formatChartMonth(month), ...lines.map((line, i) => `${line.getLineLabel()}: ${texts[i]}`)].join('\n');
+    };
+    const legend = lines.length === 1 ? '' : `
+        <ul class="chart-legend">
+            ${lines.map(line => `<li>${line.getLineLabel()}</li>`).join('')}
+        </ul>
+    `;
 
     const januaries = points.map((point, i) => ({ year: Number(point.month.slice(0, 4)), index: i, isJanuary: point.month.endsWith('-01') }))
         .filter(point => point.isJanuary);
     const yearStep = Math.ceil(januaries.length / 6);
 
     return `
+        ${legend}
         <div class="line-chart">
             <div class="line-chart-axis">
                 ${ticks.map(tick => `<span style="top: ${toY(tick)}%">${tick.toLocaleString()}</span>`).join('')}
@@ -3429,11 +3472,11 @@ function renderRunningLine(chart) {
             <div class="line-chart-plot">
                 ${ticks.map(tick => `<span class="line-chart-gridline" style="top: ${toY(tick)}%"></span>`).join('')}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    ${chart.startsAxisNearMin ? '' : `<polygon points="${toX(0)},100 ${line} ${toX(points.length - 1)},100"/>`}
-                    <polyline points="${line}"/>
+                    ${chart.startsAxisNearMin ? '' : `<polygon points="${toX(0)},100 ${linePoints[0]} ${toX(points.length - 1)},100"/>`}
+                    ${linePoints.map(line => `<polyline points="${line}"/>`).join('')}
                 </svg>
                 <div class="line-chart-months">
-                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${formatTooltipValue(point.value).replace('<', '&lt;')}"></span>`).join('')}
+                    ${points.map(point => `<span class="line-chart-month" data-tooltip="${getTooltip(point)}">${point.values.map(value => `<span class="line-chart-point" style="top: ${toY(value)}%"></span>`).join('')}</span>`).join('')}
                 </div>
             </div>
             <div class="line-chart-years">
