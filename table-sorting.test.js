@@ -230,13 +230,27 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'total-days-played', 'medavgtime', 'desc')[0].game.name).toBe('Catan');
     });
 
-    test('games-played sorts by game and plays', () => {
+    test('unique-games-played sorts by all columns, newest first play by default', () => {
+        const data = [
+            { game: { name: 'Catan' }, firstPlayDate: '2023-01-01', lastPlayDate: '2024-06-01', total: 5, isOthers: true },
+            { game: { name: 'Azul' }, firstPlayDate: '2024-01-01', lastPlayDate: '2024-02-01', total: 10, isOthers: false },
+        ];
+        const getFirstName = (key, dir) => sortTableData(data, 'unique-games-played', key, dir)[0].game.name;
+        expect(getDefaultSort('unique-games-played')).toEqual({ column: 'firstPlayed', direction: 'desc' });
+        expect(getFirstName(null, null)).toBe('Azul');
+        expect(getFirstName('name', 'desc')).toBe('Catan');
+        expect(getFirstName('lastPlayed', 'desc')).toBe('Catan');
+        expect(getFirstName('total', 'desc')).toBe('Azul');
+        expect(getFirstName('others', 'desc')).toBe('Catan');
+    });
+
+    test('total-plays sorts by game and plays', () => {
         const data = [
             { game: { name: 'Catan' }, plays: 5 },
             { game: { name: 'Azul' }, plays: 10 },
         ];
-        expect(sortTableData(data, 'games-played', 'game', 'asc')[0].game.name).toBe('Azul');
-        expect(sortTableData(data, 'games-played', 'plays', 'desc')[0].plays).toBe(10);
+        expect(sortTableData(data, 'total-plays', 'game', 'asc')[0].game.name).toBe('Azul');
+        expect(sortTableData(data, 'total-plays', 'plays', 'desc')[0].plays).toBe(10);
     });
 
     test('h-index sorts by all columns', () => {

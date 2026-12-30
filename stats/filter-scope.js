@@ -28,7 +28,7 @@ const FILTER_SCOPES = {
   'total-bgg-entries': filterScope(true, false),
   // Play Activity
   'total-plays': filterScope(true, false),
-  'unique-games-played': filterScope(true, false),
+  'unique-games-played': filterScope(true, true),
   'total-days-played': filterScope(true, false),
   'total-play-time': filterScope(true, false),
   // Milestones
