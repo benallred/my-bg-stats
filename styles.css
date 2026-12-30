@@ -2074,10 +2074,14 @@ footer p {
     vector-effect: non-scaling-stroke;
 }
 
+/* A sideways drag moves the tooltip; an up or down one still scrolls */
 .line-chart-months {
     position: absolute;
     inset: 0;
     display: flex;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .line-chart-months .line-chart-month {
@@ -2087,7 +2091,7 @@ footer p {
     cursor: default;
 }
 
-.line-chart-month:hover::before {
+.line-chart-month.tooltip-target::before {
     content: '';
     position: absolute;
     top: 0;
@@ -2096,7 +2100,7 @@ footer p {
     border-left: 1px solid var(--text-light);
 }
 
-.line-chart-month:hover::after {
+.line-chart-month.tooltip-target::after {
     content: '';
     position: absolute;
     top: var(--point-y);
@@ -2154,7 +2158,7 @@ footer p {
     background: var(--chart-color);
 }
 
-.column-chart--year-selected .column-chart-column:not([aria-pressed="true"]) .column-chart-bar {
+.column-chart-column:not([aria-pressed="true"]) .column-chart-bar {
     opacity: 0.35;
 }
 

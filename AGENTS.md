@@ -264,8 +264,8 @@ A card's charts are registered in `statCharts` in `app.js`, keyed by stat type. 
 
 - Charts show change over time, not the makeup of the current number.
 - `getValue` returns the same number the card shows, so the chart always agrees with the card.
-- On All Time, `grows: true` draws a line of the running value (h-index, games owned) and `grows: false` draws one column per year (hours, plays).
-- With a year selected, every chart compares that year with the others.
+- On All Time, every chart is a line of the running value (total hours so far, h-index so far), never one column per year.
+- With a year selected, every chart is columns that compare that year with the others.
 - Above 768px charts sit above the details. At or below it, the header button flips between the charts and the table.
 
 ## Pre-Logging Years

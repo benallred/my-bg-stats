@@ -46,11 +46,19 @@ describe('getAxisTicks', () => {
     [16, [0, 5, 10, 15, 20]],
     [298, [0, 100, 200, 300]],
     [2426, [0, 1000, 2000, 3000]],
-  ])('covers %s with round steps', (max, ticks) => {
-    expect(getAxisTicks(max)).toEqual(ticks);
+  ])('covers zero to %s with round steps', (max, ticks) => {
+    expect(getAxisTicks(0, max)).toEqual(ticks);
   });
 
   test('never steps by less than one', () => {
-    expect(getAxisTicks(0.4)).toEqual([0, 1]);
+    expect(getAxisTicks(0, 0.4)).toEqual([0, 1]);
+  });
+
+  test('starts at the round step below a minimum above zero', () => {
+    expect(getAxisTicks(6.4, 8.1)).toEqual([6, 7, 8, 9]);
+  });
+
+  test('returns two ticks when every value is the same whole number', () => {
+    expect(getAxisTicks(7, 7)).toEqual([7, 8]);
   });
 });

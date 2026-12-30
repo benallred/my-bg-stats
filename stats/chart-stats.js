@@ -53,17 +53,19 @@ function getValueByMonth(games, plays, months, getCopyDate, getValue) {
 }
 
 /**
- * Pick round axis ticks from zero to at least a maximum
- * @param {number} max - Largest value on the chart, above zero
- * @returns {Array<number>} Ticks in ascending order, starting at 0
+ * Pick round axis ticks that cover a range
+ * @param {number} min - Lowest value the axis has to reach
+ * @param {number} max - Highest value the axis has to reach
+ * @returns {Array<number>} At least two ticks in ascending order
  */
-function getAxisTicks(max) {
-  const roughStep = Math.max(1, max / MAX_AXIS_STEPS);
+function getAxisTicks(min, max) {
+  const roughStep = Math.max(1, (max - min) / MAX_AXIS_STEPS);
   const magnitude = 10 ** Math.floor(Math.log10(roughStep));
   const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(candidate => candidate >= roughStep);
-  const stepCount = Math.ceil(max / step);
+  const start = Math.floor(min / step) * step;
+  const stepCount = Math.max(1, Math.ceil((max - start) / step));
 
-  return Array.from({ length: stepCount + 1 }, (_, i) => i * step);
+  return Array.from({ length: stepCount + 1 }, (_, i) => start + i * step);
 }
 
 export {
