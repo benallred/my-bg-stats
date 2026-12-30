@@ -63,7 +63,7 @@
     --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
     --shadow-lg: 0 4px 12px rgba(52, 152, 219, 0.3);
     --shadow-lg-alt: 0 4px 12px rgba(52, 152, 219, 0.4);
-    --shadow-sticky: 2px 0 4px rgba(0,0,0,0.05);
+    --shadow-sticky: linear-gradient(to right, rgba(0,0,0,0.04), transparent);
     --shadow-hover-bg: rgba(108, 117, 125, 0.05);
 
     /* Transition timings */
@@ -136,7 +136,7 @@
     --shadow-md: 0 4px 8px rgba(0,0,0,0.4);
     --shadow-lg: 0 4px 12px rgba(93, 173, 226, 0.3);
     --shadow-lg-alt: 0 4px 12px rgba(93, 173, 226, 0.4);
-    --shadow-sticky: 2px 0 4px rgba(0,0,0,0.3);
+    --shadow-sticky: linear-gradient(to right, rgba(0,0,0,0.25), transparent);
     --shadow-hover-bg: rgba(255, 255, 255, 0.05);
 }
 
@@ -925,14 +925,28 @@ table td:first-child {
     z-index: 10;
 }
 
+/* Sticky column shadow. A box-shadow would also darken the bottom border of the row above.
+   The -1px bottom covers the cell's own border. */
+table th:first-child::before,
+table td:first-child::before,
+table.breakdown-table th:nth-child(2)::before,
+table.breakdown-table td:nth-child(2)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 100%;
+    width: 6px;
+    background: var(--shadow-sticky);
+    pointer-events: none;
+}
+
 table th:first-child {
     background: var(--bg-table-header);
-    box-shadow: var(--shadow-sticky);
 }
 
 table td:first-child {
     background: var(--bg-card);
-    box-shadow: var(--shadow-sticky);
 }
 
 table tbody tr:nth-child(even) td:first-child {
@@ -948,7 +962,11 @@ table.breakdown-table th:first-child,
 table.breakdown-table td:first-child {
     position: static;
     background: inherit;
-    box-shadow: none;
+}
+
+table.breakdown-table th:first-child::before,
+table.breakdown-table td:first-child::before {
+    content: none;
 }
 
 table.breakdown-table th:nth-child(2),
@@ -960,12 +978,10 @@ table.breakdown-table td:nth-child(2) {
 
 table.breakdown-table th:nth-child(2) {
     background: var(--bg-table-header);
-    box-shadow: var(--shadow-sticky);
 }
 
 table.breakdown-table td:nth-child(2) {
     background: var(--bg-card);
-    box-shadow: var(--shadow-sticky);
 }
 
 table.breakdown-table tbody tr:nth-child(even) td:nth-child(2) {
