@@ -4,6 +4,7 @@ import {
   getTotalDaysPlayed,
   getDailySessionStats,
   getTotalGamesPlayed,
+  getUniqueGamesPlayed,
   getTotalPlayTime,
   getPlayTimeByGame,
   getDaysPlayedByGame,
@@ -299,6 +300,66 @@ describe('getPlayTimeByGame', () => {
       expect(gameWithNoDuration.medianMinutes).toBeNull();
       expect(gameWithNoDuration.avgMinutes).toBeNull();
     }
+  });
+});
+
+describe('getUniqueGamesPlayed', () => {
+  const testGames = [
+    { id: 1, name: 'Game 1' },
+    { id: 2, name: 'Game 2' },
+  ];
+  const testPlays = [
+    { gameId: 1, copyId: null, date: '2024-03-02', durationMin: 30 },
+    { gameId: 1, copyId: null, date: '2024-03-05', durationMin: 45 },
+    { gameId: 1, copyId: null, date: '2024-03-05', durationMin: 15 },
+    { gameId: 1, copyId: 'a', date: '2022-01-01', durationMin: 60 },
+    { gameId: 2, copyId: null, date: '2023-05-01', durationMin: 90 },
+  ];
+
+  test('returns dates, totals, and ownership for all time', () => {
+    expect(getUniqueGamesPlayed(testGames, testPlays)).toEqual([
+      {
+        game: testGames[0],
+        firstPlayDate: '2022-01-01',
+        lastPlayDate: '2024-03-05',
+        totalMinutes: 150,
+        sessions: 3,
+        plays: 4,
+        isOthers: false,
+      },
+      {
+        game: testGames[1],
+        firstPlayDate: '2023-05-01',
+        lastPlayDate: '2023-05-01',
+        totalMinutes: 90,
+        sessions: 1,
+        plays: 1,
+        isOthers: true,
+      },
+    ]);
+  });
+
+  test('limits games, dates, and totals to the year', () => {
+    expect(getUniqueGamesPlayed(testGames, testPlays, 2024)).toEqual([
+      {
+        game: testGames[0],
+        firstPlayDate: '2024-03-02',
+        lastPlayDate: '2024-03-05',
+        totalMinutes: 90,
+        sessions: 2,
+        plays: 3,
+        isOthers: false,
+      },
+    ]);
+  });
+
+  test('matches the counts from getTotalGamesPlayed', () => {
+    [null, 2023, 2024].forEach(year => {
+      const totals = getTotalGamesPlayed(typicalData.games, typicalData.plays, year);
+      const rows = getUniqueGamesPlayed(typicalData.games, typicalData.plays, year);
+      expect(rows.length).toBe(totals.total);
+      expect(rows.filter(row => row.isOthers).length).toBe(totals.othersGames);
+    });
   });
 });
 

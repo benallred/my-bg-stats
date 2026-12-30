@@ -103,6 +103,7 @@ Your site will be live at: `https://[username].github.io/my-bg-stats/`
 ### Interactive Features
 - **Year Filtering**: View stats for specific years or all time
 - **Clickable Stats**: Click on stat cards to see detailed breakdowns
+- **Charts**: Each card's details include a line of its running value over time, or a comparison with every other year when one is selected. Hover, or hold and drag on a phone, to read any month. Phones flip between the chart and the table
 - **New-to-Me Games**: Shows games played for the first time in a given year
 - **Unknown Acquisition Dates**: Lists games missing acquisition data when filtering by year
 

@@ -63,7 +63,7 @@
     --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
     --shadow-lg: 0 4px 12px rgba(52, 152, 219, 0.3);
     --shadow-lg-alt: 0 4px 12px rgba(52, 152, 219, 0.4);
-    --shadow-sticky: 2px 0 4px rgba(0,0,0,0.05);
+    --shadow-sticky: linear-gradient(to right, rgba(0,0,0,0.04), transparent);
     --shadow-hover-bg: rgba(108, 117, 125, 0.05);
 
     /* Transition timings */
@@ -136,7 +136,7 @@
     --shadow-md: 0 4px 8px rgba(0,0,0,0.4);
     --shadow-lg: 0 4px 12px rgba(93, 173, 226, 0.3);
     --shadow-lg-alt: 0 4px 12px rgba(93, 173, 226, 0.4);
-    --shadow-sticky: 2px 0 4px rgba(0,0,0,0.3);
+    --shadow-sticky: linear-gradient(to right, rgba(0,0,0,0.25), transparent);
     --shadow-hover-bg: rgba(255, 255, 255, 0.05);
 }
 
@@ -925,14 +925,28 @@ table td:first-child {
     z-index: 10;
 }
 
+/* Sticky column shadow. A box-shadow would also darken the bottom border of the row above.
+   The -1px bottom covers the cell's own border. */
+table th:first-child::before,
+table td:first-child::before,
+table.breakdown-table th:nth-child(2)::before,
+table.breakdown-table td:nth-child(2)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 100%;
+    width: 6px;
+    background: var(--shadow-sticky);
+    pointer-events: none;
+}
+
 table th:first-child {
     background: var(--bg-table-header);
-    box-shadow: var(--shadow-sticky);
 }
 
 table td:first-child {
     background: var(--bg-card);
-    box-shadow: var(--shadow-sticky);
 }
 
 table tbody tr:nth-child(even) td:first-child {
@@ -948,7 +962,11 @@ table.breakdown-table th:first-child,
 table.breakdown-table td:first-child {
     position: static;
     background: inherit;
-    box-shadow: none;
+}
+
+table.breakdown-table th:first-child::before,
+table.breakdown-table td:first-child::before {
+    content: none;
 }
 
 table.breakdown-table th:nth-child(2),
@@ -960,12 +978,10 @@ table.breakdown-table td:nth-child(2) {
 
 table.breakdown-table th:nth-child(2) {
     background: var(--bg-table-header);
-    box-shadow: var(--shadow-sticky);
 }
 
 table.breakdown-table td:nth-child(2) {
     background: var(--bg-card);
-    box-shadow: var(--shadow-sticky);
 }
 
 table.breakdown-table tbody tr:nth-child(even) td:nth-child(2) {
@@ -1996,6 +2012,276 @@ footer p {
     }
 }
 
+/* Charts above a stat's details. Pinned sideways so a table wider than the pane
+   scrolls without dragging them along. */
+.stat-charts {
+    position: sticky;
+    left: 0;
+    display: grid;
+    gap: 1.5rem;
+    padding: 0.75rem 0 1rem;
+}
+
+.chart-title {
+    margin-bottom: 0.5rem;
+    color: var(--text-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.chart-note,
+.chart-empty {
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.chart-legend-item {
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.chart-legend-item::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    margin-right: 0.4rem;
+    border-top: 2px solid var(--chart-color);
+    vertical-align: middle;
+}
+
+.chart-legend-toggle {
+    padding: 0.25rem 0.7rem;
+    background: none;
+    border: 1px solid var(--border-primary);
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.chart-legend-toggle::before {
+    border-top-style: dashed;
+}
+
+.chart-legend-toggle[aria-pressed="false"]::before {
+    border-top-color: var(--text-light);
+}
+
+.chart-legend-toggle:hover {
+    background-color: var(--bg-table-row-hover);
+}
+
+.chart-legend-toggle[aria-pressed="true"] {
+    border-color: var(--chart-color);
+    color: var(--text-primary);
+}
+
+.line-chart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 9rem 1.25rem;
+    column-gap: 0.5rem;
+    padding-top: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+/* Ticks are absolute, so the widest one is what this column is sized for */
+.line-chart-axis {
+    position: relative;
+    width: 2.5rem;
+}
+
+.line-chart-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+}
+
+.line-chart-plot {
+    position: relative;
+}
+
+.line-chart-gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--border-light);
+}
+
+.line-chart-plot svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.line-chart-plot polygon {
+    fill: var(--chart-color);
+    opacity: 0.12;
+}
+
+.line-chart-plot polyline {
+    fill: none;
+    stroke: var(--chart-color);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.line-chart-plot polyline + polyline {
+    stroke-dasharray: 5 4;
+}
+
+/* A sideways drag moves the tooltip; an up or down one still scrolls */
+.line-chart-months {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.line-chart-months .line-chart-month {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    cursor: default;
+}
+
+.line-chart-month.tooltip-target::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border-left: 1px solid var(--text-light);
+}
+
+.line-chart-point {
+    display: none;
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--chart-color);
+    box-shadow: 0 0 0 2px var(--bg-card);
+    transform: translate(-50%, -50%);
+}
+
+.line-chart-month.tooltip-target .line-chart-point {
+    display: block;
+}
+
+.line-chart-years {
+    position: relative;
+    grid-column: 2;
+}
+
+.line-chart-years span {
+    position: absolute;
+    top: 0.25rem;
+    transform: translateX(-50%);
+}
+
+.column-chart {
+    display: flex;
+}
+
+.column-chart-column {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+}
+
+.column-chart-track {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 9rem;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.column-chart-bar {
+    width: 60%;
+    max-width: 24px;
+    height: calc((100% - 1.25rem) * var(--bar-share));
+    border-radius: 4px 4px 0 0;
+    background: var(--chart-color);
+}
+
+.column-chart-column:not([aria-pressed="true"]) .column-chart-bar {
+    opacity: 0.35;
+}
+
+.column-chart-column[aria-pressed="true"] {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.column-chart-column:hover .column-chart-bar {
+    filter: brightness(1.12);
+}
+
+/* The chart/table toggle only applies where the two take turns */
+.chart-view-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .chart-view-btn:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .detail-section:not(.detail-section--chart-view) .stat-charts,
+    .detail-section--chart-view .detail-content > :not(.stat-charts) {
+        display: none;
+    }
+
+    .chart-legend-toggle {
+        padding: 0.5rem 0.9rem;
+    }
+
+    .line-chart {
+        grid-template-rows: 12rem 1.25rem;
+    }
+
+    .column-chart-track {
+        height: 12rem;
+    }
+
+    /* Twenty acquisition years only fit as two digits */
+    .column-chart--dense .column-chart-column {
+        font-size: 0.65rem;
+    }
+
+    .column-chart--dense .column-chart-century {
+        display: none;
+    }
+}
+
 /* Info Icon */
 .info-icon {
     display: inline-block;
@@ -2031,7 +2317,7 @@ footer p {
     border-radius: 4px;
     font-size: 0.75rem;
     font-weight: normal;
-    white-space: normal;
+    white-space: pre-line;
     width: 200px;
     text-align: center;
     text-transform: none;
