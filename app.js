@@ -1487,7 +1487,6 @@ function updateHIndexCardLabels() {
  * Update milestone card labels based on current base metric and year
  */
 function updateMilestoneCardLabels() {
-    const yearSuffix = currentYear ? ` in ${currentYear}` : ' total';
     const labels = {
         hours: {
             fives: `Games played 5-9 hours${yearSuffix}`,
@@ -1951,7 +1950,6 @@ function updateAvgCostPerMetricCard() {
     }
 
     // Update description
-    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     const unit = metricUnits[currentBaseMetric] || 'hour';
     document.getElementById('avg-cost-description').textContent =
         `Median cost per ${unit} (of ${data.gameCount} owned games${yearSuffix})`;
@@ -1981,7 +1979,6 @@ function updateShelfOfShameCard() {
         `${data.count} game${data.count === 1 ? '' : 's'}`;
 
     // Update description based on year filter
-    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     document.getElementById('shelf-of-shame-description').textContent =
         `Owned games never played${yearSuffix} (since logging began)`;
 }
@@ -2034,7 +2031,6 @@ function updateValueClubsStats() {
  * Update value club card descriptions based on current metric
  */
 function updateValueClubCardLabels() {
-    const yearSuffix = currentYear ? ` through ${currentYear}` : '';
     const metricUnits = {
         hours: 'hour',
         sessions: 'session',
@@ -4151,7 +4147,6 @@ function showUniqueGamesPlayed(container) {
         plays: { label: 'Total Plays', getTotal: item => item.plays, format: total => total },
     };
     const metricColumn = metricColumns[currentBaseMetric];
-    const yearSuffix = currentYear ? ` in ${currentYear}` : '';
 
     const rows = sortTableData(
         getUniqueGamesPlayed(gameData.games, gameData.plays, currentYear)
@@ -4163,8 +4158,8 @@ function showUniqueGamesPlayed(container) {
 
     const headerHtml = createSortableHeaderHtml(statType, [
         { key: 'name', label: 'Name' },
-        { key: 'firstPlayed', label: `First Played${yearSuffix}` },
-        { key: 'lastPlayed', label: `Last Played${yearSuffix}` },
+        { key: 'firstPlayed', label: 'First Played' },
+        { key: 'lastPlayed', label: 'Last Played' },
         { key: 'total', label: metricColumn.label },
         { key: 'others', label: 'Others\' 👥' },
     ], currentSortCol, currentSortDir);
