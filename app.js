@@ -605,6 +605,7 @@ let showAllAchievementMetrics = false;
 let selectedTopTenTag = null;
 let showAllTopTenGames = false;
 let isChartViewSelected = false; // Phones show either the charts or the table
+let isTierAndHigherLineShown = false; // Milestone and value club charts can add a line for higher tiers
 
 // Assigned in initializeImageModal; renderModals drives the image modal through
 // this handle because its state (zoom, gallery index) is encapsulated there.
@@ -3191,6 +3192,9 @@ const statDetailHandlers = {
  * - getCopyDate: optional, copy => date it starts to count (default: acquired)
  * - startsAxisNearMin: optional, true to start the line's axis near its lowest value
  *   instead of zero, for an average that only moves within a narrow band
+ * - tierAndHigherLine: optional, { getLineLabel, calculateValue } for a second line that
+ *   also counts the games in higher tiers, since a tier shrinks as its games move up
+ * - getLineLabel: names the chart's own line, needed only beside a second one
  *
  * All Time draws the running value as a line. A selected year draws every year
  * as a column, with that year highlighted.
@@ -3374,23 +3378,48 @@ const statCharts = {
 };
 
 function createMilestoneChart(tier, title) {
+    const { nextThreshold } = Milestone.getThreshold(tier);
+    const countGames = (games, plays, year, tiers) => {
+        const milestones = getMilestones(games, plays, year, currentBaseMetric);
+        return tiers.reduce((total, countedTier) => total + milestones[countedTier].length, 0);
+    };
+
     return {
         getTitle: () => title,
-        calculateValue: (games, plays, year) => getMilestones(games, plays, year, currentBaseMetric)[tier].length,
+        calculateValue: (games, plays, year) => countGames(games, plays, year, [tier]),
         formatValue: formatChartCount,
         startsAtFirstAcquisition: false,
         followsBaseMetric: true,
+        getLineLabel: () => `${tier}-${nextThreshold - 1} ${currentBaseMetric}`,
+        tierAndHigherLine: nextThreshold && {
+            getLineLabel: () => `${tier}+ ${currentBaseMetric}`,
+            calculateValue: (games, plays, year) => countGames(games, plays, year, getTierAndHigher(Milestone, tier)),
+        },
     };
 }
 
 function createValueClubChart(tier, label) {
+    const { nextThreshold } = ValueClub.getThreshold(tier);
+    const getUnit = () => CHART_METRIC_NOUNS[currentBaseMetric].toLowerCase();
+    const countGames = (games, plays, year, tiers) => tiers
+        .reduce((total, countedTier) => total + getValueClubGames(games, plays, currentBaseMetric, countedTier, year).count, 0);
+
     return {
         getTitle: () => `Games in the ${label} club`,
-        calculateValue: (games, plays, year) => getValueClubGames(games, plays, currentBaseMetric, tier, year).count,
+        calculateValue: (games, plays, year) => countGames(games, plays, year, [tier]),
         formatValue: formatChartCount,
         startsAtFirstAcquisition: false,
         followsBaseMetric: true,
+        getLineLabel: () => `${formatCostLabel(nextThreshold)}-${label} per ${getUnit()}`,
+        tierAndHigherLine: nextThreshold && {
+            getLineLabel: () => `${label} or less per ${getUnit()}`,
+            calculateValue: (games, plays, year) => countGames(games, plays, year, getTierAndHigher(ValueClub, tier)),
+        },
     };
+}
+
+function getTierAndHigher(tierCollection, tier) {
+    return tierCollection.values.slice(tierCollection.values.indexOf(tier));
 }
 
 function formatChartCount(value) {
@@ -3402,7 +3431,9 @@ function formatChartDollars(value) {
 }
 
 /**
- * Render a chart's all-time value at the end of every month as a line
+ * Render a chart's all-time value at the end of every month as a line. A tier's
+ * chart also gets a legend that shows or hides its line for higher tiers. That line
+ * starts hidden because it stretches the axis and flattens the tier's own line.
  */
 function renderRunningLine(chart) {
     const getCopyDate = chart.getCopyDate ?? (copy => copy.acquisitionDate);
@@ -3410,26 +3441,42 @@ function renderRunningLine(chart) {
         ? gameData.games.flatMap(game => game.copies).map(getCopyDate).filter(Boolean).sort()[0]
         : firstLoggedPlayDate;
     const months = getMonthRange(startDate, gameData.generatedAt);
+    const lines = chart.tierAndHigherLine && isTierAndHigherLineShown ? [chart, chart.tierAndHigherLine] : [chart];
     // An average or median has no value until its first rated or priced game
-    const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => chart.calculateValue(games, plays, null))
-        .filter(point => point.value !== null);
-    const values = points.map(point => point.value);
+    const points = calculateValueAsOfEachMonth(gameData.games, gameData.plays, months, getCopyDate, (games, plays) => lines.map(line => line.calculateValue(games, plays, null)))
+        .map(({ month, value }) => ({ month, values: value }))
+        .filter(point => point.values[0] !== null);
+    const values = points.flatMap(point => point.values);
     const formatTooltipValue = chart.formatTooltipValue ?? chart.formatValue;
 
-    if (!values.some(value => value > 0)) return '<p class="chart-empty">Nothing to chart yet.</p>';
+    const legend = chart.tierAndHigherLine ? `
+        <div class="chart-legend">
+            <span class="chart-legend-item">${chart.getLineLabel()}</span>
+            <button type="button" class="chart-legend-item chart-legend-toggle" aria-pressed="${isTierAndHigherLineShown}">${chart.tierAndHigherLine.getLineLabel()}</button>
+        </div>
+    ` : '';
+
+    if (!values.some(value => value > 0)) return `${legend}<p class="chart-empty">Nothing to chart yet.</p>`;
 
     const ticks = getAxisTicks(chart.startsAxisNearMin ? Math.min(...values) : 0, Math.max(...values));
     const axisMin = ticks[0];
     const axisMax = ticks[ticks.length - 1];
     const toX = index => (index + 0.5) / points.length * 100;
     const toY = value => 100 - (value - axisMin) / (axisMax - axisMin) * 100;
-    const line = points.map((point, i) => `${toX(i)},${toY(point.value)}`).join(' ');
+    const linePoints = lines.map((_, lineIndex) => points.map((point, i) => `${toX(i)},${toY(point.values[lineIndex])}`).join(' '));
+    const getTooltip = ({ month, values }) => {
+        const texts = values.map(value => formatTooltipValue(value).replace('<', '&lt;'));
+        return lines.length === 1
+            ? `${formatChartMonth(month)}: ${texts[0]}`
+            : [formatChartMonth(month), ...lines.map((line, i) => `${line.getLineLabel()}: ${texts[i]}`)].join('\n');
+    };
 
     const januaries = points.map((point, i) => ({ year: Number(point.month.slice(0, 4)), index: i, isJanuary: point.month.endsWith('-01') }))
         .filter(point => point.isJanuary);
     const yearStep = Math.ceil(januaries.length / 6);
 
     return `
+        ${legend}
         <div class="line-chart">
             <div class="line-chart-axis">
                 ${ticks.map(tick => `<span style="top: ${toY(tick)}%">${tick.toLocaleString()}</span>`).join('')}
@@ -3437,11 +3484,11 @@ function renderRunningLine(chart) {
             <div class="line-chart-plot">
                 ${ticks.map(tick => `<span class="line-chart-gridline" style="top: ${toY(tick)}%"></span>`).join('')}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    ${chart.startsAxisNearMin ? '' : `<polygon points="${toX(0)},100 ${line} ${toX(points.length - 1)},100"/>`}
-                    <polyline points="${line}"/>
+                    ${chart.startsAxisNearMin ? '' : `<polygon points="${toX(0)},100 ${linePoints[0]} ${toX(points.length - 1)},100"/>`}
+                    ${linePoints.map(line => `<polyline points="${line}"/>`).join('')}
                 </svg>
                 <div class="line-chart-months">
-                    ${points.map(point => `<span class="line-chart-month" style="--point-y: ${toY(point.value)}%" data-tooltip="${formatChartMonth(point.month)}: ${formatTooltipValue(point.value).replace('<', '&lt;')}"></span>`).join('')}
+                    ${points.map(point => `<span class="line-chart-month" data-tooltip="${getTooltip(point)}">${point.values.map(value => `<span class="line-chart-point" style="top: ${toY(value)}%"></span>`).join('')}</span>`).join('')}
                 </div>
             </div>
             <div class="line-chart-years">
@@ -3512,6 +3559,15 @@ function createStatCharts(statType) {
     }).join('');
 
     element.addEventListener('click', (event) => {
+        if (event.target.closest('.chart-legend-toggle')) {
+            isTierAndHigherLineShown = !isTierAndHigherLineShown;
+            const updatedCharts = createStatCharts(statType);
+            element.replaceWith(updatedCharts);
+            updatedCharts.querySelector('.chart-legend-toggle').focus();
+            updateURL();
+            return;
+        }
+
         const column = event.target.closest('.column-chart-column');
         if (!column) return;
 
@@ -7079,6 +7135,7 @@ function loadFromPermalink() {
     const topTenParam = urlParams.get('topTen');
     const topTenShowAllParam = urlParams.get('topTenShowAll');
     const detailViewParam = urlParams.get('detailView');
+    const chartHigherTiersParam = urlParams.get('chartHigherTiers');
 
     // Initialize showAllYearReviewMetrics from URL before early return check
     if (showAllMetricsParam === 'true') {
@@ -7106,6 +7163,10 @@ function loadFromPermalink() {
 
     if (detailViewParam === 'chart') {
         isChartViewSelected = true;
+    }
+
+    if (chartHigherTiersParam === 'true') {
+        isTierAndHigherLineShown = true;
     }
 
     if (!yearParam && !baseMetricParam && !statParam && !modalParam && !shelfGameParam && !photoParam) {
@@ -7343,6 +7404,11 @@ function updateURL() {
     // Add the phone chart view if selected (persists even when section is closed)
     if (isChartViewSelected) {
         params.set('detailView', 'chart');
+    }
+
+    // Add the higher tiers line if shown (persists even when section is closed)
+    if (isTierAndHigherLineShown) {
+        params.set('chartHigherTiers', 'true');
     }
 
     // Add showAllMetrics param if toggle is enabled (persists even when section is closed)
