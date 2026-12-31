@@ -99,12 +99,14 @@ import {
   searchGames,
   getLinkedBaseGame,
   getMetricValuesThroughYear,
+  FILTER_SCOPES,
+  DATA_TAG_FILTER_SCOPE,
   getMonthRange,
   calculateValueAsOfEachMonth,
   getAxisTicks,
 } from './stats.js';
 
-import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge } from './formatting.js';
+import { escapeHtml, highlightMatches, formatApproximateHours, formatCostLabel, formatDateShort, formatDateWithWeekday, formatDateWithWeekdayAndYear, formatDateWithYear, formatDurationHM, formatLargeNumber, renderRatingHexagon, renderInfoTooltip, renderExperimentalBadge, renderScopeIcons } from './formatting.js';
 import { tableColumnConfigs, dataTagTableColumns, getDefaultSort, sortTableData, createSortableHeaderHtml } from './table-sorting.js';
 
 /**
@@ -283,7 +285,7 @@ let currentGalleryIndex = -1;
  * Creates modal element and sets up event listeners
  */
 /**
- * Show every [data-tooltip] element's text in one shared tooltip kept inside the viewport.
+ * Show every [data-tooltip] element's text in one shared tooltip kept inside the viewport, on hover or tap.
  * It lives on <body> so card transforms and the sticky header can't clip or cover it.
  */
 function initializeTooltips() {
@@ -769,6 +771,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Add the per-tag diagnostics cards before stats and listeners run
         renderDataTagCards();
+        renderCardScopeIcons();
 
         // Initialize modals
         initializeImageModal();
@@ -1083,6 +1086,7 @@ function updateSectionVisibility() {
         && yearDataCache.find(y => y.year === currentYear)?.isPreLogging;
 
     document.body.classList.toggle('pre-logging', Boolean(isPreLogging));
+    document.body.classList.toggle('year-selected', Boolean(currentYear));
 }
 
 /**
@@ -1795,6 +1799,32 @@ function renderDataTagCards() {
                 createGameTable(detailContent, statType, group.games);
             },
         };
+    });
+}
+
+/**
+ * Get the filter scope of a dashboard card
+ * @param {HTMLElement} card - Card element
+ * @returns {{yearScope: string, followsMetric: boolean}}
+ */
+function getCardFilterScope(card) {
+    return card.dataset.dataTag ? DATA_TAG_FILTER_SCOPE : FILTER_SCOPES[card.id];
+}
+
+/**
+ * Put the filter scope icons next to every card's title.
+ *
+ * The icons go in a row around the title, not inside it, because the metric-aware
+ * and year-aware cards replace their title's text on every update.
+ */
+function renderCardScopeIcons() {
+    document.querySelectorAll('.widget').forEach(card => {
+        const title = card.querySelector('.widget__title');
+        const row = document.createElement('div');
+        row.className = 'widget__title-row';
+        title.replaceWith(row);
+        row.append(title);
+        row.insertAdjacentHTML('beforeend', `<span class="scope-icons">${renderScopeIcons(getCardFilterScope(card))}</span>`);
     });
 }
 
@@ -3010,7 +3040,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3027,7 +3057,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3044,7 +3074,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3061,7 +3091,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3088,7 +3118,12 @@ const statDetailHandlers = {
         },
     },
     'shelf-of-shame': {
-        getTitle: () => 'Shelf of Shame',
+        getTitle: (currentYear) => {
+            const yearText = currentYear
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
+                : '<span style="white-space: nowrap">(All Time)</span>';
+            return `Shelf of Shame ${yearText}`;
+        },
         render: (detailContent) => {
             showShelfOfShameBreakdown(detailContent);
         },

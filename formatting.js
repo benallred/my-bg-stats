@@ -3,6 +3,8 @@
  * Functions for formatting data for UI display
  */
 
+import { YearScope } from './stats/constants.js';
+
 /**
  * Format minutes as "more than X" or "almost X" hours based on decimal
  * @param {number} minutes - Duration in minutes
@@ -195,4 +197,36 @@ export function renderInfoTooltip(text) {
  */
 export function renderExperimentalBadge() {
     return '<span class="experimental-badge" data-tooltip="Experimental: This metric is under evaluation and may be modified or removed." onclick="event.stopPropagation();"><svg class="experimental-icon" width="16" height="16" viewBox="0 0 16 16" aria-label="Experimental feature"><path d="M6 2.5V6L3.5 12.5C3.2 13.3 3.8 14 4.5 14H11.5C12.2 14 12.8 13.3 12.5 12.5L10 6V2.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 2.5H11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10.5" r="1" fill="currentColor"/><circle cx="9" cy="11.5" r="0.7" fill="currentColor"/></svg></span>';
+}
+
+/**
+ * Render an icon that tells how a stat uses a filter
+ * @param {string} glyph - SVG markup of the icon
+ * @param {string} text - Tooltip text
+ * @param {string} className - CSS class of the filter the icon is about
+ * @returns {string} HTML string
+ */
+function renderScopeIcon(glyph, text, className) {
+    return `<span class="scope-icon ${className}" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg></span>`;
+}
+
+/**
+ * Render an icon for each filter (year, base metric) that a stat ignores, and for
+ * a stat that counts everything through the selected year
+ * @param {{yearScope: string, followsMetric: boolean}} scope - Filter scope, as in FILTER_SCOPES
+ * @returns {string} HTML string, empty when the stat follows the base metric and counts only the selected year
+ */
+export function renderScopeIcons({ yearScope, followsMetric }) {
+    const slash = '<path d="M2 14L14 2"/>';
+    const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M5 1.5V4M11 1.5V4"/>';
+    const calendarHeader = '<path d="M2 6.5H14"/>';
+    const arrow = '<path d="M4.8 8.7H11M8.5 6.2L11 8.7L8.5 11.2"/>';
+    const ruler = '<rect x="1.5" y="5" width="13" height="6" rx="1"/><path d="M4.5 5V7.5M8 5V8.5M11.5 5V7.5"/>';
+    const yearIcons = {
+        [YearScope.SELECTED]: '',
+        [YearScope.THROUGH]: renderScopeIcon(calendar + arrow, 'Counts everything through the selected year', 'scope-icon--year'),
+        [YearScope.IGNORED]: renderScopeIcon(calendar + calendarHeader + slash, 'Always all time: ignores the year filter', 'scope-icon--year'),
+    };
+    const metricIcon = followsMetric ? '' : renderScopeIcon(ruler + slash, 'Ignores the base metric (hours, sessions, or plays)', 'scope-icon--metric');
+    return yearIcons[yearScope] + metricIcon;
 }

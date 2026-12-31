@@ -19,4 +19,5 @@ export * from './stats/value-stats.js';
 export * from './stats/rating-stats.js';
 export * from './stats/ranking-stats.js';
 export * from './stats/tag-stats.js';
+export * from './stats/filter-scope.js';
 export * from './stats/chart-stats.js';

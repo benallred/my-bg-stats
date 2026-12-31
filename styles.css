@@ -2356,6 +2356,46 @@ footer p {
     transform: scale(1.1);
 }
 
+.widget__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.scope-icons {
+    display: flex;
+    flex-shrink: 0;
+}
+
+/* The padding widens the hover and tap area; the negative margin keeps it from adding height */
+.scope-icon {
+    padding: 4px 3px;
+    margin: -4px 0;
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.scope-icon svg {
+    display: block;
+}
+
+/* On All Time, a calendar icon says nothing */
+body:not(.year-selected) .scope-icon--year {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .scope-icon {
+        padding: 10px 8px;
+        margin: -10px 0;
+    }
+
+    .scope-icons {
+        margin-right: -8px;
+    }
+}
+
 /* Experimental Badge */
 .experimental-badge {
     margin-left: 0.5rem;

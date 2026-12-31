@@ -12,9 +12,11 @@ import {
   renderRatingHexagon,
   renderInfoTooltip,
   renderExperimentalBadge,
+  renderScopeIcons,
   escapeHtml,
   highlightMatches,
 } from './formatting.js';
+import { YearScope } from './stats/constants.js';
 
 describe('formatApproximateHours', () => {
   test('returns "more than X" when decimal is less than 0.5', () => {
@@ -280,5 +282,49 @@ describe('renderExperimentalBadge', () => {
     const html = renderExperimentalBadge();
     expect(html).toContain('class="experimental-badge"');
     expect(html).toContain('data-tooltip="Experimental:');
+  });
+});
+
+describe('renderScopeIcons', () => {
+  const yearTooltip = 'data-tooltip="Always all time: ignores the year filter"';
+  const metricTooltip = 'data-tooltip="Ignores the base metric (hours, sessions, or plays)"';
+  const throughTooltip = 'data-tooltip="Counts everything through the selected year"';
+
+  test('shows nothing when the stat follows the base metric and counts only the selected year', () => {
+    expect(renderScopeIcons({ yearScope: YearScope.SELECTED, followsMetric: true })).toBe('');
+  });
+
+  test('shows only the base metric icon when the stat ignores only the base metric', () => {
+    const html = renderScopeIcons({ yearScope: YearScope.SELECTED, followsMetric: false });
+    expect(html).toContain(metricTooltip);
+    expect(html).not.toContain(yearTooltip);
+  });
+
+  test('shows only the year icon when the stat ignores only the year filter', () => {
+    const html = renderScopeIcons({ yearScope: YearScope.IGNORED, followsMetric: true });
+    expect(html).toContain(yearTooltip);
+    expect(html).not.toContain(metricTooltip);
+  });
+
+  test('shows only the through-year icon when the stat counts everything through the selected year', () => {
+    const html = renderScopeIcons({ yearScope: YearScope.THROUGH, followsMetric: true });
+    expect(html).toContain(throughTooltip);
+    expect(html).not.toContain(yearTooltip);
+    expect(html).not.toContain(metricTooltip);
+  });
+
+  test('marks only the year icons, so they can be hidden on All Time', () => {
+    const throughHtml = renderScopeIcons({ yearScope: YearScope.THROUGH, followsMetric: true });
+    const ignoredHtml = renderScopeIcons({ yearScope: YearScope.IGNORED, followsMetric: true });
+    const metricHtml = renderScopeIcons({ yearScope: YearScope.SELECTED, followsMetric: false });
+    expect(throughHtml).toContain('scope-icon--year');
+    expect(ignoredHtml).toContain('scope-icon--year');
+    expect(metricHtml).not.toContain('scope-icon--year');
+  });
+
+  test('shows both icons when the stat ignores both filters', () => {
+    const html = renderScopeIcons({ yearScope: YearScope.IGNORED, followsMetric: false });
+    expect(html).toContain(yearTooltip);
+    expect(html).toContain(metricTooltip);
   });
 });
