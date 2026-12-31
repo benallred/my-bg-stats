@@ -18991,7 +18991,7 @@
       "thumbnailUrl": "https://cf.geekdo-images.com/VuBqZ1sMaDAVVHF_OEJP4g__thumb/img/EdacXlcFZ06YK0-ZKa0oKwL4VCw=/fit-in/200x150/filters:strip_icc()/pic5988903.jpg",
       "coverUrl": "https://cf.geekdo-images.com/VuBqZ1sMaDAVVHF_OEJP4g__original/img/jGWxczXC_VWZofeAmlO_DkB0hCI=/0x0/filters:format(jpeg)/pic5988903.jpg",
       "expansionIds": [],
-      "typicalPlayTimeMinutes": 5
+      "typicalPlayTimeMinutes": 6
     },
     {
       "id": 561,
@@ -23415,6 +23415,90 @@
   ],
   "plays": [
     {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 16:08:40",
+      "durationMin": 12,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 16:02:43",
+      "durationMin": 6,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 15:53:38",
+      "durationMin": 6,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 15:46:38",
+      "durationMin": 7,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 15:46:11",
+      "durationMin": 9,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
+      "gameId": 153,
+      "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
+      "date": "2026-12-30",
+      "timestamp": "2026-12-30 15:27:39",
+      "durationMin": 9,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4
+      ],
+      "locationId": 1
+    },
+    {
       "gameId": 570,
       "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
       "date": "2026-12-28",
@@ -24707,7 +24791,7 @@
       "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
       "date": "2026-10-17",
       "timestamp": "2026-10-17 20:19:32",
-      "durationMin": 5,
+      "durationMin": 6,
       "durationEstimated": true,
       "players": [
         2,
@@ -58352,5 +58436,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-29T01:43:23.000Z"
+  "generatedAt": "2026-12-30T23:08:40.000Z"
 }
