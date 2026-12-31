@@ -287,9 +287,29 @@ function getValueClubAchievements(games, plays) {
 // Index progression (h-index, people h-index, staircase level)
 // ---------------------------------------------------------------------------
 
-// Build a descending-sorted array of per-game values from an accumulator map.
-function sortedDescValues(perGameMap, valueOf) {
-  return Array.from(perGameMap.values(), valueOf).sort((a, b) => b - a);
+/**
+ * Create a ranking of games by value that stays sorted as values rise, so an index
+ * can be recalculated after every play without sorting every game again.
+ * @returns {{ sortedValues: number[], raise: (gameId: number, value: number) => void }}
+ *   sortedValues is in descending order
+ */
+function makeGameRanking() {
+  const valueByGame = new Map();
+  const sortedValues = [];
+
+  const raise = (gameId, value) => {
+    let position = valueByGame.has(gameId)
+      ? sortedValues.indexOf(valueByGame.get(gameId))
+      : sortedValues.length;
+    while (position > 0 && sortedValues[position - 1] < value) {
+      sortedValues[position] = sortedValues[position - 1];
+      position--;
+    }
+    sortedValues[position] = value;
+    valueByGame.set(gameId, value);
+  };
+
+  return { sortedValues, raise };
 }
 
 /**
@@ -311,6 +331,12 @@ function getIndexAchievements(games, plays, selfPlayerId, anonymousPlayerId) {
   const datesPerGame = new Map();
   const playsPerGame = new Map();
   const peoplePerGame = new Map();
+  const rankings = {
+    [Metric.HOURS]: makeGameRanking(),
+    [Metric.SESSIONS]: makeGameRanking(),
+    [Metric.PLAYS]: makeGameRanking(),
+    [PEOPLE_METRIC]: makeGameRanking(),
+  };
 
   // Each tracker recomputes its index from the current per-game values and
   // remembers the highest value reached so far (indices never decrease all-time).
@@ -341,15 +367,13 @@ function getIndexAchievements(games, plays, selfPlayerId, anonymousPlayerId) {
       else people.players.add(playerId);
     }
 
-    const valuesByMetric = {
-      [Metric.HOURS]: sortedDescValues(minutesPerGame, minutes => minutes / 60),
-      [Metric.SESSIONS]: sortedDescValues(datesPerGame, dates => dates.size),
-      [Metric.PLAYS]: sortedDescValues(playsPerGame, count => count),
-      [PEOPLE_METRIC]: sortedDescValues(peoplePerGame, p => p.players.size + p.anonymousCount),
-    };
+    rankings[Metric.HOURS].raise(play.gameId, minutesPerGame.get(play.gameId) / 60);
+    rankings[Metric.SESSIONS].raise(play.gameId, datesPerGame.get(play.gameId).size);
+    rankings[Metric.PLAYS].raise(play.gameId, playsPerGame.get(play.gameId));
+    rankings[PEOPLE_METRIC].raise(play.gameId, people.players.size + people.anonymousCount);
 
     for (const tracker of trackers) {
-      const level = tracker.index(valuesByMetric[tracker.metric]);
+      const level = tracker.index(rankings[tracker.metric].sortedValues);
       // A single play can lift an index by more than one step; emit each new level.
       for (let newLevel = tracker.reached + 1; newLevel <= level; newLevel++) {
         achievements.push({
