@@ -3499,18 +3499,23 @@ function formatChartMonth(month) {
 function renderYearColumns(chart) {
     const columns = yearDataCache
         .filter(yearInfo => chart.startsAtFirstAcquisition || yearInfo.hasPlays)
-        .map(({ year }) => ({ year, value: chart.calculateValue(gameData.games, gameData.plays, year) }))
+        .map(({ year }) => {
+            const value = chart.calculateValue(gameData.games, gameData.plays, year);
+            return { year, value, text: value === null ? '–' : chart.formatValue(value) };
+        })
         .reverse();
     const maxValue = Math.max(...columns.map(column => column.value ?? 0));
+    const isDense = columns.length > 10;
+    const hasLongValues = isDense && columns.some(column => column.text.length > 3);
 
     return `
-        <div class="column-chart${columns.length > 10 ? ' column-chart--dense' : ''}">
-            ${columns.map(({ year, value }) => {
-                const text = value === null ? '–' : chart.formatValue(value).replace('<', '&lt;');
+        <div class="column-chart${isDense ? ' column-chart--dense' : ''}${hasLongValues ? ' column-chart--long-values' : ''}">
+            ${columns.map(({ year, value, text }) => {
+                const valueHtml = text.replace('<', '&lt;');
                 return `
-                    <button type="button" class="column-chart-column" data-year="${year}" aria-pressed="${year === currentYear}" aria-label="${year}: ${value === null ? 'none' : text}">
+                    <button type="button" class="column-chart-column" data-year="${year}" aria-pressed="${year === currentYear}" aria-label="${year}: ${value === null ? 'none' : valueHtml}">
                         <span class="column-chart-track">
-                            <span class="column-chart-value">${text}</span>
+                            <span class="column-chart-value">${valueHtml}</span>
                             <span class="column-chart-bar" style="--bar-share: ${maxValue === 0 ? 0 : (value ?? 0) / maxValue}"></span>
                         </span>
                         <span class="column-chart-label"><span class="column-chart-century">${String(year).slice(0, 2)}</span>${String(year).slice(2)}</span>

@@ -2018,6 +2018,7 @@ footer p {
     position: sticky;
     left: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     padding: 0.75rem 0 1rem;
 }
@@ -2197,6 +2198,7 @@ footer p {
 }
 
 .column-chart {
+    --value-height: 1.25rem;
     display: flex;
 }
 
@@ -2225,7 +2227,7 @@ footer p {
 .column-chart-bar {
     width: 60%;
     max-width: 24px;
-    height: calc((100% - 1.25rem) * var(--bar-share));
+    height: calc((100% - var(--value-height)) * var(--bar-share));
     border-radius: 4px 4px 0 0;
     background: var(--chart-color);
 }
@@ -2241,6 +2243,19 @@ footer p {
 
 .column-chart-column:hover .column-chart-bar {
     filter: brightness(1.12);
+}
+
+/* Values wider than their column, such as $1,031, are turned to read upward */
+@media (max-width: 1024px) {
+    .column-chart--long-values {
+        --value-height: 3rem;
+    }
+
+    .column-chart--long-values .column-chart-value {
+        padding-top: 0.25rem;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+    }
 }
 
 /* The chart/table toggle only applies where the two take turns */
