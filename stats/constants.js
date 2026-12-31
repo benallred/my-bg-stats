@@ -15,11 +15,8 @@ const Metric = {
  * How a stat uses the year filter
  */
 const YearScope = {
-  /** Counts only the selected year */
   SELECTED: 'selected',
-  /** Counts everything through the selected year */
   THROUGH: 'through',
-  /** Ignores the year filter */
   IGNORED: 'ignored',
 };
 

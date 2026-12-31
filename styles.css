@@ -2356,7 +2356,6 @@ footer p {
     transform: scale(1.1);
 }
 
-/* Filter scope icons: one for each filter (year, base metric) that a stat ignores */
 .widget__title-row {
     display: flex;
     justify-content: space-between;
