@@ -313,6 +313,15 @@ describe('renderScopeIcons', () => {
     expect(html).not.toContain(metricTooltip);
   });
 
+  test('marks only the year icons, so they can be hidden on All Time', () => {
+    const throughHtml = renderScopeIcons({ yearScope: YearScope.THROUGH, followsMetric: true });
+    const ignoredHtml = renderScopeIcons({ yearScope: YearScope.IGNORED, followsMetric: true });
+    const metricHtml = renderScopeIcons({ yearScope: YearScope.SELECTED, followsMetric: false });
+    expect(throughHtml).toContain('scope-icon--year');
+    expect(ignoredHtml).toContain('scope-icon--year');
+    expect(metricHtml).not.toContain('scope-icon--year');
+  });
+
   test('shows both icons when the stat ignores both filters', () => {
     const html = renderScopeIcons({ yearScope: YearScope.IGNORED, followsMetric: false });
     expect(html).toContain(yearTooltip);

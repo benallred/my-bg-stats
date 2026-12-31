@@ -1086,6 +1086,7 @@ function updateSectionVisibility() {
         && yearDataCache.find(y => y.year === currentYear)?.isPreLogging;
 
     document.body.classList.toggle('pre-logging', Boolean(isPreLogging));
+    document.body.classList.toggle('year-selected', Boolean(currentYear));
 }
 
 /**

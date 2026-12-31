@@ -2381,6 +2381,11 @@ footer p {
     display: block;
 }
 
+/* On All Time, a calendar icon says nothing */
+body:not(.year-selected) .scope-icon--year {
+    display: none;
+}
+
 @media (pointer: coarse) {
     .scope-icon {
         padding: 10px 8px;

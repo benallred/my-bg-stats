@@ -287,7 +287,7 @@ Do not hide play-based cards with per-card JavaScript checks. A card that only n
 
 ## Filter Scope Icons
 
-A dashboard card shows a slashed icon for each filter its stat ignores: the year filter, the base metric, or both. A card that counts everything through the selected year shows a calendar with an arrow. A card that follows the base metric and counts only the selected year shows none. Give each new card in `index.html` an entry in `FILTER_SCOPES` (`stats/filter-scope.js`), keyed by the card's id. A test fails when a card has no entry or an entry has no card.
+A dashboard card shows a slashed icon for each filter its stat ignores: the year filter, the base metric, or both. A card that counts everything through the selected year shows a calendar with an arrow. A card that follows the base metric and counts only the selected year shows none. The calendar icons are hidden on All Time, where they say nothing. Give each new card in `index.html` an entry in `FILTER_SCOPES` (`stats/filter-scope.js`), keyed by the card's id. A test fails when a card has no entry or an entry has no card.
 
 - **Year scope** (`YearScope`): `SELECTED` when the card counts only the selected year, `THROUGH` when it counts everything up to and including that year, `IGNORED` when nothing on the card or in its detail changes with the year. A `THROUGH` card's detail title says "(through 2025)", not "(2025)"
 - **Follows the base metric**: the values, titles, or listed rows change with hours, sessions, or plays. Picking only a table's default sort column does not count.

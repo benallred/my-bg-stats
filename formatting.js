@@ -203,10 +203,11 @@ export function renderExperimentalBadge() {
  * Render an icon that tells how a stat uses a filter
  * @param {string} glyph - SVG markup of the icon
  * @param {string} text - Tooltip text
+ * @param {string} className - CSS class of the filter the icon is about
  * @returns {string} HTML string
  */
-function renderScopeIcon(glyph, text) {
-    return `<span class="scope-icon" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg></span>`;
+function renderScopeIcon(glyph, text, className) {
+    return `<span class="scope-icon ${className}" role="img" aria-label="${text}" data-tooltip="${text}" onclick="event.stopPropagation();"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyph}</svg></span>`;
 }
 
 /**
@@ -223,9 +224,9 @@ export function renderScopeIcons({ yearScope, followsMetric }) {
     const ruler = '<rect x="1.5" y="5" width="13" height="6" rx="1"/><path d="M4.5 5V7.5M8 5V8.5M11.5 5V7.5"/>';
     const yearIcons = {
         [YearScope.SELECTED]: '',
-        [YearScope.THROUGH]: renderScopeIcon(calendar + arrow, 'Counts everything through the selected year'),
-        [YearScope.IGNORED]: renderScopeIcon(calendar + calendarHeader + slash, 'Always all time: ignores the year filter'),
+        [YearScope.THROUGH]: renderScopeIcon(calendar + arrow, 'Counts everything through the selected year', 'scope-icon--year'),
+        [YearScope.IGNORED]: renderScopeIcon(calendar + calendarHeader + slash, 'Always all time: ignores the year filter', 'scope-icon--year'),
     };
-    const metricIcon = followsMetric ? '' : renderScopeIcon(ruler + slash, 'Ignores the base metric (hours, sessions, or plays)');
+    const metricIcon = followsMetric ? '' : renderScopeIcon(ruler + slash, 'Ignores the base metric (hours, sessions, or plays)', 'scope-icon--metric');
     return yearIcons[yearScope] + metricIcon;
 }
