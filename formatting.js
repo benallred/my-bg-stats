@@ -214,9 +214,8 @@ function renderScopeIcon(glyph, text) {
  */
 export function renderScopeIcons({ followsYear, followsMetric }) {
     const calendar = '<rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5H14M5 1.5V4M11 1.5V4"/>';
-    // A gauge, because bars would look like the detail header's chart button
-    const gauge = '<path d="M3 13.5A6.5 6.5 0 1 1 13 13.5M8 9.5L5 6"/>';
+    const ruler = '<rect x="1.5" y="5" width="13" height="6" rx="1"/><path d="M4.5 5V7.5M8 5V8.5M11.5 5V7.5"/>';
     const yearIcon = followsYear ? '' : renderScopeIcon(calendar, 'Always all time: ignores the year filter');
-    const metricIcon = followsMetric ? '' : renderScopeIcon(gauge, 'Ignores the base metric (hours, sessions, or plays)');
+    const metricIcon = followsMetric ? '' : renderScopeIcon(ruler, 'Ignores the base metric (hours, sessions, or plays)');
     return yearIcon + metricIcon;
 }
