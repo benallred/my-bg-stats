@@ -1804,7 +1804,7 @@ function renderDataTagCards() {
 /**
  * Get the filter scope of a dashboard card
  * @param {HTMLElement} card - Card element
- * @returns {{followsYear: boolean, followsMetric: boolean}}
+ * @returns {{yearScope: string, followsMetric: boolean}}
  */
 function getCardFilterScope(card) {
     return card.dataset.dataTag ? DATA_TAG_FILTER_SCOPE : FILTER_SCOPES[card.id];
@@ -3039,7 +3039,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3056,7 +3056,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3073,7 +3073,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3090,7 +3090,7 @@ const statDetailHandlers = {
             };
             const label = metricLabels[currentBaseMetric] || metricLabels.hours;
             const yearText = currentYear
-                ? `<span style="white-space: nowrap">(${currentYear})</span>`
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
             return `${label} ${yearText}`;
         },
@@ -3117,7 +3117,12 @@ const statDetailHandlers = {
         },
     },
     'shelf-of-shame': {
-        getTitle: () => 'Shelf of Shame',
+        getTitle: (currentYear) => {
+            const yearText = currentYear
+                ? `<span style="white-space: nowrap">(through ${currentYear})</span>`
+                : '<span style="white-space: nowrap">(All Time)</span>';
+            return `Shelf of Shame ${yearText}`;
+        },
         render: (detailContent) => {
             showShelfOfShameBreakdown(detailContent);
         },

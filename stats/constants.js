@@ -12,6 +12,18 @@ const Metric = {
 };
 
 /**
+ * How a stat uses the year filter
+ */
+const YearScope = {
+  /** Counts only the selected year */
+  SELECTED: 'selected',
+  /** Counts everything through the selected year */
+  THROUGH: 'through',
+  /** Ignores the year filter */
+  IGNORED: 'ignored',
+};
+
+/**
  * Create a tier collection with computed thresholds
  * @param {Object} tiers - Object mapping TIER_KEY to { value, label } (e.g., { FIVES: { value: 5, label: 'Five' } })
  * @param {Object} options - { direction: 'ascending' | 'descending' }
@@ -123,4 +135,4 @@ const ValueClub = createTierCollection({
  */
 const MIN_FAVORITE_RATING = 7;
 
-export { Metric, Milestone, ValueClub, MIN_FAVORITE_RATING };
+export { Metric, YearScope, Milestone, ValueClub, MIN_FAVORITE_RATING };
