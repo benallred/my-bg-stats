@@ -11,7 +11,12 @@ const TAG_NAMESPACE_SEPARATOR = ':';
  * Stands in for a tag name on the list that ignores tags, so it can be selected
  * and linked to like the others.
  */
-const ALL_CATEGORIES_TAG = '*';
+const ALL_GAMES_TAG = '*';
+
+const ALL_GAMES_LABELS = {
+  value: 'All games',
+  title: { prefix: 'Top 10 ', tag: 'games', suffix: '' },
+};
 
 /**
  * Close a title with "games" so it reads as a noun phrase. A tag that already
@@ -109,8 +114,7 @@ function groupTagsByNamespace(tagGroups) {
 
     sections.get(namespace).lists.push({
       tag,
-      value,
-      title: meta.getTitleParts(value),
+      ...(tag === ALL_GAMES_TAG ? ALL_GAMES_LABELS : { value, title: meta.getTitleParts(value) }),
       games,
     });
   });
@@ -190,36 +194,23 @@ function getTopGamesByTag(games, plays, metric, year = null) {
 }
 
 /**
- * Get every Top 10's section: one list across all categories, which ignores
- * tags and holds only rated games, then the tag lists by namespace.
+ * Get every Top 10's section. The all games list, which ignores tags and holds
+ * only rated games, comes first in Categories, and is left out when no game
+ * qualifies.
  *
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @param {string} metric - Base metric: 'hours', 'sessions', or 'plays'
  * @param {number|null} year - Optional year filter
- * @returns {Array} Sections shaped like groupTagsByNamespace's; the all categories section has a null heading and is left out when no game qualifies
+ * @returns {Array} Output of groupTagsByNamespace
  */
 function getTopTenSections(games, plays, metric, year = null) {
-  const tagSections = groupTagsByNamespace(getTopGamesByTag(games, plays, metric, year));
+  const tagGroups = getTopGamesByTag(games, plays, metric, year);
   const ratedGames = rankBaseGames(games, plays, metric, year).filter(({ rating }) => rating !== null);
 
-  if (ratedGames.length === 0) {
-    return tagSections;
-  }
-
-  return [
-    {
-      namespace: null,
-      heading: null,
-      lists: [{
-        tag: ALL_CATEGORIES_TAG,
-        value: 'Across all categories',
-        title: { prefix: 'Top 10 games ', tag: 'across all categories', suffix: '' },
-        games: ratedGames,
-      }],
-    },
-    ...tagSections,
-  ];
+  return groupTagsByNamespace(
+    ratedGames.length === 0 ? tagGroups : [{ tag: ALL_GAMES_TAG, games: ratedGames }, ...tagGroups],
+  );
 }
 
 /**
