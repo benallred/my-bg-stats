@@ -91,6 +91,7 @@ import {
   getGamePricePaid,
   calculateCostPerMetric,
   getGameRankings,
+  ALL_GAMES_TAG,
   getTopTenSections,
   getDataTagGroups,
   AchievementType,
@@ -603,7 +604,7 @@ let showAllYearReviewMetrics = false;
 let firstLoggedPlayDate = null;
 let selectedAchievementType = null;
 let showAllAchievementMetrics = false;
-let selectedTopTenTag = null;
+let selectedTopTenTag = ALL_GAMES_TAG;
 let showAllTopTenGames = false;
 let isChartViewSelected = false; // Phones show either the charts or the table
 let isTierAndHigherLineShown = false; // Milestone and value club charts can add a line for higher tiers
@@ -5624,9 +5625,8 @@ function scrollTopTenPanelIntoView(detailDiv) {
 }
 
 /**
- * Select a tag, or clear the selection when passed null. A fresh selection
- * always starts at ten games, so `topTen` and `topTenShowAll` together name
- * exactly what is on screen.
+ * Select a tag. A fresh selection always starts at ten games, so `topTen` and
+ * `topTenShowAll` together name exactly what is on screen.
  */
 function selectTopTenTag(detailDiv, sections, tag) {
     selectedTopTenTag = tag;
@@ -5634,7 +5634,8 @@ function selectTopTenTag(detailDiv, sections, tag) {
 
     renderTopTenSelection(detailDiv, sections);
 
-    if (selectedTopTenTag !== null) {
+    // A year whose played games are all unrated has no all games list to go back to
+    if (findTopTenList(sections, selectedTopTenTag)) {
         scrollTopTenPanelIntoView(detailDiv);
     }
 
@@ -5677,8 +5678,8 @@ function showTopTensDetail(container, statsCache) {
     detailDiv.addEventListener('click', (event) => {
         const pill = event.target.closest('.top-tens-pill');
         if (pill) {
-            // Clicking the selected pill clears it
-            selectTopTenTag(detailDiv, sections, pill.dataset.tag === selectedTopTenTag ? null : pill.dataset.tag);
+            // Clicking the selected pill goes back to all games
+            selectTopTenTag(detailDiv, sections, pill.dataset.tag === selectedTopTenTag ? ALL_GAMES_TAG : pill.dataset.tag);
             return;
         }
 
@@ -7383,7 +7384,7 @@ function updateURL() {
         }
 
         // For the Top 10's list, encode which tag is selected and how deep
-        if (currentlyOpenStatType === 'top-tens' && selectedTopTenTag !== null) {
+        if (currentlyOpenStatType === 'top-tens') {
             params.set('topTen', selectedTopTenTag);
 
             if (showAllTopTenGames) {
