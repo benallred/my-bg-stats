@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { getFavoriteScores, createFavoriteComparator, getFavoriteRank } from './favorite-score.js';
+import { getFavoriteScores, createFavoriteComparator, getFavoriteRank, getFavoriteChanges } from './favorite-score.js';
 
 const TODAY = '2026-06-30';
 const TWO_YEARS_EARLIER = '2024-06-30';
@@ -89,5 +89,28 @@ describe('getFavoriteRank', () => {
 
   test('returns 0 for a game with no score', () => {
     expect(getFavoriteRank(games, plays, scores, 3)).toBe(0);
+  });
+});
+
+describe('getFavoriteChanges', () => {
+  const games = [baseGame(1, 10), baseGame(2, 10), baseGame(3, 10)];
+  const plays = [play(1, '2024-03-01', 300), play(2, '2024-03-01', 200), play(2, '2025-03-01', 120), play(3, '2025-03-01', 600)];
+
+  test('compares the top favorites with the end of the year before', () => {
+    expect(getFavoriteChanges(games, plays, TODAY, 2025, 2)).toEqual({
+      favorites: [
+        { game: games[2], rank: 1, previousRank: null },
+        { game: games[1], rank: 2, previousRank: 2 },
+      ],
+      dropped: [{ game: games[0], rank: 3, previousRank: 1 }],
+      hasPreviousYear: true,
+    });
+  });
+
+  test('has no previous year in the first year with plays', () => {
+    const result = getFavoriteChanges(games, plays, TODAY, 2024, 2);
+    expect(result.hasPreviousYear).toBe(false);
+    expect(result.favorites.map(({ game }) => game.id)).toEqual([1, 2]);
+    expect(result.dropped).toEqual([]);
   });
 });

@@ -22,6 +22,21 @@ function getScoringRating(game) {
 }
 
 /**
+ * Get a play's minutes, faded by its age on a given date
+ * @param {Object} play - Play object
+ * @param {number} asOfTime - Date the age is counted from, in ms since the epoch
+ * @returns {number} Faded minutes
+ */
+function getFadedMinutes(play, asOfTime) {
+  const daysAgo = (asOfTime - Date.parse(play.date)) / MS_PER_DAY;
+  return play.durationMin * 0.5 ** (daysAgo / HALF_LIFE_DAYS);
+}
+
+function calculateFavoriteScore(game, fadedMinutes) {
+  return (getScoringRating(game) - NEUTRAL_RATING) * Math.sqrt(fadedMinutes / 60);
+}
+
+/**
  * Score every base game played through a given year.
  *
  * Score = (rating - 4.5) x sqrt(faded hours), where play time halves in weight
@@ -42,17 +57,13 @@ function getFavoriteScores(games, plays, today, year = null) {
   const fadedMinutesPerGame = new Map();
   plays.forEach(play => {
     if (!isPlayInOrBeforeYear(play, year)) return;
-    const daysAgo = (asOfTime - Date.parse(play.date)) / MS_PER_DAY;
-    const fadedMinutes = play.durationMin * 0.5 ** (daysAgo / HALF_LIFE_DAYS);
+    const fadedMinutes = getFadedMinutes(play, asOfTime);
     fadedMinutesPerGame.set(play.gameId, (fadedMinutesPerGame.get(play.gameId) || 0) + fadedMinutes);
   });
 
   return new Map(games
     .filter(game => game.isBaseGame && fadedMinutesPerGame.has(game.id))
-    .map(game => [
-      game.id,
-      (getScoringRating(game) - NEUTRAL_RATING) * Math.sqrt(fadedMinutesPerGame.get(game.id) / 60),
-    ]));
+    .map(game => [game.id, calculateFavoriteScore(game, fadedMinutesPerGame.get(game.id))]));
 }
 
 /**
@@ -71,6 +82,19 @@ function createFavoriteComparator(favoriteScores, plays) {
 }
 
 /**
+ * List every scored game by favorite score, highest first.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {Map} favoriteScores - Scores from getFavoriteScores
+ * @returns {Array} Game objects
+ */
+function rankFavorites(games, plays, favoriteScores) {
+  return games
+    .filter(game => favoriteScores.has(game.id))
+    .sort(createFavoriteComparator(favoriteScores, plays));
+}
+
+/**
  * Get a game's place among played base games by favorite score.
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
@@ -79,14 +103,46 @@ function createFavoriteComparator(favoriteScores, plays) {
  * @returns {number} 1-based rank, or 0 when the game has no score
  */
 function getFavoriteRank(games, plays, favoriteScores, gameId) {
-  return games
-    .filter(game => favoriteScores.has(game.id))
-    .sort(createFavoriteComparator(favoriteScores, plays))
-    .findIndex(game => game.id === gameId) + 1;
+  return rankFavorites(games, plays, favoriteScores).findIndex(game => game.id === gameId) + 1;
+}
+
+/**
+ * Compare the top favorites at the end of a year with the end of the year before.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @param {number} year - Year to review
+ * @param {number} count - Number of top favorites
+ * @returns {{ favorites: Array, dropped: Array, hasPreviousYear: boolean }}
+ *   favorites and dropped hold { game, rank, previousRank }; previousRank is null
+ *   for a game with no score the year before
+ */
+function getFavoriteChanges(games, plays, today, year, count) {
+  const rankThrough = (throughYear) =>
+    rankFavorites(games, plays, getFavoriteScores(games, plays, today, throughYear));
+  const current = rankThrough(year);
+  const previous = rankThrough(year - 1);
+  const currentRanks = new Map(current.map((game, index) => [game.id, index + 1]));
+  const previousRanks = new Map(previous.map((game, index) => [game.id, index + 1]));
+
+  const withRanks = (game) => ({
+    game,
+    rank: currentRanks.get(game.id),
+    previousRank: previousRanks.get(game.id) ?? null,
+  });
+
+  return {
+    favorites: current.slice(0, count).map(withRanks),
+    dropped: previous.slice(0, count).map(withRanks).filter(({ rank }) => rank > count),
+    hasPreviousYear: previous.length > 0,
+  };
 }
 
 export {
+  getFadedMinutes,
+  calculateFavoriteScore,
   getFavoriteScores,
   createFavoriteComparator,
   getFavoriteRank,
+  getFavoriteChanges,
 };

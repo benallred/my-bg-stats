@@ -14,6 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
+import { calculateFavoriteScore, getFadedMinutes } from './favorite-score.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -32,6 +33,7 @@ const AchievementType = {
   UNIQUE_GAMES: 'unique-games',
   LONGEST_RUN: 'longest-run',
   LONGEST_SESSION: 'longest-session',
+  FAVORITE: 'favorite',
 };
 
 // Cumulative thresholds for logging totals, solo, and buddy crossings
@@ -41,6 +43,9 @@ const PLAY_THRESHOLD_STEP = 250;
 
 // Threshold step for the unique-games-played count
 const UNIQUE_GAMES_THRESHOLD_STEP = 25;
+
+// Places among favorite scores worth an achievement
+const FAVORITE_RANKS = [1, 10];
 
 // Pseudo-metric for the people h-index (not a per-game hours/sessions/plays value)
 const PEOPLE_METRIC = 'people';
@@ -565,6 +570,70 @@ function getLongestSessionAchievements(plays) {
 }
 
 // ---------------------------------------------------------------------------
+// Favorites (games climbing into the top favorite scores)
+// ---------------------------------------------------------------------------
+
+function getFavoriteRankFromScores(scores, gameId) {
+  const ownScore = scores.get(gameId);
+  let rank = 1;
+  for (const score of scores.values()) {
+    if (score > ownScore) rank++;
+  }
+  return rank;
+}
+
+/**
+ * Generate favorite achievements: each time a play lifts a game to #1 or into the
+ * top 10 by favorite score, including when it climbs back after dropping out. A
+ * top N counts only once N other games have been played, so a game has to pass
+ * another one to get in. Scores use today's ratings, so rating a game can change
+ * past rows.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @returns {Array} Rows of { type, timestamp, gameId, threshold, isReturn }, where threshold is the N of the top N
+ */
+function getFavoriteAchievements(games, plays) {
+  const baseGames = new Map(games.filter(game => game.isBaseGame).map(game => [game.id, game]));
+  const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
+  if (basePlays.length === 0) return [];
+
+  // All play time fades at the same rate, so scores faded to one shared date rank
+  // the games as they stood after each play
+  const asOfTime = Date.parse(basePlays.at(-1).date);
+  const fadedMinutesPerGame = new Map();
+  const scores = new Map();
+  const reached = new Map(FAVORITE_RANKS.map(rank => [rank, new Set()]));
+  const achievements = [];
+
+  for (const play of basePlays) {
+    const { gameId } = play;
+    const wasPlayed = scores.has(gameId);
+    const otherGameCount = scores.size - (wasPlayed ? 1 : 0);
+    const rankBefore = wasPlayed ? getFavoriteRankFromScores(scores, gameId) : Infinity;
+    fadedMinutesPerGame.set(gameId, (fadedMinutesPerGame.get(gameId) || 0) + getFadedMinutes(play, asOfTime));
+    scores.set(gameId, calculateFavoriteScore(baseGames.get(gameId), fadedMinutesPerGame.get(gameId)));
+    const rankAfter = getFavoriteRankFromScores(scores, gameId);
+
+    for (const threshold of FAVORITE_RANKS) {
+      if (rankAfter > threshold) continue;
+      const reachedGames = reached.get(threshold);
+      if (rankBefore > threshold && otherGameCount >= threshold) {
+        achievements.push({
+          type: AchievementType.FAVORITE,
+          timestamp: play.timestamp,
+          gameId,
+          threshold,
+          isReturn: reachedGames.has(gameId),
+        });
+      }
+      reachedGames.add(gameId);
+    }
+  }
+
+  return achievements;
+}
+
+// ---------------------------------------------------------------------------
 // Aggregation: run every generator and order the combined list
 // ---------------------------------------------------------------------------
 
@@ -583,6 +652,7 @@ const ACHIEVEMENT_GENERATORS = [
   (context) => getUniqueGamesAchievements(context.plays),
   (context) => getLongestRunAchievements(context.plays),
   (context) => getLongestSessionAchievements(context.plays),
+  (context) => getFavoriteAchievements(context.games, context.plays),
 ];
 
 const metricOrder = { [Metric.HOURS]: 0, [Metric.SESSIONS]: 1, [Metric.PLAYS]: 2, [PEOPLE_METRIC]: 3 };
@@ -639,4 +709,5 @@ export {
   getUniqueGamesAchievements,
   getLongestRunAchievements,
   getLongestSessionAchievements,
+  getFavoriteAchievements,
 };

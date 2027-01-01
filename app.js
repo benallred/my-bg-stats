@@ -94,6 +94,7 @@ import {
   getFavoriteScores,
   createFavoriteComparator,
   getFavoriteRank,
+  getFavoriteChanges,
   ALL_GAMES_TAG,
   getTopTenSections,
   getDataTagGroups,
@@ -1308,6 +1309,8 @@ function updateAllStats() {
 
             // Most consistent game (played in most months)
             mostConsistentGame: getMostConsistentGame(gameData.games, gameData.plays, currentYear),
+
+            favoriteChanges: getFavoriteChanges(gameData.games, gameData.plays, getTodayDate(), currentYear, 10),
         };
         // Populate value club cache dynamically for each tier and metric
         ValueClub.values.forEach(tierValue => {
@@ -5211,6 +5214,17 @@ const ACHIEVEMENT_TYPE_META = {
             return `Reached ${row.threshold} unique games played while playing ${gameHtml}`;
         },
     },
+    [AchievementType.FAVORITE]: {
+        label: 'Favorites',
+        icon: '❤️',
+        chipClass: 'achievement-chip--favorite',
+        renderText: (row, gameHtml) => {
+            if (row.threshold === 1) {
+                return `${gameHtml} became your #1 favorite${row.isReturn ? ' again' : ''}`;
+            }
+            return `${gameHtml} ${row.isReturn ? 'returned to' : 'entered'} your top ${row.threshold} favorites`;
+        },
+    },
     [AchievementType.STREAK]: {
         label: 'Streaks',
         icon: '🔥',
@@ -6510,6 +6524,53 @@ function showYearReviewDetail(container, statsCache) {
             </table>
         `;
         detailDiv.appendChild(gameHighlightsSubsection);
+    }
+
+    const { favorites, dropped, hasPreviousYear } = statsCache.yearReview.favoriteChanges;
+    if (favorites.length > 0) {
+        const formatFavoriteMove = ({ rank, previousRank }) => {
+            if (!hasPreviousYear) return '';
+            if (previousRank === null) return 'new';
+            if (previousRank === rank) return 'same place';
+            return `${previousRank > rank ? '↑' : '↓'} from #${previousRank}`;
+        };
+
+        const renderFavoritesRow = (detail, label, value, items) => `
+            <tr class="year-review-row year-review-row-clickable" data-detail="${detail}">
+                <td class="year-review-label-detail">
+                    <span class="year-review-expand-icon">▶</span>
+                    ${label}:
+                </td>
+                <td class="year-review-value-detail">${value}</td>
+            </tr>
+            <tr class="year-review-expanded-content" data-detail="${detail}" style="display: none;">
+                <td colspan="2">
+                    <div class="year-review-games-list">
+                        ${items.map(item => `
+                            <div class="year-review-game-item">
+                                <span class="year-review-game-rank">#${item.rank}</span>
+                                <span class="year-review-game-name">${renderGameNameWithThumbnail(item.game)}</span>
+                                <span class="year-review-game-value">${formatFavoriteMove(item)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        const topThumbnails = favorites.slice(0, 3).map(item => renderGameThumbnailOnly(item.game)).join('');
+        const favoritesSubsection = document.createElement('div');
+        favoritesSubsection.className = 'year-review-subsection';
+        favoritesSubsection.innerHTML = `
+            <h3 class="year-review-subsection-heading">Favorites ${renderInfoTooltip(`Ranked by Favorite Score as of the end of ${currentYear}, compared with the year before. ${FAVORITE_SCORE_EXPLANATION}`)}</h3>
+            <table class="year-review-table">
+                <tbody>
+                    ${renderFavoritesRow('favorites', `Top ${favorites.length} favorites`, `<span class="top-games-thumbnails">${topThumbnails}</span>`, favorites)}
+                    ${dropped.length > 0 ? renderFavoritesRow('dropped-favorites', 'Dropped out of the top 10', dropped.length, dropped) : ''}
+                </tbody>
+            </table>
+        `;
+        detailDiv.appendChild(favoritesSubsection);
     }
 
     // Add Time & Activity subsection

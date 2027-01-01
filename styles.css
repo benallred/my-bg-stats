@@ -41,6 +41,7 @@
     --color-unique-games: #9b3fc0;
     --color-longest-run: #12a186;
     --color-longest-session: #0e93b5;
+    --color-favorite: #e0457b;
 
     /* Metric colors */
     --color-metric-hours: #27ae60;
@@ -114,6 +115,7 @@
     --color-unique-games: #c074e0;
     --color-longest-run: #22c3a3;
     --color-longest-session: #40c0da;
+    --color-favorite: #ff7fa8;
 
     /* Metric colors */
     --color-metric-hours: #2ecc71;
@@ -3001,6 +3003,10 @@ body.modal-open {
 
 .achievement-chip--longest-session {
     --achievement-chip-color: var(--color-longest-session);
+}
+
+.achievement-chip--favorite {
+    --achievement-chip-color: var(--color-favorite);
 }
 
 /* Shrink the type column to just fit the icon chip. */

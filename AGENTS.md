@@ -35,6 +35,7 @@ A game's **favorite score** is `(rating − 4.5) × √(faded hours)`, where an 
 - An unrated game is scored as if rated 5 but still shows as unrated.
 - Keep the fade exponential and the hours under a power such as the square root. Then time passing shrinks every score without reordering games; a logarithm would break that.
 - Ratings have no history, so a past year's scores use today's ratings.
+- A "favorite" achievement is a play that puts a game in the top 10 or at #1, and a game that drops out and comes back earns it again (`isReturn`). Places are worked out with today's ratings, so rating a game can change past achievements.
 
 ### Tag Namespace
 
