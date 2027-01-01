@@ -1962,6 +1962,13 @@ footer p {
     white-space: nowrap;
     flex-shrink: 0;
     min-width: 5.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-tens-game-score {
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .top-tens-show-all {

@@ -1,0 +1,93 @@
+import { describe, test, expect } from 'vitest';
+import { getFavoriteScores, createFavoriteComparator, getFavoriteRank } from './favorite-score.js';
+
+const TODAY = '2026-06-30';
+const TWO_YEARS_EARLIER = '2024-06-30';
+
+const baseGame = (id, rating) => ({ id, name: `Game ${id}`, isBaseGame: true, rating });
+const play = (gameId, date, durationMin) => ({ gameId, date, durationMin });
+
+describe('getFavoriteScores', () => {
+  test('multiplies the rating above neutral by the square root of hours played today', () => {
+    const scores = getFavoriteScores([baseGame(1, 10)], [play(1, TODAY, 240)], TODAY);
+    expect(scores.get(1)).toBeCloseTo(5.5 * 2);
+  });
+
+  test('counts play time from two years ago for half', () => {
+    const scores = getFavoriteScores([baseGame(1, 10)], [play(1, TWO_YEARS_EARLIER, 480)], TODAY);
+    expect(scores.get(1)).toBeCloseTo(5.5 * 2, 2);
+  });
+
+  test('puts a recently played game above one with more, older hours', () => {
+    const games = [baseGame(1, 10), baseGame(2, 10)];
+    const plays = [play(1, '2022-06-30', 1200), play(2, TODAY, 600)];
+    const scores = getFavoriteScores(games, plays, TODAY);
+    expect(scores.get(2)).toBeGreaterThan(scores.get(1));
+  });
+
+  test('scores an unrated game as a 5', () => {
+    const scores = getFavoriteScores([baseGame(1, null), baseGame(2, 5)], [play(1, TODAY, 60), play(2, TODAY, 60)], TODAY);
+    expect(scores.get(1)).toBe(scores.get(2));
+  });
+
+  test('scores a game rated below neutral under zero', () => {
+    const scores = getFavoriteScores([baseGame(1, 3)], [play(1, TODAY, 60)], TODAY);
+    expect(scores.get(1)).toBeCloseTo(-1.5);
+  });
+
+  test('leaves out unplayed games and games that are not base games', () => {
+    const games = [baseGame(1, 10), { ...baseGame(2, 10), isBaseGame: false }];
+    expect(getFavoriteScores(games, [play(2, TODAY, 60)], TODAY).size).toBe(0);
+  });
+
+  test('scores a past year as of its last day, ignoring later plays', () => {
+    const plays = [play(1, '2024-12-31', 60), play(1, TODAY, 600)];
+    const scores = getFavoriteScores([baseGame(1, 10)], plays, TODAY, 2024);
+    expect(scores.get(1)).toBeCloseTo(5.5);
+  });
+
+  test('scores the year in progress as of today', () => {
+    const scores = getFavoriteScores([baseGame(1, 10)], [play(1, TODAY, 60)], TODAY, 2026);
+    expect(scores.get(1)).toBeCloseTo(5.5);
+  });
+
+  test('keeps the same order as time passes without plays', () => {
+    const games = [baseGame(1, 10), baseGame(2, 8), baseGame(3, 9)];
+    const plays = [play(1, '2022-01-01', 900), play(2, '2026-06-01', 300), play(3, '2025-03-01', 200)];
+    const orderOn = (date) => [...games]
+      .sort(createFavoriteComparator(getFavoriteScores(games, plays, date), plays))
+      .map(game => game.id);
+    expect(orderOn('2036-06-30')).toEqual(orderOn(TODAY));
+  });
+});
+
+describe('createFavoriteComparator', () => {
+  const order = (games, plays) => [...games]
+    .sort(createFavoriteComparator(getFavoriteScores(games, plays, TODAY), plays))
+    .map(game => game.id);
+
+  test('orders by score, with unplayed games between liked and disliked ones', () => {
+    const games = [baseGame(1, 3), baseGame(2, 9), baseGame(3, 10)];
+    expect(order(games, [play(1, TODAY, 60), play(3, TODAY, 60)])).toEqual([3, 2, 1]);
+  });
+
+  test('orders unplayed games by rating, unrated as a 5, then by name', () => {
+    const games = [baseGame(4, null), baseGame(3, null), baseGame(2, 4), baseGame(1, 8)];
+    expect(order(games, [])).toEqual([1, 3, 4, 2]);
+  });
+});
+
+describe('getFavoriteRank', () => {
+  const games = [baseGame(1, 7), baseGame(2, 10), baseGame(3, 10)];
+  const plays = [play(1, TODAY, 60), play(2, TODAY, 60)];
+  const scores = getFavoriteScores(games, plays, TODAY);
+
+  test('ranks among scored games', () => {
+    expect(getFavoriteRank(games, plays, scores, 2)).toBe(1);
+    expect(getFavoriteRank(games, plays, scores, 1)).toBe(2);
+  });
+
+  test('returns 0 for a game with no score', () => {
+    expect(getFavoriteRank(games, plays, scores, 3)).toBe(0);
+  });
+});

@@ -2,6 +2,8 @@ import { describe, test, expect } from 'vitest';
 import { getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups } from './tag-stats.js';
 import { Metric } from './constants.js';
 
+const TODAY = '2024-06-30';
+
 describe('getTopGamesByTag', () => {
   const games = [
     { id: 1, name: 'Alpha', rating: 8, isBaseGame: true, tags: ['Classic', 'Two Player'] },
@@ -20,21 +22,20 @@ describe('getTopGamesByTag', () => {
   ];
 
   test('groups base games by tag, sorted by tag name', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     expect(result.map(g => g.tag)).toEqual(['Classic', 'Two Player']);
   });
 
-  test('ranks games by rating descending with unrated last', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS);
+  test('ranks games by favorite score, with unplayed games last', () => {
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     const classic = result.find(g => g.tag === 'Classic');
 
-    // Bravo (10), Alpha (8), then unrated Charlie
     expect(classic.games.map(g => g.game.name)).toEqual(['Bravo', 'Alpha', 'Charlie']);
     expect(classic.games[2].rating).toBeNull();
   });
 
   test('excludes expansions and games without tags', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     const allGameIds = result.flatMap(g => g.games.map(x => x.game.id));
 
     expect(allGameIds).not.toContain(5); // expansion
@@ -42,7 +43,7 @@ describe('getTopGamesByTag', () => {
   });
 
   test('computes the requested metric value (all time)', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     const twoPlayer = result.find(g => g.tag === 'Two Player');
     const alpha = twoPlayer.games.find(g => g.game.id === 1);
 
@@ -50,14 +51,14 @@ describe('getTopGamesByTag', () => {
   });
 
   test('all time includes tagged base games that were never played', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, null);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, null);
     const classic = result.find(g => g.tag === 'Classic');
     // Charlie has no plays at all but still appears in the all-time list
     expect(classic.games.map(g => g.game.id)).toContain(3);
   });
 
   test('when filtered by year, only includes games played that year', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, 2024);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, 2024);
 
     // Classic keeps only Alpha (played 2024); Bravo (2023) and Charlie (never) drop out
     const classic = result.find(g => g.tag === 'Classic');
@@ -70,7 +71,7 @@ describe('getTopGamesByTag', () => {
 
   test('metric value reflects only the selected year', () => {
     // Alpha was played twice in 2024; the year metric value counts those plays
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, 2024);
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, 2024);
     const twoPlayer = result.find(g => g.tag === 'Two Player');
     const alpha = twoPlayer.games.find(g => g.game.id === 1);
 
@@ -78,36 +79,35 @@ describe('getTopGamesByTag', () => {
   });
 
   test('reports hours as fractional metric values', () => {
-    const result = getTopGamesByTag(games, plays, Metric.HOURS);
+    const result = getTopGamesByTag(games, plays, Metric.HOURS, TODAY);
     const twoPlayer = result.find(g => g.tag === 'Two Player');
     const alpha = twoPlayer.games.find(g => g.game.id === 1);
 
     expect(alpha.metricValue).toBe(2); // 120 minutes / 60
   });
 
-  test('breaks rating ties by metric value descending, then name', () => {
-    const tiedGames = [
+  test('ranks by favorite score as of the selected year', () => {
+    const fadingGames = [
       { id: 1, name: 'Zeta', rating: 8, isBaseGame: true, tags: ['Party'] },
-      { id: 2, name: 'Yankee', rating: 8, isBaseGame: true, tags: ['Party'] },
+      { id: 2, name: 'Yankee', rating: 9, isBaseGame: true, tags: ['Party'] },
     ];
-    const tiedPlays = [
-      { gameId: 2, date: '2024-01-01', durationMin: 60 },
+    const fadingPlays = [
+      { gameId: 1, date: '2022-01-01', durationMin: 600 },
+      { gameId: 2, date: '2022-01-01', durationMin: 60 },
+      { gameId: 2, date: '2024-06-01', durationMin: 600 },
     ];
+    const namesFor = (year) => getTopGamesByTag(fadingGames, fadingPlays, Metric.PLAYS, TODAY, year)[0].games.map(g => g.game.name);
 
-    const result = getTopGamesByTag(tiedGames, tiedPlays, Metric.PLAYS);
-    // Yankee has a play (metric 1) so it outranks Zeta despite the later name
-    expect(result[0].games.map(g => g.game.name)).toEqual(['Yankee', 'Zeta']);
+    expect(namesFor(2022)).toEqual(['Zeta', 'Yankee']);
+    expect(namesFor(null)).toEqual(['Yankee', 'Zeta']);
   });
 
-  test('breaks full ties (rating and metric equal) by game name', () => {
-    const tiedGames = [
-      { id: 1, name: 'Zeta', rating: 8, isBaseGame: true, tags: ['Party'] },
-      { id: 2, name: 'Yankee', rating: 8, isBaseGame: true, tags: ['Party'] },
-    ];
+  test('reports the favorite score, or null for a game never played', () => {
+    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
+    const classic = result.find(g => g.tag === 'Classic');
 
-    // No plays: both have metric value 0, so ordering falls through to name
-    const result = getTopGamesByTag(tiedGames, [], Metric.PLAYS);
-    expect(result[0].games.map(g => g.game.name)).toEqual(['Yankee', 'Zeta']);
+    expect(classic.games[0].favoriteScore).toBeGreaterThan(0);
+    expect(classic.games[2].favoriteScore).toBeNull();
   });
 
   test('treats plays with missing duration as zero minutes', () => {
@@ -119,24 +119,24 @@ describe('getTopGamesByTag', () => {
       { gameId: 1, date: '2024-01-02' }, // missing durationMin
     ];
 
-    const result = getTopGamesByTag(durationGames, durationPlays, Metric.HOURS);
+    const result = getTopGamesByTag(durationGames, durationPlays, Metric.HOURS, TODAY);
     expect(result[0].games[0].metricValue).toBe(1.5); // 90 minutes only
   });
 
-  test('orders multiple unrated games by name', () => {
+  test('orders unplayed games by rating, then name', () => {
     const unratedGames = [
       { id: 1, name: 'Yankee', rating: null, isBaseGame: true, tags: ['Party'] },
       { id: 2, name: 'Xray', rating: null, isBaseGame: true, tags: ['Party'] },
       { id: 3, name: 'Zulu', rating: 6, isBaseGame: true, tags: ['Party'] },
     ];
 
-    const result = getTopGamesByTag(unratedGames, [], Metric.PLAYS);
+    const result = getTopGamesByTag(unratedGames, [], Metric.PLAYS, TODAY);
     // Rated Zulu first, then unrated Xray/Yankee alphabetically
     expect(result[0].games.map(g => g.game.name)).toEqual(['Zulu', 'Xray', 'Yankee']);
   });
 
   test('returns an empty array when no base games have tags', () => {
-    const result = getTopGamesByTag([{ id: 1, name: 'X', rating: 5, isBaseGame: true, tags: [] }], [], Metric.PLAYS);
+    const result = getTopGamesByTag([{ id: 1, name: 'X', rating: 5, isBaseGame: true, tags: [] }], [], Metric.PLAYS, TODAY);
     expect(result).toEqual([]);
   });
 });
@@ -246,6 +246,7 @@ describe('getTopTenSections', () => {
     { id: 3, name: 'Charlie', rating: null, isBaseGame: true, tags: ['Classic'] },
     { id: 4, name: 'Delta', rating: 8, isBaseGame: true, tags: [] },
     { id: 5, name: 'Echo Expansion', rating: 10, isBaseGame: false, tags: ['Classic'] },
+    { id: 6, name: 'Foxtrot', rating: null, isBaseGame: true, tags: ['Classic'] },
   ];
 
   const plays = [
@@ -257,7 +258,7 @@ describe('getTopTenSections', () => {
   const getNames = (section) => section.lists[0].games.map(g => g.game.name);
 
   test('puts the all categories list above the tag sections', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS);
+    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY);
 
     expect(result.map(s => s.heading)).toEqual([null, 'Categories', 'Replaces']);
     expect(result[0].lists).toHaveLength(1);
@@ -268,24 +269,28 @@ describe('getTopTenSections', () => {
     });
   });
 
-  test('ranks rated base games once each, tagged or not, like the tag lists', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS);
+  test('ranks rated or played base games once each, tagged or not', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY);
 
-    // Delta and Alpha tie on rating; Delta has a play
-    expect(getNames(result[0])).toEqual(['Bravo', 'Delta', 'Alpha']);
+    // Charlie is unrated but played; Alpha is rated but never played
+    expect(getNames(result[0])).toEqual(['Bravo', 'Delta', 'Charlie', 'Alpha']);
   });
 
   test('when filtered by year, only includes games played that year', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, 2024);
+    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2024);
 
     expect(result).toHaveLength(1);
     expect(getNames(result[0])).toEqual(['Delta']);
   });
 
-  test('leaves out the all categories list when no rated game qualifies', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, 2022);
+  test('includes an unrated game that was played', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2022);
 
-    expect(result.map(s => s.heading)).toEqual(['Categories']);
+    expect(getNames(result[0])).toEqual(['Charlie']);
+  });
+
+  test('leaves out the all categories list when no game qualifies', () => {
+    expect(getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2021)).toEqual([]);
   });
 });
 

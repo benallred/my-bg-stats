@@ -91,6 +91,9 @@ import {
   getGamePricePaid,
   calculateCostPerMetric,
   getGameRankings,
+  getFavoriteScores,
+  createFavoriteComparator,
+  getFavoriteRank,
   getTopTenSections,
   getDataTagGroups,
   AchievementType,
@@ -262,6 +265,8 @@ function renderGameNameWithTinyThumbnail(game) {
 
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
+
+const FAVORITE_SCORE_EXPLANATION = 'Combines your rating with hours played. Older hours count for less: half after two years. A game with no rating is scored as a 5.';
 
 // Shelf gallery photos
 const shelfPhotos = [
@@ -1098,13 +1103,23 @@ function isPlayBasedStat(statType) {
 }
 
 /**
+ * Get today's date in the viewer's time zone, in the format play dates use
+ * @returns {string} YYYY-MM-DD
+ */
+function getTodayDate() {
+    const now = new Date();
+    const pad = (part) => String(part).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
  * Calculate the cached stats that depend on the base metric
  * @returns {Object} Entries for statsCache
  */
 function calculateMetricStats() {
     return {
-        // Top 10's (rating-ranked, metric value respects the year filter)
-        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, currentYear),
+        // Top 10's (ranked by favorite score, metric value respects the year filter)
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, getTodayDate(), currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -1157,6 +1172,7 @@ function updateAllStats() {
         unratedGames: getOwnedBaseGamesWithoutRating(gameData.games, gameData.plays),
         preorderedCopies: getPreorderedCopies(gameData.games),
         dataTagGroups: getDataTagGroups(gameData.games),
+        favoriteScores: getFavoriteScores(gameData.games, gameData.plays, getTodayDate(), null),
         suggestedGames: getSuggestedGames(gameData.games, gameData.plays),
         dailySessionStats: getDailySessionStats(gameData.plays, currentYear),
         achievements: getAchievements({
@@ -2450,6 +2466,8 @@ function renderGameDetailModal(gameId) {
 
     // Rankings (among base games)
     const { ratingRank, hoursRank, sessionsRank, playsRank } = getGameRankings(gameData.games, gameData.plays, gameId);
+    const favoriteScore = statsCache.favoriteScores.get(gameId);
+    const favoriteRank = getFavoriteRank(gameData.games, gameData.plays, statsCache.favoriteScores, gameId);
 
     // --- Format helpers ---
     const fmtMinutes = (minutes) => {
@@ -2540,6 +2558,8 @@ function renderGameDetailModal(gameId) {
     const fmtRank = (rank) => rank > 0 ? `#${rank}` : '—';
     html += `<div class="game-detail-section-card">`;
     html += `<h4>Ranking</h4>`;
+    const favoriteText = favoriteRank > 0 ? `#${favoriteRank} (${favoriteScore.toFixed(1)})` : '—';
+    html += `<div class="game-detail-row"><span class="label">By Favorite Score ${renderInfoTooltip(FAVORITE_SCORE_EXPLANATION)}</span><span class="value">${favoriteText}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Rating</span><span class="value">${fmtRank(ratingRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Hours</span><span class="value">${fmtRank(hoursRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Sessions</span><span class="value">${fmtRank(sessionsRank)}</span></div>`;
@@ -4581,7 +4601,7 @@ function showVirtualShelf(container) {
     const getMetric = (gameId) => metricMap.get(gameId) || { totalMinutes: 0, uniqueDays: 0, playCount: 0 };
 
     // Sort
-    const sortCol = currentSortCol || 'rating';
+    const sortCol = currentSortCol || 'favorite';
     const sortDir = currentSortDir || 'desc';
     const dirMul = sortDir === 'asc' ? 1 : -1;
 
@@ -4590,9 +4610,14 @@ function showVirtualShelf(container) {
         || (getMetric(bId).uniqueDays - getMetric(aId).uniqueDays)
         || (getMetric(bId).playCount - getMetric(aId).playCount);
 
+    const getFavoriteScore = (gameId) => statsCache.favoriteScores.get(gameId) ?? 0;
+    const compareFavorites = createFavoriteComparator(statsCache.favoriteScores, gameData.plays);
+
     games.sort((a, b) => {
         let primary;
         switch (sortCol) {
+            case 'favorite':
+                return dirMul * (getFavoriteScore(a.id) - getFavoriteScore(b.id)) || compareFavorites(a, b);
             case 'rating': {
                 const rA = a.rating ?? -1;
                 const rB = b.rating ?? -1;
@@ -4625,6 +4650,10 @@ function showVirtualShelf(container) {
 
     const renderSortValueOverlay = (game) => {
         switch (sortCol) {
+            case 'favorite':
+                return statsCache.favoriteScores.has(game.id)
+                    ? renderValueLabel(true, getFavoriteScore(game.id).toFixed(1))
+                    : '';
             case 'rating':
                 return game.rating == null ? '' : renderRatingHexagon(game.rating, 'virtual-shelf-rating');
             case 'hours': {
@@ -4698,11 +4727,12 @@ function renderVirtualShelfControls(summaryElement, detailContent) {
     const playedGameIds = new Set(gameData.plays.map(p => p.gameId));
     const unownedPlayedCount = baseGames.filter(game => !isGameOwned(game) && playedGameIds.has(game.id)).length;
 
-    const currentSort = currentSortCol || 'rating';
+    const currentSort = currentSortCol || 'favorite';
     const currentDir = currentSortDir || 'desc';
 
     const sortOptions = [
         { key: 'name', label: 'Name', defaultDir: 'asc' },
+        { key: 'favorite', label: 'Favorite', defaultDir: 'desc' },
         { key: 'rating', label: 'Rating', defaultDir: 'desc' },
         { key: 'hours', label: 'Hours', defaultDir: 'desc' },
         { key: 'sessions', label: 'Sessions', defaultDir: 'desc' },
@@ -5551,7 +5581,10 @@ function renderTopTenPanel(list) {
                 <span class="top-tens-game-rank">${rank}</span>
                 <span class="top-tens-game-name">${renderGameNameWithThumbnail(item.game)}</span>
                 <span class="top-tens-game-rating">${renderRatingHexagon(item.rating)}</span>
-                <span class="top-tens-game-value">${formatTopTenMetricValue(item.metricValue)}</span>
+                <span class="top-tens-game-value">
+                    ${item.favoriteScore === null ? '' : `<span class="top-tens-game-score">${item.favoriteScore.toFixed(1)} score</span>`}
+                    <span>${formatTopTenMetricValue(item.metricValue)}</span>
+                </span>
             </div>
         `;
     }).join('');
@@ -5565,7 +5598,7 @@ function renderTopTenPanel(list) {
 
     return `
         <div class="top-tens-panel-header">
-            <h3 class="top-tens-panel-title">${titleHtml}</h3>
+            <h3 class="top-tens-panel-title">${titleHtml} ${renderInfoTooltip(`Ranked by Favorite Score. ${FAVORITE_SCORE_EXPLANATION}`)}</h3>
             <span class="top-tens-panel-count">${gameCount} game${gameCount === 1 ? '' : 's'}</span>
         </div>
         <div class="top-tens-list${showingAll ? ' top-tens-list--full' : ''}">
@@ -7048,6 +7081,7 @@ const GAME_TABLE_CELLS = {
     date: { label: 'Acquisition Date', render: row => formatAcquisitionDateWithDelivery(row.acquisitionCopy) },
     arrived: { label: 'Acquired/Arrived Date', render: row => formatAcquiredOrArrivedDate(row.neverPlayedCopy) },
     lastPlayed: { label: 'Last Played', render: row => row.game.lastPlayDate || 'Never' },
+    favoriteScore: { label: 'Favorite Score', render: row => row.favoriteScore.toFixed(1) },
     hours: { label: 'Hours', render: row => (row.totalMinutes / 60).toFixed(1) },
     sessions: { label: 'Sessions', render: row => row.sessions },
     plays: { label: 'Plays', render: row => row.plays },
@@ -7084,6 +7118,7 @@ function createGameTable(container, statType, games, filterYear = null) {
             totalMinutes: playData.totalMinutes,
             sessions: playData.uniqueDates.size,
             plays: playData.playCount,
+            favoriteScore: statsCache.favoriteScores.get(game.id) ?? 0,
         };
     });
 

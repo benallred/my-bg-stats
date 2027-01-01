@@ -27,13 +27,22 @@ Do NOT use the word "milestone" for cumulative totals of hours, sessions, or pla
 - **Milestone**: A per-game play-count tier — fives (5+), dimes (10+), quarters (25+), centuries (100+). See `getMilestones` and the `Milestone` tier collection. "Milestone" refers only to these per-game tiers.
 - **Logging total**: A cumulative all-time (or year) total of a metric crossing a round-number threshold (e.g. logging your 100th hour, 250th play). See `getLoggingTotals` (Year in Review) and `getCumulativeLoggingTotals` (Achievements). Never call these "milestones", and do not call them "logging achievements" (the word "achievement" is reserved for the Achievements feed as a whole; a logging total is one *type* of achievement in it).
 
+### Favorite Score
+
+A game's **favorite score** is `(rating − 4.5) × √(faded hours)`, where an hour of play halves in weight every two years. It lives in `stats/favorite-score.js` and orders the Top 10's and the Virtual Shelf.
+
+- Call it "favorite score", never "ranking". A "ranking" is the order of games by any number (rating, hours, favorite score).
+- An unrated game is scored as if rated 5 but still shows as unrated.
+- Keep the fade exponential and the hours under a power such as the square root. Then time passing shrinks every score without reordering games; a logarithm would break that.
+- Ratings have no history, so a past year's scores use today's ratings.
+
 ### Tag Namespace
 
 A tag name may carry a prefix: `Replaces:Phase 10`, `Data:Expandalone`. Call the prefix a **tag namespace** and the rest the **value** — not "tag type" (BG Stats tag objects already have a `type` field), "tag category", or "tag-tag".
 
 - Namespaces that describe games are registered in `TAG_NAMESPACES` in `stats/tag-stats.js`, which sets each one's section heading in the Top 10's detail and how its list titles read (`Replaces` → "Top 10 games that replace Phase 10").
 - Unprefixed tags fall under `DEFAULT_TAG_NAMESPACE` — heading "Categories", title "Top 10 <tag>".
-- The "Across all categories" list ignores tags and holds only rated base games. `getTopTenSections` puts it above every namespace section, under the stand-in tag `*`.
+- The "Across all categories" list ignores tags and holds every base game that is rated or played. `getTopTenSections` puts it above every namespace section, under the stand-in tag `*`.
 - A namespace found in the data with no registry entry falls back to its own prefix as the heading and the default title phrasing, so adding `Theme:` or `Mechanic:` tags in BG Stats works before any code change. Register it to control the wording.
 - `Data:` is a source-data mapping namespace, not a descriptive one. `buildTagLookups` in `scripts/transform-game-data.js` splits it off into each game's `dataTags` field, so it never reaches `tags` and never appears in the Top 10's. `getDataTagGroups` in `stats/tag-stats.js` groups games by data tag, and `renderDataTagCards` in `app.js` gives each one a Diagnostics card. A tag promoted to a game property (`Data:Expandalone` → `isExpandalone`) still lands in `dataTags` so diagnostics can report on it.
 
