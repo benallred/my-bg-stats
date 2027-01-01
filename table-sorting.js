@@ -185,7 +185,7 @@ export const tableColumnConfigs = {
     'unknown-acquisition-dates': gameTable(['name', 'type', 'year'], 'name', 'asc'),
     'never-played': gameTable(['name', 'type', 'year', 'arrived'], 'arrived', 'asc'),
     'missing-price-paid': gameTable(['name', 'year', 'date'], 'date', 'desc'),
-    'unrated-games': gameTable(['name', 'year', 'lastPlayed', 'favoriteScore'], 'favoriteScore', 'desc'),
+    'unrated-games': gameTable(['name', 'favoriteScore', 'year', 'lastPlayed'], 'favoriteScore', 'desc'),
 };
 
 /**
