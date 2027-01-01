@@ -5534,8 +5534,7 @@ function renderTopTenPill(list) {
  * Build the one dropdown that replaces every namespace's pills on narrow
  * screens, where 41 pills wrap into a cloud that fills the pane before any game
  * shows. Each namespace becomes an option group, so its heading rides along and
- * the sections themselves drop out at that width. The all categories list has
- * no heading, so it stands alone above the groups.
+ * the sections themselves drop out at that width.
  */
 function renderTopTenSelect(sections) {
     // A disabled option is skipped when the browser picks a default, so the
@@ -5547,9 +5546,7 @@ function renderTopTenSelect(sections) {
             `<option value="${escapeHtml(list.tag)}"${list.tag === selectedTopTenTag ? ' selected' : ''}>${escapeHtml(list.value)}</option>`
         ).join('');
 
-        return section.heading === null
-            ? options
-            : `<optgroup label="${escapeHtml(section.heading)}">${options}</optgroup>`;
+        return `<optgroup label="${escapeHtml(section.heading)}">${options}</optgroup>`;
     }).join('');
 
     return `
@@ -5678,9 +5675,9 @@ function selectTopTenTag(detailDiv, sections, tag) {
 }
 
 /**
- * Show the Top 10's detail: the all categories pill, then one wrapping row of
- * tag pills per namespace — a dropdown instead on narrow screens — above a
- * panel holding the selected list's ranked games.
+ * Show the Top 10's detail: one wrapping row of tag pills per namespace — a
+ * dropdown instead on narrow screens — above a panel holding the selected
+ * list's ranked games.
  */
 function showTopTensDetail(container, statsCache) {
     const sections = statsCache.topTenSections;
@@ -5696,7 +5693,7 @@ function showTopTensDetail(container, statsCache) {
         ${renderTopTenSelect(sections)}
         ${sections.map(section => `
             <div class="top-tens-section">
-                ${section.heading === null ? '' : `<h3 class="top-tens-section-heading">${escapeHtml(section.heading)}</h3>`}
+                <h3 class="top-tens-section-heading">${escapeHtml(section.heading)}</h3>
                 <div class="top-tens-pills">${section.lists.map(renderTopTenPill).join('')}</div>
             </div>
         `).join('')}

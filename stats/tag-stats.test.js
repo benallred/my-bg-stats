@@ -257,15 +257,14 @@ describe('getTopTenSections', () => {
 
   const getNames = (section) => section.lists[0].games.map(g => g.game.name);
 
-  test('puts the all categories list above the tag sections', () => {
+  test('puts the all games list first in Categories', () => {
     const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY);
 
-    expect(result.map(s => s.heading)).toEqual([null, 'Categories', 'Replaces']);
-    expect(result[0].lists).toHaveLength(1);
+    expect(result.map(s => s.heading)).toEqual(['Categories', 'Replaces']);
+    expect(result[0].lists.map(l => l.value)).toEqual(['All games', 'Classic']);
     expect(result[0].lists[0]).toMatchObject({
       tag: '*',
-      value: 'Across all categories',
-      title: { prefix: 'Top 10 games ', tag: 'across all categories', suffix: '' },
+      title: { prefix: 'Top 10 ', tag: 'games', suffix: '' },
     });
   });
 
@@ -279,7 +278,8 @@ describe('getTopTenSections', () => {
   test('when filtered by year, only includes games played that year', () => {
     const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2024);
 
-    expect(result).toHaveLength(1);
+    expect(result.map(s => s.heading)).toEqual(['Categories']);
+    expect(result[0].lists.map(l => l.value)).toEqual(['All games']);
     expect(getNames(result[0])).toEqual(['Delta']);
   });
 
@@ -289,7 +289,7 @@ describe('getTopTenSections', () => {
     expect(getNames(result[0])).toEqual(['Charlie']);
   });
 
-  test('leaves out the all categories list when no game qualifies', () => {
+  test('leaves out the all games list when no game qualifies', () => {
     expect(getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2021)).toEqual([]);
   });
 });
