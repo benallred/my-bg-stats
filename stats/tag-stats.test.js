@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { getTopGamesByTag, groupTagsByNamespace, getDataTagGroups } from './tag-stats.js';
+import { getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups } from './tag-stats.js';
 import { Metric } from './constants.js';
 
 describe('getTopGamesByTag', () => {
@@ -236,6 +236,56 @@ describe('groupTagsByNamespace', () => {
 
   test('returns an empty array when there are no tag groups', () => {
     expect(groupTagsByNamespace([])).toEqual([]);
+  });
+});
+
+describe('getTopTenSections', () => {
+  const games = [
+    { id: 1, name: 'Alpha', rating: 8, isBaseGame: true, tags: ['Classic'] },
+    { id: 2, name: 'Bravo', rating: 10, isBaseGame: true, tags: ['Classic', 'Replaces:War'] },
+    { id: 3, name: 'Charlie', rating: null, isBaseGame: true, tags: ['Classic'] },
+    { id: 4, name: 'Delta', rating: 8, isBaseGame: true, tags: [] },
+    { id: 5, name: 'Echo Expansion', rating: 10, isBaseGame: false, tags: ['Classic'] },
+  ];
+
+  const plays = [
+    { gameId: 2, date: '2023-05-01', durationMin: 120 },
+    { gameId: 3, date: '2022-01-01', durationMin: 60 },
+    { gameId: 4, date: '2024-03-01', durationMin: 30 },
+  ];
+
+  const getNames = (section) => section.lists[0].games.map(g => g.game.name);
+
+  test('puts the all games list first in Categories', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS);
+
+    expect(result.map(s => s.heading)).toEqual(['Categories', 'Replaces']);
+    expect(result[0].lists.map(l => l.value)).toEqual(['All games', 'Classic']);
+    expect(result[0].lists[0]).toMatchObject({
+      tag: '*',
+      title: { prefix: 'Top 10 ', tag: 'games', suffix: '' },
+    });
+  });
+
+  test('ranks rated base games once each, tagged or not, like the tag lists', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS);
+
+    // Delta and Alpha tie on rating; Delta has a play
+    expect(getNames(result[0])).toEqual(['Bravo', 'Delta', 'Alpha']);
+  });
+
+  test('when filtered by year, only includes games played that year', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS, 2024);
+
+    expect(result.map(s => s.heading)).toEqual(['Categories']);
+    expect(result[0].lists.map(l => l.value)).toEqual(['All games']);
+    expect(getNames(result[0])).toEqual(['Delta']);
+  });
+
+  test('leaves out the all games list when no rated game qualifies', () => {
+    const result = getTopTenSections(games, plays, Metric.PLAYS, 2022);
+
+    expect(result[0].lists.map(l => l.value)).toEqual(['Classic']);
   });
 });
 

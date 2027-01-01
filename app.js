@@ -91,8 +91,8 @@ import {
   getGamePricePaid,
   calculateCostPerMetric,
   getGameRankings,
-  getTopGamesByTag,
-  groupTagsByNamespace,
+  ALL_GAMES_TAG,
+  getTopTenSections,
   getDataTagGroups,
   AchievementType,
   getAchievements,
@@ -604,7 +604,7 @@ let showAllYearReviewMetrics = false;
 let firstLoggedPlayDate = null;
 let selectedAchievementType = null;
 let showAllAchievementMetrics = false;
-let selectedTopTenTag = null;
+let selectedTopTenTag = ALL_GAMES_TAG;
 let showAllTopTenGames = false;
 let isChartViewSelected = false; // Phones show either the charts or the table
 let isTierAndHigherLineShown = false; // Milestone and value club charts can add a line for higher tiers
@@ -1104,8 +1104,8 @@ function isPlayBasedStat(statType) {
  */
 function calculateMetricStats() {
     return {
-        // Top 10's by tag (rating-ranked, metric value respects the year filter)
-        topTenSections: groupTagsByNamespace(getTopGamesByTag(gameData.games, gameData.plays, currentBaseMetric, currentYear)),
+        // Top 10's (rating-ranked, metric value respects the year filter)
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -1739,8 +1739,8 @@ function updatePlayedRatingStats() {
 }
 
 /**
- * Update the Top 10's card. Pre-logging years have no plays, so no tag has a
- * list and the card hides itself.
+ * Update the Top 10's card. Pre-logging years have no plays, so there are
+ * no lists and the card hides itself.
  */
 function updateTopTensStats() {
     const card = document.getElementById('top-tens');
@@ -5521,8 +5521,8 @@ function renderTopTenSelect(sections) {
     }).join('');
 
     return `
-        <select class="top-tens-select" aria-label="Top 10 tag">
-            <option value="" disabled hidden${placeholderSelected}>Pick a tag</option>
+        <select class="top-tens-select" aria-label="Top 10 list">
+            <option value="" disabled hidden${placeholderSelected}>Pick a list</option>
             ${groups}
         </select>
     `;
@@ -5534,7 +5534,7 @@ function renderTopTenSelect(sections) {
  */
 function renderTopTenPanel(list) {
     if (list === null) {
-        return '<p class="top-tens-empty">Pick a tag to see its top games.</p>';
+        return '<p class="top-tens-empty">Pick a list to see its top games.</p>';
     }
 
     const gameCount = list.games.length;
@@ -5625,9 +5625,8 @@ function scrollTopTenPanelIntoView(detailDiv) {
 }
 
 /**
- * Select a tag, or clear the selection when passed null. A fresh selection
- * always starts at ten games, so `topTen` and `topTenShowAll` together name
- * exactly what is on screen.
+ * Select a tag. A fresh selection always starts at ten games, so `topTen` and
+ * `topTenShowAll` together name exactly what is on screen.
  */
 function selectTopTenTag(detailDiv, sections, tag) {
     selectedTopTenTag = tag;
@@ -5635,7 +5634,8 @@ function selectTopTenTag(detailDiv, sections, tag) {
 
     renderTopTenSelection(detailDiv, sections);
 
-    if (selectedTopTenTag !== null) {
+    // A year whose played games are all unrated has no all games list to go back to
+    if (findTopTenList(sections, selectedTopTenTag)) {
         scrollTopTenPanelIntoView(detailDiv);
     }
 
@@ -5645,13 +5645,13 @@ function selectTopTenTag(detailDiv, sections, tag) {
 /**
  * Show the Top 10's detail: one wrapping row of tag pills per namespace — a
  * dropdown instead on narrow screens — above a panel holding the selected
- * tag's ranked games.
+ * list's ranked games.
  */
 function showTopTensDetail(container, statsCache) {
     const sections = statsCache.topTenSections;
 
     if (sections.length === 0) {
-        container.innerHTML = '<p>No tagged games to rank.</p>';
+        container.innerHTML = '<p>No games to rank.</p>';
         return;
     }
 
@@ -5678,8 +5678,8 @@ function showTopTensDetail(container, statsCache) {
     detailDiv.addEventListener('click', (event) => {
         const pill = event.target.closest('.top-tens-pill');
         if (pill) {
-            // Clicking the selected pill clears it
-            selectTopTenTag(detailDiv, sections, pill.dataset.tag === selectedTopTenTag ? null : pill.dataset.tag);
+            // Clicking the selected pill goes back to all games
+            selectTopTenTag(detailDiv, sections, pill.dataset.tag === selectedTopTenTag ? ALL_GAMES_TAG : pill.dataset.tag);
             return;
         }
 
@@ -7384,7 +7384,7 @@ function updateURL() {
         }
 
         // For the Top 10's list, encode which tag is selected and how deep
-        if (currentlyOpenStatType === 'top-tens' && selectedTopTenTag !== null) {
+        if (currentlyOpenStatType === 'top-tens') {
             params.set('topTen', selectedTopTenTag);
 
             if (showAllTopTenGames) {
