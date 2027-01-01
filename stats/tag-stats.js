@@ -245,4 +245,4 @@ function getDataTagGroups(games) {
     }));
 }
 
-export { getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups };
+export { ALL_GAMES_TAG, getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups };
