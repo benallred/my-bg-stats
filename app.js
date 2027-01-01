@@ -91,8 +91,7 @@ import {
   getGamePricePaid,
   calculateCostPerMetric,
   getGameRankings,
-  getTopGamesByTag,
-  groupTagsByNamespace,
+  getTopTenSections,
   getDataTagGroups,
   AchievementType,
   getAchievements,
@@ -1104,8 +1103,8 @@ function isPlayBasedStat(statType) {
  */
 function calculateMetricStats() {
     return {
-        // Top 10's by tag (rating-ranked, metric value respects the year filter)
-        topTenSections: groupTagsByNamespace(getTopGamesByTag(gameData.games, gameData.plays, currentBaseMetric, currentYear)),
+        // Top 10's (rating-ranked, metric value respects the year filter)
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -1739,8 +1738,8 @@ function updatePlayedRatingStats() {
 }
 
 /**
- * Update the Top 10's card. Pre-logging years have no plays, so no tag has a
- * list and the card hides itself.
+ * Update the Top 10's card. Pre-logging years have no plays, so there are
+ * no lists and the card hides itself.
  */
 function updateTopTensStats() {
     const card = document.getElementById('top-tens');
@@ -5505,7 +5504,8 @@ function renderTopTenPill(list) {
  * Build the one dropdown that replaces every namespace's pills on narrow
  * screens, where 41 pills wrap into a cloud that fills the pane before any game
  * shows. Each namespace becomes an option group, so its heading rides along and
- * the sections themselves drop out at that width.
+ * the sections themselves drop out at that width. The all categories list has
+ * no heading, so it stands alone above the groups.
  */
 function renderTopTenSelect(sections) {
     // A disabled option is skipped when the browser picks a default, so the
@@ -5517,12 +5517,14 @@ function renderTopTenSelect(sections) {
             `<option value="${escapeHtml(list.tag)}"${list.tag === selectedTopTenTag ? ' selected' : ''}>${escapeHtml(list.value)}</option>`
         ).join('');
 
-        return `<optgroup label="${escapeHtml(section.heading)}">${options}</optgroup>`;
+        return section.heading === null
+            ? options
+            : `<optgroup label="${escapeHtml(section.heading)}">${options}</optgroup>`;
     }).join('');
 
     return `
-        <select class="top-tens-select" aria-label="Top 10 tag">
-            <option value="" disabled hidden${placeholderSelected}>Pick a tag</option>
+        <select class="top-tens-select" aria-label="Top 10 list">
+            <option value="" disabled hidden${placeholderSelected}>Pick a list</option>
             ${groups}
         </select>
     `;
@@ -5534,7 +5536,7 @@ function renderTopTenSelect(sections) {
  */
 function renderTopTenPanel(list) {
     if (list === null) {
-        return '<p class="top-tens-empty">Pick a tag to see its top games.</p>';
+        return '<p class="top-tens-empty">Pick a list to see its top games.</p>';
     }
 
     const gameCount = list.games.length;
@@ -5643,15 +5645,15 @@ function selectTopTenTag(detailDiv, sections, tag) {
 }
 
 /**
- * Show the Top 10's detail: one wrapping row of tag pills per namespace — a
- * dropdown instead on narrow screens — above a panel holding the selected
- * tag's ranked games.
+ * Show the Top 10's detail: the all categories pill, then one wrapping row of
+ * tag pills per namespace — a dropdown instead on narrow screens — above a
+ * panel holding the selected list's ranked games.
  */
 function showTopTensDetail(container, statsCache) {
     const sections = statsCache.topTenSections;
 
     if (sections.length === 0) {
-        container.innerHTML = '<p>No tagged games to rank.</p>';
+        container.innerHTML = '<p>No games to rank.</p>';
         return;
     }
 
@@ -5661,7 +5663,7 @@ function showTopTensDetail(container, statsCache) {
         ${renderTopTenSelect(sections)}
         ${sections.map(section => `
             <div class="top-tens-section">
-                <h3 class="top-tens-section-heading">${escapeHtml(section.heading)}</h3>
+                ${section.heading === null ? '' : `<h3 class="top-tens-section-heading">${escapeHtml(section.heading)}</h3>`}
                 <div class="top-tens-pills">${section.lists.map(renderTopTenPill).join('')}</div>
             </div>
         `).join('')}

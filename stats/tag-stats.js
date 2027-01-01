@@ -8,6 +8,12 @@ import { getMetricValuesInYear, getMetricValueFromPlayData } from './play-helper
 const TAG_NAMESPACE_SEPARATOR = ':';
 
 /**
+ * Stands in for a tag name on the list that ignores tags, so it can be selected
+ * and linked to like the others.
+ */
+const ALL_CATEGORIES_TAG = '*';
+
+/**
  * Close a title with "games" so it reads as a noun phrase. A tag that already
  * ends in "game" is pluralized instead of doubled up, so "Party Game" titles as
  * "Party Games" rather than "Party Game games".
@@ -124,14 +130,41 @@ function groupTagsByNamespace(tagGroups) {
 }
 
 /**
- * Get base games grouped by tag, each group ranked by rating descending.
+ * Rank base games by rating descending with unrated games last; ties break by
+ * metric value descending, then game name.
  *
- * Only base games are included. When a year is given, a tag's list holds only
- * games played that year; all time shows every base game carrying the tag,
- * whether or not it has ever been played. Games sort by rating descending with
- * unrated games last; ties break by metric value descending, then game name.
- * The metric value reflects plays in the selected year (or all time when year
- * is null).
+ * When a year is given, only games played that year are ranked; all time ranks
+ * every base game, whether or not it has ever been played. The metric value
+ * reflects plays in the selected year (or all time when year is null).
+ *
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {string} metric - Base metric: 'hours', 'sessions', or 'plays'
+ * @param {number|null} year - Optional year filter
+ * @returns {Array} Array of { game, rating, metricValue }
+ */
+function rankBaseGames(games, plays, metric, year = null) {
+  const playDataPerGame = getMetricValuesInYear(plays, year);
+  const emptyPlayData = { totalMinutes: 0, playCount: 0, uniqueDates: new Set() };
+
+  return games
+    .filter(game => game.isBaseGame && (year === null || playDataPerGame.has(game.id)))
+    .map(game => ({
+      game,
+      rating: game.rating,
+      metricValue: getMetricValueFromPlayData(playDataPerGame.get(game.id) || emptyPlayData, metric),
+    }))
+    .sort((a, b) => {
+      const ratingA = a.rating ?? -Infinity;
+      const ratingB = b.rating ?? -Infinity;
+      if (ratingB !== ratingA) return ratingB - ratingA;
+      if (b.metricValue !== a.metricValue) return b.metricValue - a.metricValue;
+      return a.game.name.localeCompare(b.game.name);
+    });
+}
+
+/**
+ * Get base games grouped by tag, each group in rankBaseGames order.
  *
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
@@ -140,46 +173,53 @@ function groupTagsByNamespace(tagGroups) {
  * @returns {Array} Array of { tag, games: [{ game, rating, metricValue }] } sorted by tag name
  */
 function getTopGamesByTag(games, plays, metric, year = null) {
-  const playDataPerGame = getMetricValuesInYear(plays, year);
-
-  const emptyPlayData = { totalMinutes: 0, playCount: 0, uniqueDates: new Set() };
-
-  // Group base games by each of their tags
   const tagGroups = new Map();
-  games.forEach(game => {
-    if (!game.isBaseGame) return;
-    if (!game.tags || game.tags.length === 0) return;
 
-    const playData = playDataPerGame.get(game.id);
-    // When filtering by year, only include games actually played that year
-    if (year !== null && !playData) return;
-
-    const metricValue = getMetricValueFromPlayData(playData || emptyPlayData, metric);
-
-    game.tags.forEach(tag => {
+  rankBaseGames(games, plays, metric, year).forEach(rankedGame => {
+    rankedGame.game.tags.forEach(tag => {
       if (!tagGroups.has(tag)) {
         tagGroups.set(tag, []);
       }
-      tagGroups.get(tag).push({ game, rating: game.rating, metricValue });
+      tagGroups.get(tag).push(rankedGame);
     });
   });
 
-  // Sort each group by rating (unrated last), then build a tag-sorted result
-  const result = [];
-  Array.from(tagGroups.keys())
+  return Array.from(tagGroups.keys())
     .sort((a, b) => a.localeCompare(b))
-    .forEach(tag => {
-      const groupGames = tagGroups.get(tag).sort((a, b) => {
-        const ratingA = a.rating ?? -Infinity;
-        const ratingB = b.rating ?? -Infinity;
-        if (ratingB !== ratingA) return ratingB - ratingA;
-        if (b.metricValue !== a.metricValue) return b.metricValue - a.metricValue;
-        return a.game.name.localeCompare(b.game.name);
-      });
-      result.push({ tag, games: groupGames });
-    });
+    .map(tag => ({ tag, games: tagGroups.get(tag) }));
+}
 
-  return result;
+/**
+ * Get every Top 10's section: one list across all categories, which ignores
+ * tags and holds only rated games, then the tag lists by namespace.
+ *
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {string} metric - Base metric: 'hours', 'sessions', or 'plays'
+ * @param {number|null} year - Optional year filter
+ * @returns {Array} Sections shaped like groupTagsByNamespace's; the all categories section has a null heading and is left out when no game qualifies
+ */
+function getTopTenSections(games, plays, metric, year = null) {
+  const tagSections = groupTagsByNamespace(getTopGamesByTag(games, plays, metric, year));
+  const ratedGames = rankBaseGames(games, plays, metric, year).filter(({ rating }) => rating !== null);
+
+  if (ratedGames.length === 0) {
+    return tagSections;
+  }
+
+  return [
+    {
+      namespace: null,
+      heading: null,
+      lists: [{
+        tag: ALL_CATEGORIES_TAG,
+        value: 'Across all categories',
+        title: { prefix: 'Top 10 games ', tag: 'across all categories', suffix: '' },
+        games: ratedGames,
+      }],
+    },
+    ...tagSections,
+  ];
 }
 
 /**
@@ -213,4 +253,4 @@ function getDataTagGroups(games) {
     }));
 }
 
-export { getTopGamesByTag, groupTagsByNamespace, getDataTagGroups };
+export { getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups };
