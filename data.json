@@ -8928,7 +8928,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "205ee7f3-4ce4-4bab-a364-cba9f1c04389",
@@ -16913,7 +16915,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "456f0410-995e-48a8-b742-86175f2cf471",
@@ -16945,8 +16949,13 @@
       "isExpansion": false,
       "isExpandalone": false,
       "isNonReplayable": false,
-      "tags": [],
-      "dataTags": [],
+      "tags": [
+        "Cooperative",
+        "Deckbuilder"
+      ],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "a3e6072a-ed63-4351-b7fa-8bbba0b02322",
@@ -17543,7 +17552,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "e453fb1e-0f95-4b3e-889e-fe2b4c7705dc",
@@ -19494,7 +19505,7 @@
       "expansionIds": [
         644
       ],
-      "typicalPlayTimeMinutes": 39
+      "typicalPlayTimeMinutes": 38
     },
     {
       "id": 644,
@@ -21824,7 +21835,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "a48fa026-3898-40bb-a783-29e0338fb487",
@@ -22862,7 +22875,9 @@
       "isExpandalone": false,
       "isNonReplayable": false,
       "tags": [],
-      "dataTags": [],
+      "dataTags": [
+        "Data:Sleeved"
+      ],
       "copies": [
         {
           "copyId": "607a13c8-704a-4ef6-ba4b-1e63a34a4d6f",
@@ -23414,6 +23429,19 @@
     }
   ],
   "plays": [
+    {
+      "gameId": 643,
+      "copyId": "18489bf6-c6fd-4ab0-a793-f1908c835a23",
+      "date": "2026-12-31",
+      "timestamp": "2026-12-31 15:59:23",
+      "durationMin": 37,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3
+      ],
+      "locationId": 1
+    },
     {
       "gameId": 153,
       "copyId": "054fabc5-18a9-45fd-a6a8-bc33b3c2537f",
@@ -58436,5 +58464,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-30T23:08:40.000Z"
+  "generatedAt": "2026-12-31T22:59:23.000Z"
 }
