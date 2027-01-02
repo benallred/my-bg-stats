@@ -705,38 +705,37 @@ describe('getFavoriteAchievements', () => {
     timestamp: `2024-01-${String(day).padStart(2, '0')} 10:00:00`,
     durationMin,
   });
-  const summarize = (rows) => rows.map(({ gameId, threshold, isReturn }) => ({ gameId, threshold, isReturn }));
 
   test('returns empty array when no base game was played', () => {
     expect(getFavoriteAchievements([{ id: 1, isBaseGame: false, rating: 10 }], [play(1, 1, 60)])).toEqual([]);
   });
 
-  test('marks each new #1, and a game that takes #1 back as a return', () => {
-    const plays = [play(1, 1, 60), play(2, 2, 120), play(1, 3, 120), play(1, 4, 60)];
-    const result = getFavoriteAchievements(games, plays);
-
-    expect(result[0]).toEqual({
-      type: AchievementType.FAVORITE,
-      timestamp: '2024-01-02 10:00:00',
-      gameId: 2,
-      threshold: 1,
-      isReturn: false,
-    });
-    expect(summarize(result.slice(1))).toEqual([{ gameId: 1, threshold: 1, isReturn: true }]);
-  });
-
   test('marks games entering and returning to the top 10 once ten others were played', () => {
     const plays = [
       ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)), // game 10 is last, at 110 minutes
-      play(11, 11, 115), // pushes game 10 out
-      play(10, 12, 20), // game 10 climbs back
-      play(12, 13, 10), // never gets in
+      play(11, 11, 115), // bumps game 10 out
+      play(10, 12, 20), // game 10 climbs back, bumping game 11 out
+      play(10, 13, 200), // becomes #1, which earns nothing
+      play(12, 14, 10), // never gets in
     ];
-    const topTen = getFavoriteAchievements(games, plays).filter(row => row.threshold === 10);
 
-    expect(summarize(topTen)).toEqual([
-      { gameId: 11, threshold: 10, isReturn: false },
-      { gameId: 10, threshold: 10, isReturn: true },
+    expect(getFavoriteAchievements(games, plays)).toEqual([
+      {
+        type: AchievementType.FAVORITE,
+        timestamp: '2024-01-11 10:00:00',
+        gameId: 11,
+        threshold: 10,
+        bumpedGameId: 10,
+        isReturn: false,
+      },
+      {
+        type: AchievementType.FAVORITE,
+        timestamp: '2024-01-12 10:00:00',
+        gameId: 10,
+        threshold: 10,
+        bumpedGameId: 11,
+        isReturn: true,
+      },
     ]);
   });
 });

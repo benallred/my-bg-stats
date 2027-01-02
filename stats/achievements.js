@@ -44,8 +44,8 @@ const PLAY_THRESHOLD_STEP = 250;
 // Threshold step for the unique-games-played count
 const UNIQUE_GAMES_THRESHOLD_STEP = 25;
 
-// Places among affinities worth an achievement
-const FAVORITE_RANKS = [1, 10];
+// Number of top affinities a game has to get into for an achievement
+const TOP_FAVORITES_COUNT = 10;
 
 // Pseudo-metric for the people h-index (not a per-game hours/sessions/plays value)
 const PEOPLE_METRIC = 'people';
@@ -573,24 +573,14 @@ function getLongestSessionAchievements(plays) {
 // Favorites (games climbing into the top affinities)
 // ---------------------------------------------------------------------------
 
-function getAffinityRankFromValues(scores, gameId) {
-  const ownScore = scores.get(gameId);
-  let rank = 1;
-  for (const score of scores.values()) {
-    if (score > ownScore) rank++;
-  }
-  return rank;
-}
-
 /**
- * Generate favorite achievements: each time a play lifts a game to #1 or into the
- * top 10 by affinity, including when it climbs back after dropping out. A
- * top N counts only once N other games have been played, so a game has to pass
- * another one to get in. Scores use today's ratings, so rating a game can change
- * past rows.
+ * Generate favorite achievements: each time a play lifts a game into the top 10 by
+ * affinity, including when it climbs back after being bumped out. They start once 10
+ * other games have been played, so a game always bumps one out to get in. Scores use
+ * today's ratings, so rating a game can change past rows.
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
- * @returns {Array} Rows of { type, timestamp, gameId, threshold, isReturn }, where threshold is the N of the top N
+ * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }
  */
 function getFavoriteAchievements(games, plays) {
   const baseGames = new Map(games.filter(game => game.isBaseGame).map(game => [game.id, game]));
@@ -602,32 +592,35 @@ function getFavoriteAchievements(games, plays) {
   const asOfTime = Date.parse(basePlays.at(-1).date);
   const decayedPlay = new Map();
   const scores = new Map();
-  const reached = new Map(FAVORITE_RANKS.map(rank => [rank, new Set()]));
+  const bumpedGameIds = new Set();
   const achievements = [];
 
   for (const play of basePlays) {
     const { gameId } = play;
-    const wasPlayed = scores.has(gameId);
-    const otherGameCount = scores.size - (wasPlayed ? 1 : 0);
-    const rankBefore = wasPlayed ? getAffinityRankFromValues(scores, gameId) : Infinity;
+    const scoreBefore = scores.get(gameId) ?? 0;
     addDecayedPlay(decayedPlay, play, asOfTime);
-    scores.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
-    const rankAfter = getAffinityRankFromValues(scores, gameId);
+    const scoreAfter = calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId));
+    scores.set(gameId, scoreAfter);
 
-    for (const threshold of FAVORITE_RANKS) {
-      if (rankAfter > threshold) continue;
-      const reachedGames = reached.get(threshold);
-      if (rankBefore > threshold && otherGameCount >= threshold) {
-        achievements.push({
-          type: AchievementType.FAVORITE,
-          timestamp: play.timestamp,
-          gameId,
-          threshold,
-          isReturn: reachedGames.has(gameId),
-        });
-      }
-      reachedGames.add(gameId);
-    }
+    // A play only changes its own game's score, so the score to beat is the
+    // 10th best among the other games
+    const tenthOtherGame = [...scores]
+      .filter(([id]) => id !== gameId)
+      .sort(([, a], [, b]) => b - a)[TOP_FAVORITES_COUNT - 1];
+    if (!tenthOtherGame) continue;
+
+    const [bumpedGameId, bumpedScore] = tenthOtherGame;
+    if (scoreBefore > bumpedScore || scoreAfter <= bumpedScore) continue;
+
+    achievements.push({
+      type: AchievementType.FAVORITE,
+      timestamp: play.timestamp,
+      gameId,
+      threshold: TOP_FAVORITES_COUNT,
+      bumpedGameId,
+      isReturn: bumpedGameIds.has(gameId),
+    });
+    bumpedGameIds.add(bumpedGameId);
   }
 
   return achievements;
