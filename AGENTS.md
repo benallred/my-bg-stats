@@ -87,7 +87,9 @@ function calculateHIndex(games, plays, metric = Metric.PLAYS) {}
 
 ### Comments
 
-Make names self-explanatory instead of adding a comment. If a constant or function needs a comment to say what it is, rename it. Doc blocks that explain a function's parameters and results are fine, but not ones with only a description.
+Make names self-explanatory instead of adding a comment. If a constant or function needs a comment to say what it is, rename it.
+
+This project isn't in TypeScript, so give every module function a doc block that states the types of its arguments. Don't write a doc block with only a description.
 
 ### Trailing Commas
 
