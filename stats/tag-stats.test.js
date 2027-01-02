@@ -60,20 +60,20 @@ describe('getTopGamesByTag', () => {
     expect(twoPlayer.games.map(g => g.game.name).sort()).toEqual(['Alpha', 'Delta']);
   });
 
-  test('ranks by affinity as of the selected year', () => {
-    const decayingGames = [
+  test('ranks a year by the plays in that year alone', () => {
+    const partyGames = [
       { id: 1, name: 'Zeta', rating: 8, isBaseGame: true, tags: ['Party'] },
       { id: 2, name: 'Yankee', rating: 9, isBaseGame: true, tags: ['Party'] },
     ];
-    const decayingPlays = [
-      { gameId: 1, date: '2022-01-01', durationMin: 600 },
-      { gameId: 2, date: '2022-01-01', durationMin: 60 },
-      { gameId: 2, date: '2024-06-01', durationMin: 600 },
+    const partyPlays = [
+      { gameId: 1, date: '2023-01-01', durationMin: 6000 },
+      { gameId: 1, date: '2024-06-01', durationMin: 60 },
+      { gameId: 2, date: '2024-06-01', durationMin: 120 },
     ];
-    const namesFor = (year) => getTopGamesByTag(decayingGames, decayingPlays, TODAY, year)[0].games.map(g => g.game.name);
+    const namesFor = (year) => getTopGamesByTag(partyGames, partyPlays, TODAY, year)[0].games.map(g => g.game.name);
 
-    expect(namesFor(2022)).toEqual(['Zeta', 'Yankee']);
-    expect(namesFor(null)).toEqual(['Yankee', 'Zeta']);
+    expect(namesFor(2024)).toEqual(['Yankee', 'Zeta']);
+    expect(namesFor(null)).toEqual(['Zeta', 'Yankee']);
   });
 
   test('reports the affinity, or null for a game never played', () => {

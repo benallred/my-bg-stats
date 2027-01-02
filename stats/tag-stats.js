@@ -3,7 +3,7 @@
  * group games by source-data mapping tag for diagnostics
  */
 
-import { getMetricValuesInYear } from './play-helpers.js';
+import { filterPlaysByYear } from './play-helpers.js';
 import { getAffinities, createAffinityComparator } from './affinity.js';
 
 const TAG_NAMESPACE_SEPARATOR = ':';
@@ -137,8 +137,8 @@ function groupTagsByNamespace(tagGroups) {
 /**
  * Rank base games by affinity.
  *
- * When a year is given, only games played that year are ranked, by their affinity
- * as of the end of that year; all time ranks every base game, whether or not it
+ * When a year is given, only games played that year are ranked, by affinity from
+ * that year's plays alone; all time ranks every base game, whether or not it
  * has ever been played.
  *
  * @param {Array} games - Array of game objects
@@ -148,12 +148,12 @@ function groupTagsByNamespace(tagGroups) {
  * @returns {Array} Array of { game, affinity }; affinity is null for a game never played
  */
 function rankBaseGames(games, plays, today, year = null) {
-  const playDataPerGame = getMetricValuesInYear(plays, year);
-  const affinities = getAffinities(games, plays, today, year);
+  const countedPlays = filterPlaysByYear(plays, year);
+  const affinities = getAffinities(games, countedPlays, today, year);
 
   return games
-    .filter(game => game.isBaseGame && (year === null || playDataPerGame.has(game.id)))
-    .sort(createAffinityComparator(affinities, plays))
+    .filter(game => game.isBaseGame && (year === null || affinities.has(game.id)))
+    .sort(createAffinityComparator(affinities, countedPlays))
     .map(game => ({
       game,
       affinity: affinities.get(game.id) ?? null,
