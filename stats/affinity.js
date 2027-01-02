@@ -12,75 +12,75 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const HALF_LIFE_DAYS = 2 * 365.25;
 
 /** Rating that counts for nothing; measuring from here widens the gap between a 10 and a 7 */
-const NEUTRAL_RATING = 4.5;
+const BASELINE_RATING = 4.5;
 
 /**
  * Least a rating counts for, so that among disliked games the more played one still
- * scores higher. Below the 0.5 of a 5, the next rating above neutral.
+ * scores higher. Below the 0.5 of a 5, the next rating above the baseline.
  */
 const MIN_RATING_WEIGHT = 0.1;
 
 /** Rating a game is scored with until it has one */
-const UNRATED_STAND_IN_RATING = 5;
+const DEFAULT_RATING = 5;
 
 function getScoringRating(game) {
-  return game.rating ?? UNRATED_STAND_IN_RATING;
+  return game.rating ?? DEFAULT_RATING;
 }
 
-function getFade(date, asOfTime) {
+function getDecay(date, asOfTime) {
   const daysAgo = (asOfTime - Date.parse(date)) / MS_PER_DAY;
   return 0.5 ** (daysAgo / HALF_LIFE_DAYS);
 }
 
 /**
- * Add a play to its game's faded totals. A month counts once however often the game
+ * Add a play to its game's decayed totals. A month counts once however often the game
  * was played in it, and ages from its first day. Ages from its last day would be
  * negative during the month, and holding them at zero would let time passing
  * reorder games.
- * @param {Map} fadedPlay - Map of gameId -> { minutes, months, monthsPlayed }, changed in place
+ * @param {Map} decayedPlay - Map of gameId -> { minutes, months, monthsPlayed }, changed in place
  * @param {Object} play - Play object
  * @param {number} asOfTime - Date the age is counted from, in ms since the epoch
  */
-function addFadedPlay(fadedPlay, play, asOfTime) {
-  if (!fadedPlay.has(play.gameId)) {
-    fadedPlay.set(play.gameId, { minutes: 0, months: 0, monthsPlayed: new Set() });
+function addDecayedPlay(decayedPlay, play, asOfTime) {
+  if (!decayedPlay.has(play.gameId)) {
+    decayedPlay.set(play.gameId, { minutes: 0, months: 0, monthsPlayed: new Set() });
   }
-  const totals = fadedPlay.get(play.gameId);
-  totals.minutes += play.durationMin * getFade(play.date, asOfTime);
+  const totals = decayedPlay.get(play.gameId);
+  totals.minutes += play.durationMin * getDecay(play.date, asOfTime);
 
   const month = play.date.slice(0, 7);
   if (!totals.monthsPlayed.has(month)) {
     totals.monthsPlayed.add(month);
-    totals.months += getFade(`${month}-01`, asOfTime);
+    totals.months += getDecay(`${month}-01`, asOfTime);
   }
 }
 
 /**
- * Score a game from its faded totals. The inner root is the geometric mean of hours
+ * Score a game from its decayed totals. The inner root is the geometric mean of hours
  * and months; the outer one makes each extra hour or month add a little less.
  */
 function calculateAffinity(game, { minutes, months }) {
-  const ratingWeight = Math.max(getScoringRating(game) - NEUTRAL_RATING, MIN_RATING_WEIGHT);
+  const ratingWeight = Math.max(getScoringRating(game) - BASELINE_RATING, MIN_RATING_WEIGHT);
   return ratingWeight * Math.sqrt(Math.sqrt((minutes / 60) * months));
 }
 
-function getFadedPlayPerGame(plays, today, year) {
+function getDecayedPlayPerGame(plays, today, year) {
   const yearEnd = `${year}-12-31`;
   const asOfDate = year !== null && yearEnd < today ? yearEnd : today;
   const asOfTime = Date.parse(asOfDate);
 
-  const fadedPlay = new Map();
+  const decayedPlay = new Map();
   plays.forEach(play => {
-    if (isPlayInOrBeforeYear(play, year)) addFadedPlay(fadedPlay, play, asOfTime);
+    if (isPlayInOrBeforeYear(play, year)) addDecayedPlay(decayedPlay, play, asOfTime);
   });
-  return fadedPlay;
+  return decayedPlay;
 }
 
 /**
  * Score every base game played through a given year.
  *
- * Affinity = (rating - 4.5) x sqrt(sqrt(faded hours x faded months)), where hours and
- * months played halve in weight every two years. Everything fades at the same rate,
+ * Affinity = (rating - 4.5) x sqrt(sqrt(decayed hours x decayed months)), where hours and
+ * months played halve in weight every two years. Everything decays at the same rate,
  * so time passing shrinks every affinity but never reorders them: only a play or a new
  * rating does.
  *
@@ -91,11 +91,11 @@ function getFadedPlayPerGame(plays, today, year) {
  * @returns {Map} Map of gameId -> affinity; games never played by then are absent
  */
 function getAffinities(games, plays, today, year = null) {
-  const fadedPlay = getFadedPlayPerGame(plays, today, year);
+  const decayedPlay = getDecayedPlayPerGame(plays, today, year);
 
   return new Map(games
-    .filter(game => game.isBaseGame && fadedPlay.has(game.id))
-    .map(game => [game.id, calculateAffinity(game, fadedPlay.get(game.id))]));
+    .filter(game => game.isBaseGame && decayedPlay.has(game.id))
+    .map(game => [game.id, calculateAffinity(game, decayedPlay.get(game.id))]));
 }
 
 /**
@@ -124,31 +124,6 @@ function rankByAffinity(games, plays, affinities) {
   return games
     .filter(game => affinities.has(game.id))
     .sort(createAffinityComparator(affinities, plays));
-}
-
-/**
- * Get the numbers behind the top favorite's affinity, for explaining the formula.
- * @param {Array} games - Array of game objects
- * @param {Array} plays - Array of play objects
- * @param {string} today - Today's date (YYYY-MM-DD)
- * @returns {Object} { game, rating, totalMinutes, fadedMinutes, monthCount, fadedMonths, affinity },
- *   where rating is the stand-in rating when the game has none
- */
-function getTopFavoriteBreakdown(games, plays, today) {
-  const scores = getAffinities(games, plays, today);
-  const [game] = rankByAffinity(games, plays, scores);
-  const { minutes, months, monthsPlayed } = getFadedPlayPerGame(plays, today, null).get(game.id);
-  return {
-    game,
-    rating: getScoringRating(game),
-    totalMinutes: plays
-      .filter(play => play.gameId === game.id)
-      .reduce((sum, play) => sum + play.durationMin, 0),
-    fadedMinutes: minutes,
-    monthCount: monthsPlayed.size,
-    fadedMonths: months,
-    affinity: scores.get(game.id),
-  };
 }
 
 /**
@@ -196,12 +171,11 @@ function getFavoriteChanges(games, plays, today, year, count) {
 }
 
 export {
-  addFadedPlay,
+  addDecayedPlay,
   calculateAffinity,
   getAffinities,
   createAffinityComparator,
   rankByAffinity,
   getAffinityRank,
   getFavoriteChanges,
-  getTopFavoriteBreakdown,
 };

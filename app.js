@@ -96,7 +96,6 @@ import {
   rankByAffinity,
   getAffinityRank,
   getFavoriteChanges,
-  getTopFavoriteBreakdown,
   ALL_GAMES_TAG,
   getTopTenSections,
   getDataTagGroups,
@@ -270,7 +269,7 @@ function renderGameNameWithTinyThumbnail(game) {
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
 
-const AFFINITY_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Hours and months have a half-life of 2 years. A game with no rating is scored as a 5.';
+const AFFINITY_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Hours and months have a half-life of 2 years. A game with no rating is given a default rating of 5.';
 
 // Shelf gallery photos
 const shelfPhotos = [
@@ -2343,18 +2342,8 @@ function renderStaircaseLevelModal() {
 
 /**
  * Show affinity info modal
- * Works the formula through with the current top favorite
  */
 function renderAffinityModal() {
-    const { game, rating, totalMinutes, fadedMinutes, monthCount, fadedMonths, affinity } =
-        getTopFavoriteBreakdown(gameData.games, gameData.plays, getTodayDate());
-    const fadedHours = (fadedMinutes / 60).toFixed(1);
-
-    document.getElementById('affinity-modal-example').innerHTML = `
-        <p>For example, your top favorite today is <strong>${escapeHtml(game.name)}</strong>, rated <strong>${rating}</strong>. Its ${(totalMinutes / 60).toFixed(1)} hours have faded to <strong>${fadedHours}</strong>, and its ${monthCount} months to <strong>${fadedMonths.toFixed(1)}</strong>.</p>
-        <p>(${rating} &minus; 4.5) &times; &radic;(&radic;(${fadedHours} &times; ${fadedMonths.toFixed(1)})) = <strong>${affinity.toFixed(1)}</strong></p>
-    `;
-
     document.getElementById('affinity-modal').style.display = 'flex';
 }
 

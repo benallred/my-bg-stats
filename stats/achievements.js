@@ -14,7 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
-import { addFadedPlay, calculateAffinity } from './affinity.js';
+import { addDecayedPlay, calculateAffinity } from './affinity.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -597,10 +597,10 @@ function getFavoriteAchievements(games, plays) {
   const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
   if (basePlays.length === 0) return [];
 
-  // All play fades at the same rate, so scores faded to one shared date rank
+  // All play decays at the same rate, so scores decayed to one shared date rank
   // the games as they stood after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
-  const fadedPlay = new Map();
+  const decayedPlay = new Map();
   const scores = new Map();
   const reached = new Map(FAVORITE_RANKS.map(rank => [rank, new Set()]));
   const achievements = [];
@@ -610,8 +610,8 @@ function getFavoriteAchievements(games, plays) {
     const wasPlayed = scores.has(gameId);
     const otherGameCount = scores.size - (wasPlayed ? 1 : 0);
     const rankBefore = wasPlayed ? getAffinityRankFromValues(scores, gameId) : Infinity;
-    addFadedPlay(fadedPlay, play, asOfTime);
-    scores.set(gameId, calculateAffinity(baseGames.get(gameId), fadedPlay.get(gameId)));
+    addDecayedPlay(decayedPlay, play, asOfTime);
+    scores.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
     const rankAfter = getAffinityRankFromValues(scores, gameId);
 
     for (const threshold of FAVORITE_RANKS) {

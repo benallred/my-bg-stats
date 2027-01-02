@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
-import { getAffinities, createAffinityComparator, getAffinityRank, getFavoriteChanges, getTopFavoriteBreakdown } from './affinity.js';
+import { getAffinities, createAffinityComparator, getAffinityRank, getFavoriteChanges } from './affinity.js';
 
-// The first of a month, so a month played today has not faded
+// The first of a month, so a month played today has not decayed
 const TODAY = '2026-06-01';
 const TWO_YEARS_EARLIER = '2024-06-01';
 
@@ -9,7 +9,7 @@ const baseGame = (id, rating) => ({ id, name: `Game ${id}`, isBaseGame: true, ra
 const play = (gameId, date, durationMin) => ({ gameId, date, durationMin });
 
 describe('getAffinities', () => {
-  test('multiplies the rating above neutral by the fourth root of hours times months', () => {
+  test('multiplies the rating above the baseline by the fourth root of hours times months', () => {
     const scores = getAffinities([baseGame(1, 10)], [play(1, TODAY, 960)], TODAY);
     expect(scores.get(1)).toBeCloseTo(5.5 * 2);
   });
@@ -124,19 +124,5 @@ describe('getFavoriteChanges', () => {
     expect(result.hasPreviousYear).toBe(false);
     expect(result.favorites.map(({ game }) => game.id)).toEqual([1, 2]);
     expect(result.dropped).toEqual([]);
-  });
-});
-
-describe('getTopFavoriteBreakdown', () => {
-  test('shows the numbers behind the highest affinity', () => {
-    const games = [baseGame(1, 8), baseGame(2, 10)];
-    const plays = [play(1, TODAY, 60), play(2, TODAY, 120), play(2, TWO_YEARS_EARLIER, 240)];
-
-    const breakdown = getTopFavoriteBreakdown(games, plays, TODAY);
-
-    expect(breakdown).toMatchObject({ game: games[1], rating: 10, totalMinutes: 360, monthCount: 2 });
-    expect(breakdown.fadedMinutes).toBeCloseTo(240, 0);
-    expect(breakdown.fadedMonths).toBeCloseTo(1.5, 2);
-    expect(breakdown.affinity).toBeCloseTo(5.5 * 6 ** 0.25, 1);
   });
 });
