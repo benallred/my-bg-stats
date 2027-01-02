@@ -85,6 +85,10 @@ function calculateHIndex(games, plays, metric, year = null) {}
 function calculateHIndex(games, plays, metric = Metric.PLAYS) {}
 ```
 
+### Comments
+
+Make names self-explanatory instead of adding a comment. If a constant or function needs a comment to say what it is, rename it. Doc blocks that explain a function's parameters and results are fine, but not ones with only a description.
+
 ### Trailing Commas
 
 Use trailing commas in every multi-line array, object, parameter list, argument list, import, and export.
