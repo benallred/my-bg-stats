@@ -2574,8 +2574,8 @@ function renderGameDetailModal(gameId) {
     const fmtRank = (rank) => rank > 0 ? `#${rank}` : '—';
     html += `<div class="game-detail-section-card">`;
     html += `<h4>Ranking</h4>`;
-    const affinityText = affinityRank > 0 ? `#${affinityRank} (${affinity.toFixed(1)})` : '—';
-    html += `<div class="game-detail-row"><span class="label">Favorite ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${affinityText}</span></div>`;
+    const affinityText = affinityRank > 0 && isHiddenEnabled() ? ` (${affinity.toFixed(1)})` : '';
+    html += `<div class="game-detail-row"><span class="label">Favorite ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${fmtRank(affinityRank)}${affinityText}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Hours</span><span class="value">${fmtRank(hoursRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Sessions</span><span class="value">${fmtRank(sessionsRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Plays</span><span class="value">${fmtRank(playsRank)}</span></div>`;
