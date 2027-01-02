@@ -269,7 +269,7 @@ function renderGameNameWithTinyThumbnail(game) {
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
 
-const AFFINITY_EXPLANATION = 'Affinity combines rating, hours played, and how many different months the game was played in. Hours and months have a half-life of 2 years.';
+const AFFINITY_EXPLANATION = 'Affinity combines rating, hours played, and consistency. Hours and consistency have a half-life of 2 years.';
 
 // Shelf gallery photos
 const shelfPhotos = [
