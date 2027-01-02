@@ -374,5 +374,6 @@ export {
   wasGameAcquiredInOrBeforeYear,
   getGameAcquisitionDate,
   searchGames,
+  createMostPlayedComparator,
   getLinkedBaseGame,
 };

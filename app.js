@@ -54,7 +54,6 @@ import {
   getDaysPlayedByGame,
   getTopGamesByMetric,
   getTopNewToMeGames,
-  getTopReturningGames,
   getTimeAndActivityStats,
   getLoggingTotals,
   getSoloStats,
@@ -91,6 +90,11 @@ import {
   getGamePricePaid,
   calculateCostPerMetric,
   getGameRankings,
+  getAffinities,
+  createAffinityComparator,
+  rankByAffinity,
+  getAffinityRank,
+  getFavoriteChanges,
   ALL_GAMES_TAG,
   getTopTenSections,
   getDataTagGroups,
@@ -263,6 +267,8 @@ function renderGameNameWithTinyThumbnail(game) {
 
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
+
+const AFFINITY_EXPLANATION = 'Affinity combines rating, hours played, and consistency. Plays have a half-life of 2 years.';
 
 // Shelf gallery photos
 const shelfPhotos = [
@@ -1099,13 +1105,20 @@ function isPlayBasedStat(statType) {
 }
 
 /**
+ * @returns {string} YYYY-MM-DD
+ */
+function getTodayInLocalTime() {
+    const now = new Date();
+    const pad = (part) => String(part).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
  * Calculate the cached stats that depend on the base metric
  * @returns {Object} Entries for statsCache
  */
 function calculateMetricStats() {
     return {
-        // Top 10's (rating-ranked, metric value respects the year filter)
-        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -1158,6 +1171,8 @@ function updateAllStats() {
         unratedGames: getOwnedBaseGamesWithoutRating(gameData.games, gameData.plays),
         preorderedCopies: getPreorderedCopies(gameData.games),
         dataTagGroups: getDataTagGroups(gameData.games),
+        affinities: getAffinities(gameData.games, gameData.plays, getTodayInLocalTime(), null),
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayInLocalTime(), currentYear),
         suggestedGames: getSuggestedGames(gameData.games, gameData.plays),
         dailySessionStats: getDailySessionStats(gameData.plays, currentYear),
         achievements: getAchievements({
@@ -1286,12 +1301,10 @@ function updateAllStats() {
             topNewToMeGamesByHours: getTopNewToMeGames(gameData.games, gameData.plays, currentYear, Metric.HOURS, 2),
             topNewToMeGamesBySessions: getTopNewToMeGames(gameData.games, gameData.plays, currentYear, Metric.SESSIONS, 2),
 
-            // Top returning games (for summary)
-            topReturningGamesByHours: getTopReturningGames(gameData.games, gameData.plays, currentYear, Metric.HOURS, 2),
-            topReturningGamesBySessions: getTopReturningGames(gameData.games, gameData.plays, currentYear, Metric.SESSIONS, 2),
-
             // Most consistent game (played in most months)
             mostConsistentGame: getMostConsistentGame(gameData.games, gameData.plays, currentYear),
+
+            favoriteChanges: getFavoriteChanges(gameData.games, gameData.plays, getTodayInLocalTime(), currentYear, 10),
         };
         // Populate value club cache dynamically for each tier and metric
         ValueClub.values.forEach(tierValue => {
@@ -2182,8 +2195,12 @@ function setupEventListeners() {
         e.stopPropagation();
         openStaircaseLevelModal();
     });
+    document.getElementById('top-tens-info-icon')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAffinityModal();
+    });
 
-    ['h-index-modal', 'people-h-index-modal', 'staircase-level-modal'].forEach((id) => {
+    ['h-index-modal', 'people-h-index-modal', 'staircase-level-modal', 'affinity-modal'].forEach((id) => {
         const m = document.getElementById(id);
         m?.querySelector('.modal-backdrop')?.addEventListener('click', requestCloseModal);
         m?.querySelector('.modal-close')?.addEventListener('click', requestCloseModal);
@@ -2314,6 +2331,10 @@ function renderStaircaseLevelModal() {
     exampleDiv.innerHTML = `<p>${exampleText}</p><p>${improveText}</p>`;
 
     modal.style.display = 'flex';
+}
+
+function renderAffinityModal() {
+    document.getElementById('affinity-modal').style.display = 'flex';
 }
 
 /**
@@ -2450,7 +2471,9 @@ function renderGameDetailModal(gameId) {
         .sort((a, b) => a.bggId - b.bggId);
 
     // Rankings (among base games)
-    const { ratingRank, hoursRank, sessionsRank, playsRank } = getGameRankings(gameData.games, gameData.plays, gameId);
+    const { hoursRank, sessionsRank, playsRank } = getGameRankings(gameData.games, gameData.plays, gameId);
+    const affinity = statsCache.affinities.get(gameId);
+    const affinityRank = getAffinityRank(gameData.games, gameData.plays, statsCache.affinities, gameId);
 
     // --- Format helpers ---
     const fmtMinutes = (minutes) => {
@@ -2541,7 +2564,8 @@ function renderGameDetailModal(gameId) {
     const fmtRank = (rank) => rank > 0 ? `#${rank}` : '—';
     html += `<div class="game-detail-section-card">`;
     html += `<h4>Ranking</h4>`;
-    html += `<div class="game-detail-row"><span class="label">By Rating</span><span class="value">${fmtRank(ratingRank)}</span></div>`;
+    const affinityText = affinityRank > 0 && isHiddenEnabled() ? ` (${affinity.toFixed(1)})` : '';
+    html += `<div class="game-detail-row"><span class="label">Favorite ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${fmtRank(affinityRank)}${affinityText}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Hours</span><span class="value">${fmtRank(hoursRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Sessions</span><span class="value">${fmtRank(sessionsRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Plays</span><span class="value">${fmtRank(playsRank)}</span></div>`;
@@ -2710,24 +2734,43 @@ function renderGameDetailModal(gameId) {
 }
 
 /**
- * Every achievement triggered by a play of the given games, most recent first.
+ * @param {number} gameId - ID of the game
+ * @returns {string} Escaped game name
+ */
+function getGameNameHtml(gameId) {
+    return escapeHtml(gameData.games.find(game => game.id === gameId).name);
+}
+
+/**
+ * @param {{ bumpedGameId: number, gameId: number, threshold: number }} row - Row from getFavoriteAchievements
+ * @returns {string} HTML
+ */
+function renderBumpedOutText(row) {
+    return `${getGameNameHtml(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${getGameNameHtml(row.gameId)}`;
+}
+
+/**
+ * Every achievement triggered by a play of the given games or bumping one of them out, most recent first.
  * Expansions are included because the modal for an expansion or expandalone shows its base game.
  * @param {Array} games - The modal's game followed by its expansions
  * @returns {string} Section HTML, or '' when none of the games has an achievement
  */
 function renderGameAchievementHistory(games) {
     const gameById = new Map(games.map(g => [g.id, g]));
-    const achievements = statsCache.achievements.filter(a => gameById.has(a.gameId));
+    const achievements = statsCache.achievements.filter(a => gameById.has(a.gameId) || gameById.has(a.bumpedGameId));
     if (achievements.length === 0) return '';
 
     const playerNameById = new Map(gameData.players.map(p => [p.playerId, p.name]));
     const items = achievements.map(achievement => {
         const meta = ACHIEVEMENT_TYPE_META[achievement.type];
-        const gameHtml = gameById.get(achievement.gameId).name;
+        const wasBumped = gameById.has(achievement.bumpedGameId);
+        const text = wasBumped
+            ? renderBumpedOutText(achievement)
+            : meta.renderText(achievement, gameById.get(achievement.gameId).name, playerNameById.get(achievement.playerId));
         return `<li class="game-detail-achievement">
-            <span class="achievement-chip ${meta.chipClass}" title="${meta.label}"><span class="achievement-chip__icon">${meta.icon}</span></span>
+            <span class="achievement-chip ${meta.chipClass}" title="${meta.label}"><span class="achievement-chip__icon">${wasBumped ? '💔' : meta.icon}</span></span>
             <div>
-                <div>${meta.renderText(achievement, gameHtml, playerNameById.get(achievement.playerId))}</div>
+                <div>${text}</div>
                 <div class="game-detail-achievement-date">${formatDateWithWeekdayAndYear(achievement.timestamp)}</div>
             </div>
         </li>`;
@@ -2950,7 +2993,8 @@ const statDetailHandlers = {
             const yearText = currentYear
                 ? `<span style="white-space: nowrap">(${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
-            return `Top 10's ${yearText}`;
+            const infoIcon = '<svg class="info-icon" style="margin-left: 0.5rem; cursor: pointer;" width="16" height="16" viewBox="0 0 16 16" aria-label="Show affinity information" onclick="window.showAffinityModal(); event.stopPropagation();"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg>';
+            return `Top 10's ${yearText}${infoIcon}`;
         },
         render: (detailContent, statsCache) => {
             showTopTensDetail(detailContent, statsCache);
@@ -4582,7 +4626,7 @@ function showVirtualShelf(container) {
     const getMetric = (gameId) => metricMap.get(gameId) || { totalMinutes: 0, uniqueDays: 0, playCount: 0 };
 
     // Sort
-    const sortCol = currentSortCol || 'rating';
+    const sortCol = currentSortCol || 'favorite';
     const sortDir = currentSortDir || 'desc';
     const dirMul = sortDir === 'asc' ? 1 : -1;
 
@@ -4591,9 +4635,16 @@ function showVirtualShelf(container) {
         || (getMetric(bId).uniqueDays - getMetric(aId).uniqueDays)
         || (getMetric(bId).playCount - getMetric(aId).playCount);
 
+    const compareByAffinity = createAffinityComparator(statsCache.affinities, gameData.plays);
+    const favoriteRanks = new Map(
+        rankByAffinity(games, gameData.plays, statsCache.affinities).map((game, index) => [game.id, index + 1]),
+    );
+
     games.sort((a, b) => {
         let primary;
         switch (sortCol) {
+            case 'favorite':
+                return -dirMul * compareByAffinity(a, b);
             case 'rating': {
                 const rA = a.rating ?? -1;
                 const rB = b.rating ?? -1;
@@ -4626,6 +4677,8 @@ function showVirtualShelf(container) {
 
     const renderSortValueOverlay = (game) => {
         switch (sortCol) {
+            case 'favorite':
+                return renderValueLabel(favoriteRanks.get(game.id), favoriteRanks.get(game.id));
             case 'rating':
                 return game.rating == null ? '' : renderRatingHexagon(game.rating, 'virtual-shelf-rating');
             case 'hours': {
@@ -4699,11 +4752,12 @@ function renderVirtualShelfControls(summaryElement, detailContent) {
     const playedGameIds = new Set(gameData.plays.map(p => p.gameId));
     const unownedPlayedCount = baseGames.filter(game => !isGameOwned(game) && playedGameIds.has(game.id)).length;
 
-    const currentSort = currentSortCol || 'rating';
+    const currentSort = currentSortCol || 'favorite';
     const currentDir = currentSortDir || 'desc';
 
     const sortOptions = [
         { key: 'name', label: 'Name', defaultDir: 'asc' },
+        { key: 'favorite', label: 'Favorite', defaultDir: 'desc' },
         { key: 'rating', label: 'Rating', defaultDir: 'desc' },
         { key: 'hours', label: 'Hours', defaultDir: 'desc' },
         { key: 'sessions', label: 'Sessions', defaultDir: 'desc' },
@@ -5181,6 +5235,15 @@ const ACHIEVEMENT_TYPE_META = {
             return `Reached ${row.threshold} unique games played while playing ${gameHtml}`;
         },
     },
+    [AchievementType.FAVORITE]: {
+        label: 'Favorites',
+        icon: '❤️',
+        chipClass: 'achievement-chip--favorite',
+        renderText: (row, gameHtml) => {
+            const entered = `${gameHtml} ${row.isReturn ? 'returned to' : 'entered'} your top ${row.threshold} favorites`;
+            return row.bumpedGameId === null ? entered : `${entered}, bumping out ${getGameNameHtml(row.bumpedGameId)}`;
+        },
+    },
     [AchievementType.STREAK]: {
         label: 'Streaks',
         icon: '🔥',
@@ -5478,14 +5541,6 @@ function maybeShowRecentAchievementToasts() {
 const TOP_TEN_LIST_SIZE = 10;
 const TOP_TEN_SHOW_FEWER_LABEL = 'Show top 10 only';
 
-function formatTopTenMetricValue(value) {
-    const label = value === 1
-        ? { hours: 'hour', sessions: 'session', plays: 'play' }[currentBaseMetric]
-        : currentBaseMetric;
-    const formatted = currentBaseMetric === Metric.HOURS ? value.toFixed(1) : value;
-    return `${formatted} ${label}`;
-}
-
 /**
  * Build the pill that selects one Top 10. The pill carries only the tag's
  * value — the pane title already says "Top 10's" and the section heading names
@@ -5540,6 +5595,7 @@ function renderTopTenPanel(list) {
     const gameCount = list.games.length;
     const hasOverflow = gameCount > TOP_TEN_LIST_SIZE;
     const showingAll = hasOverflow && showAllTopTenGames;
+    const showAffinity = isHiddenEnabled();
 
     const items = list.games.map((item, index) => {
         const rank = index + 1;
@@ -5548,8 +5604,7 @@ function renderTopTenPanel(list) {
             <div class="top-tens-game-item${overflowClass}">
                 <span class="top-tens-game-rank">${rank}</span>
                 <span class="top-tens-game-name">${renderGameNameWithThumbnail(item.game)}</span>
-                <span class="top-tens-game-rating">${renderRatingHexagon(item.rating)}</span>
-                <span class="top-tens-game-value">${formatTopTenMetricValue(item.metricValue)}</span>
+                ${showAffinity && item.affinity !== null ? `<span class="top-tens-game-affinity">${item.affinity.toFixed(1)} affinity</span>` : ''}
             </div>
         `;
     }).join('');
@@ -5953,27 +6008,21 @@ function showYearReviewDetail(container, statsCache) {
         }
     }
 
-    // Returning favorites (by sessions and hours)
-    const topReturningBySessions = statsCache.yearReview.topReturningGamesBySessions?.[0];
-    const topReturningByHours = statsCache.yearReview.topReturningGamesByHours?.[0];
-    if (topReturningBySessions) {
-        let hoursGame = topReturningByHours;
-        // If same game tops both metrics, use second by hours
-        if (hoursGame && topReturningByHours.game.id === topReturningBySessions.game.id) {
-            const secondByHours = statsCache.yearReview.topReturningGamesByHours?.[1];
-            hoursGame = secondByHours || null;
-        }
-        if (hoursGame) {
-            summaryBullets.push(`Returning favorites were ${renderGameNameWithTinyThumbnail(topReturningBySessions.game)} (${topReturningBySessions.sessions} <span class="metric-name sessions">sessions</span>) and ${renderGameNameWithTinyThumbnail(hoursGame.game)} (${formatApproximateHours(hoursGame.hours)} <span class="metric-name hours">hours</span>)`);
-        } else {
-            summaryBullets.push(`Returning favorite was ${renderGameNameWithTinyThumbnail(topReturningBySessions.game)} (${topReturningBySessions.sessions} <span class="metric-name sessions">sessions</span>)`);
-        }
-    }
-
     // Most consistent game (played in most months)
     const mostConsistentGame = statsCache.yearReview.mostConsistentGame;
     if (mostConsistentGame && mostConsistentGame.monthCount > 1) {
         summaryBullets.push(`Most consistent game was ${renderGameNameWithTinyThumbnail(mostConsistentGame.game)} (played in ${mostConsistentGame.monthCount} months)`);
+    }
+
+    const yearTopTen = findTopTenList(statsCache.topTenSections, ALL_GAMES_TAG);
+    if (yearTopTen !== null) {
+        summaryBullets.push(`Top game of the year was ${renderGameNameWithTinyThumbnail(yearTopTen.games[0].game)}`);
+    }
+
+    const { favorites, dropped, hasPreviousYear } = statsCache.yearReview.favoriteChanges;
+    const enteredFavorites = favorites.filter(item => item.previousRank === null || item.previousRank > 10);
+    if (hasPreviousYear && enteredFavorites.length > 0) {
+        summaryBullets.push(`${formatNaturalList(enteredFavorites.map(item => renderGameNameWithTinyThumbnail(item.game)))} entered the top 10 of all time`);
     }
 
     // Longest single play summary
@@ -6477,6 +6526,52 @@ function showYearReviewDetail(container, statsCache) {
             </table>
         `;
         detailDiv.appendChild(gameHighlightsSubsection);
+    }
+
+    if (favorites.length > 0) {
+        const formatFavoriteMove = ({ rank, previousRank }) => {
+            if (!hasPreviousYear) return '';
+            if (previousRank === null) return 'new';
+            if (previousRank === rank) return 'same place';
+            return `${previousRank > rank ? '↑' : '↓'} from #${previousRank}`;
+        };
+
+        const renderFavoritesRow = (detail, label, value, items) => `
+            <tr class="year-review-row year-review-row-clickable" data-detail="${detail}">
+                <td class="year-review-label-detail">
+                    <span class="year-review-expand-icon">▶</span>
+                    ${label}:
+                </td>
+                <td class="year-review-value-detail">${value}</td>
+            </tr>
+            <tr class="year-review-expanded-content" data-detail="${detail}" style="display: none;">
+                <td colspan="2">
+                    <div class="year-review-games-list">
+                        ${items.map(item => `
+                            <div class="year-review-game-item">
+                                <span class="year-review-game-rank">#${item.rank}</span>
+                                <span class="year-review-game-name">${renderGameNameWithThumbnail(item.game)}</span>
+                                <span class="year-review-game-value">${formatFavoriteMove(item)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </td>
+            </tr>
+        `;
+
+        const topThumbnails = favorites.slice(0, 3).map(item => renderGameThumbnailOnly(item.game)).join('');
+        const favoritesSubsection = document.createElement('div');
+        favoritesSubsection.className = 'year-review-subsection';
+        favoritesSubsection.innerHTML = `
+            <h3 class="year-review-subsection-heading">Favorites ${renderInfoTooltip(`Ranked by affinity as of the end of ${currentYear}, compared with the year before. ${AFFINITY_EXPLANATION}`)}</h3>
+            <table class="year-review-table">
+                <tbody>
+                    ${renderFavoritesRow('favorites', `Top ${favorites.length} favorites`, `<span class="top-games-thumbnails">${topThumbnails}</span>`, favorites)}
+                    ${dropped.length > 0 ? renderFavoritesRow('dropped-favorites', 'Dropped out of the top 10', dropped.length, dropped) : ''}
+                </tbody>
+            </table>
+        `;
+        detailDiv.appendChild(favoritesSubsection);
     }
 
     // Add Time & Activity subsection
@@ -7046,6 +7141,7 @@ const GAME_TABLE_CELLS = {
     date: { label: 'Acquisition Date', render: row => formatAcquisitionDateWithDelivery(row.acquisitionCopy) },
     arrived: { label: 'Acquired/Arrived Date', render: row => formatAcquiredOrArrivedDate(row.neverPlayedCopy) },
     lastPlayed: { label: 'Last Played', render: row => row.game.lastPlayDate || 'Never' },
+    affinity: { label: 'Affinity', render: row => row.affinity.toFixed(1) },
     hours: { label: 'Hours', render: row => (row.totalMinutes / 60).toFixed(1) },
     sessions: { label: 'Sessions', render: row => row.sessions },
     plays: { label: 'Plays', render: row => row.plays },
@@ -7082,6 +7178,7 @@ function createGameTable(container, statType, games, filterYear = null) {
             totalMinutes: playData.totalMinutes,
             sessions: playData.uniqueDates.size,
             plays: playData.playCount,
+            affinity: statsCache.affinities.get(game.id) ?? 0,
         };
     });
 
@@ -7285,12 +7382,14 @@ function requestCloseModal() {
 function openHIndexModal() { openModal((p) => p.set('modal', 'h-index')); }
 function openPeopleHIndexModal() { openModal((p) => p.set('modal', 'people-h-index')); }
 function openStaircaseLevelModal() { openModal((p) => p.set('modal', 'staircase-level')); }
+function openAffinityModal() { openModal((p) => p.set('modal', 'affinity')); }
 function openGameDetailModal(gameId) { openModal((p) => p.set('shelfGame', gameId.toString())); }
 
 // Global for the inline onclick handlers in stat detail headers.
 window.showHIndexModal = openHIndexModal;
 window.showPeopleHIndexModal = openPeopleHIndexModal;
 window.showStaircaseLevelModal = openStaircaseLevelModal;
+window.showAffinityModal = openAffinityModal;
 
 function renderModalTo(id, shouldOpen, renderOpen) {
     const el = document.getElementById(id);
@@ -7310,6 +7409,7 @@ function renderModals() {
     renderModalTo('h-index-modal', infoModal === 'h-index', renderHIndexModal);
     renderModalTo('people-h-index-modal', infoModal === 'people-h-index', renderPeopleHIndexModal);
     renderModalTo('staircase-level-modal', infoModal === 'staircase-level', renderStaircaseLevelModal);
+    renderModalTo('affinity-modal', infoModal === 'affinity', renderAffinityModal);
 
     const shelfGame = params.get('shelfGame');
     const gameDetailModal = document.getElementById('game-detail-modal');

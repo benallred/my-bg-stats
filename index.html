@@ -33,6 +33,7 @@
     <link rel="modulepreload" href="stats/collection-stats.js">
     <link rel="modulepreload" href="stats/constants.js">
     <link rel="modulepreload" href="stats/exactly-right-plays.js">
+    <link rel="modulepreload" href="stats/affinity.js">
     <link rel="modulepreload" href="stats/filter-scope.js">
     <link rel="modulepreload" href="stats/game-helpers.js">
     <link rel="modulepreload" href="stats/h-index.js">
@@ -349,7 +350,13 @@
             </article>
 
             <article class="widget widget--1x1 clickable requires-plays" id="top-tens" data-stat="top-tens">
-                <div class="widget__title">Top 10's</div>
+                <div class="widget__title">
+                    Top 10's
+                    <svg class="info-icon" id="top-tens-info-icon" width="14" height="14" viewBox="0 0 16 16" aria-label="Show affinity information">
+                        <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                        <text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text>
+                    </svg>
+                </div>
                 <div class="widget__value">--</div>
                 <div class="widget__description">Ranked lists</div>
             </article>
@@ -632,6 +639,38 @@
                         <li>For each rank, a threshold is set: #1 needs N, #2 needs N&minus;1, and so on</li>
                         <li>The staircase level is the largest N where every game meets its threshold</li>
                     </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Affinity Info Modal -->
+    <div id="affinity-modal" class="modal" style="display: none;">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Understanding Affinity</h3>
+                <button class="modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-definition">
+                    Affinity is an attempt to determine your favorite game mathematically. It combines <strong>rating</strong>, <strong>time spent</strong>, <strong>consistency</strong> (how many different months you played), and <strong>freshness</strong> (newer play counts for more).
+                </p>
+                <div class="modal-explanation">
+                    <h4>How it's calculated</h4>
+                    <div class="affinity-equation">
+                        <p class="affinity-labeled"><span class="affinity-term affinity-rating">(rating &minus; 4.5)<span class="affinity-label">how highly<br>it's rated</span></span> &times; &radic;(&radic;(<span class="affinity-bracket"><span class="affinity-freshness">decayed</span> <span class="affinity-term affinity-time">hours<span class="affinity-label">time<br>spent</span></span> &times; <span class="affinity-freshness">decayed</span><span class="affinity-bracket-label">freshness</span></span> <span class="affinity-term affinity-consistency">months<span class="affinity-label">consistency</span></span>))</p>
+                        <p><span class="affinity-freshness">decayed</span> <span class="affinity-time">hours</span> = &Sigma;(<span class="affinity-time">hours</span> &times; <span class="affinity-freshness">0.5<sup>years ago &divide; 2</sup></span>)</p>
+                        <p><span class="affinity-freshness">decayed</span> <span class="affinity-consistency">months</span> = &Sigma;(<span class="affinity-consistency">1</span> &times; <span class="affinity-freshness">0.5<sup>years ago &divide; 2</sup></span>)</p>
+                    </div>
+                    <dl>
+                        <dt class="affinity-rating">rating &minus; 4.5</dt>
+                        <dd>Ratings count from a baseline of 4.5 instead of from 0. That makes a 10 worth 2.2 times a 7, not 1.4 times, so the rating matters more. A rating below 4.5 would make this negative, and additional playtime would lower the affinity instead of raising it. To prevent that, the lowest value used is 0.1. A game with no rating is given a default rating of 5.</dd>
+                        <dt>Inner &radic;</dt>
+                        <dd>The geometric mean, a kind of average that turns hours and months into one number. It works even though they are different units: doubling the hours or doubling the months raises it by the same amount.</dd>
+                        <dt>Outer &radic;</dt>
+                        <dd>Makes each extra bit of play add less, so a lot of play can't drown out the rating. 4 times the play counts 2 times as much.</dd>
+                    </dl>
                 </div>
             </div>
         </div>
