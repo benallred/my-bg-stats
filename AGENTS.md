@@ -29,7 +29,7 @@ Do NOT use the word "milestone" for cumulative totals of hours, sessions, or pla
 
 ### Affinity
 
-A game's **affinity** is `(rating − 4.5) × √(√(faded hours × faded months))`. Faded months counts each month the game was played in once, and an hour or a month halves in weight every two years. It lives in `stats/affinity.js` and orders the Top 10's and the Virtual Shelf.
+**Affinity** is an attempt to calculate "favorite" using an equation. A game's affinity is `(rating − 4.5) × √(√(faded hours × faded months))`. Faded months counts each month the game was played in once, and an hour or a month halves in weight every two years. It lives in `stats/affinity.js` and orders the Top 10's and the Virtual Shelf.
 
 - Call the number "affinity", never "score" or "ranking". A "ranking" is the order of games by any number (rating, hours, affinity). Games with the highest affinity are "favorites", as in the favorite achievements and the Favorites section of Year in Review.
 - An unrated game is scored as if rated 5 but still shows as unrated.
