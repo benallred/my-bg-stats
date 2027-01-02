@@ -1105,6 +1105,9 @@ function isPlayBasedStat(statType) {
     return document.querySelector(`.widget[data-stat="${statType}"]`).classList.contains('requires-plays');
 }
 
+/**
+ * @returns {string} YYYY-MM-DD
+ */
 function getTodayInLocalTime() {
     const now = new Date();
     const pad = (part) => String(part).padStart(2, '0');
@@ -2735,10 +2738,18 @@ function renderGameDetailModal(gameId) {
     bodyEl.scrollTop = 0;
 }
 
+/**
+ * @param {number} gameId - ID of the game
+ * @returns {string} Escaped game name
+ */
 function getGameNameHtml(gameId) {
     return escapeHtml(gameData.games.find(game => game.id === gameId).name);
 }
 
+/**
+ * @param {{ bumpedGameId: number, gameId: number, threshold: number }} row - Row from getFavoriteAchievements
+ * @returns {string} HTML
+ */
 function renderBumpedOutText(row) {
     return `${getGameNameHtml(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${getGameNameHtml(row.gameId)}`;
 }

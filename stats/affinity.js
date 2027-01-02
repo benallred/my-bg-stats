@@ -12,10 +12,19 @@ const BASELINE_RATING = 4.5;
 const MIN_RATING_WEIGHT = 0.1;
 const DEFAULT_RATING = 5;
 
+/**
+ * @param {Object} game - Game object
+ * @returns {number} Rating from 1 to 10
+ */
 function getRatingOrDefault(game) {
   return game.rating ?? DEFAULT_RATING;
 }
 
+/**
+ * @param {string} date - Date played (YYYY-MM-DD)
+ * @param {number} asOfTime - Date the age is counted from, in ms since the epoch
+ * @returns {number} Share of its weight a play on that date keeps, 1 when played on asOfTime
+ */
 function getDecay(date, asOfTime) {
   const daysAgo = (asOfTime - Date.parse(date)) / MS_PER_DAY;
   return 0.5 ** (daysAgo / PLAY_HALF_LIFE_DAYS);
@@ -44,11 +53,22 @@ function addDecayedPlay(decayedPlay, play, asOfTime) {
   }
 }
 
+/**
+ * @param {Object} game - Game object
+ * @param {{ minutes: number, months: number }} decayedTotals - The game's entry from addDecayedPlay
+ * @returns {number}
+ */
 function calculateAffinity(game, { minutes, months }) {
   const ratingWeight = Math.max(getRatingOrDefault(game) - BASELINE_RATING, MIN_RATING_WEIGHT);
   return ratingWeight * Math.sqrt(Math.sqrt((minutes / 60) * months));
 }
 
+/**
+ * @param {Array} plays - Array of play objects
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @param {number|null} year - Decay to the end of this year and skip later plays, or null for today
+ * @returns {Map} Map of gameId -> { minutes, months, monthsPlayed }
+ */
 function getDecayedPlayPerGame(plays, today, year) {
   const yearEnd = `${year}-12-31`;
   const asOfDate = year !== null && yearEnd < today ? yearEnd : today;
