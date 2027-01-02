@@ -30,7 +30,7 @@ describe('getTopGamesByTag', () => {
     const classic = result.find(g => g.tag === 'Classic');
 
     expect(classic.games.map(g => g.game.name)).toEqual(['Bravo', 'Alpha', 'Charlie']);
-    expect(classic.games[2].rating).toBeNull();
+    expect(classic.games[2].affinity).toBeNull();
   });
 
   test('excludes expansions and games without tags', () => {
@@ -103,7 +103,7 @@ describe('getTopGamesByTag', () => {
 });
 
 describe('groupTagsByNamespace', () => {
-  const list = (tag) => ({ tag, games: [{ game: { id: 1, name: 'Alpha' }, rating: 8, affinity: 2 }] });
+  const list = (tag) => ({ tag, games: [{ game: { id: 1, name: 'Alpha' }, affinity: 2 }] });
 
   test('puts unprefixed tags in a Categories section ahead of namespaced ones', () => {
     const result = groupTagsByNamespace([list('Replaces:War'), list('Cooperative')]);

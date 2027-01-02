@@ -5600,6 +5600,7 @@ function renderTopTenPanel(list) {
     const gameCount = list.games.length;
     const hasOverflow = gameCount > TOP_TEN_LIST_SIZE;
     const showingAll = hasOverflow && showAllTopTenGames;
+    const showAffinity = isHiddenEnabled();
 
     const items = list.games.map((item, index) => {
         const rank = index + 1;
@@ -5608,8 +5609,7 @@ function renderTopTenPanel(list) {
             <div class="top-tens-game-item${overflowClass}">
                 <span class="top-tens-game-rank">${rank}</span>
                 <span class="top-tens-game-name">${renderGameNameWithThumbnail(item.game)}</span>
-                <span class="top-tens-game-rating">${renderRatingHexagon(item.rating)}</span>
-                <span class="top-tens-game-affinity">${item.affinity === null ? '' : `${item.affinity.toFixed(1)} affinity`}</span>
+                ${showAffinity && item.affinity !== null ? `<span class="top-tens-game-affinity">${item.affinity.toFixed(1)} affinity</span>` : ''}
             </div>
         `;
     }).join('');

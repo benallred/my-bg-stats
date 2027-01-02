@@ -145,7 +145,7 @@ function groupTagsByNamespace(tagGroups) {
  * @param {Array} plays - Array of play objects
  * @param {string} today - Today's date (YYYY-MM-DD)
  * @param {number|null} year - Optional year filter
- * @returns {Array} Array of { game, rating, affinity }; affinity is null for a game never played
+ * @returns {Array} Array of { game, affinity }; affinity is null for a game never played
  */
 function rankBaseGames(games, plays, today, year = null) {
   const playDataPerGame = getMetricValuesInYear(plays, year);
@@ -156,7 +156,6 @@ function rankBaseGames(games, plays, today, year = null) {
     .sort(createAffinityComparator(affinities, plays))
     .map(game => ({
       game,
-      rating: game.rating,
       affinity: affinities.get(game.id) ?? null,
     }));
 }
@@ -168,7 +167,7 @@ function rankBaseGames(games, plays, today, year = null) {
  * @param {Array} plays - Array of play objects
  * @param {string} today - Today's date (YYYY-MM-DD)
  * @param {number|null} year - Optional year filter
- * @returns {Array} Array of { tag, games: [{ game, rating, affinity }] } sorted by tag name
+ * @returns {Array} Array of { tag, games: [{ game, affinity }] } sorted by tag name
  */
 function getTopGamesByTag(games, plays, today, year = null) {
   const tagGroups = new Map();
@@ -201,7 +200,7 @@ function getTopGamesByTag(games, plays, today, year = null) {
 function getTopTenSections(games, plays, today, year = null) {
   const tagGroups = getTopGamesByTag(games, plays, today, year);
   const rankedGames = rankBaseGames(games, plays, today, year)
-    .filter(({ rating, affinity }) => rating !== null || affinity !== null);
+    .filter(({ game, affinity }) => game.rating !== null || affinity !== null);
 
   return groupTagsByNamespace(
     rankedGames.length === 0 ? tagGroups : [{ tag: ALL_GAMES_TAG, games: rankedGames }, ...tagGroups],
