@@ -270,7 +270,7 @@ function renderGameNameWithTinyThumbnail(game) {
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
 
-const AFFINITY_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Older hours and months count for less: half after two years. A game with no rating is scored as a 5.';
+const AFFINITY_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Hours and months have a half-life of 2 years. A game with no rating is scored as a 5.';
 
 // Shelf gallery photos
 const shelfPhotos = [
