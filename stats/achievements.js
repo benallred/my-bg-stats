@@ -14,7 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
-import { addDecayedPlay, calculateAffinity } from './affinity.js';
+import { addDecayedPlay, calculateAffinity, HALF_LIFE_DAYS, MS_PER_DAY } from './affinity.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -575,9 +575,10 @@ function getLongestSessionAchievements(plays) {
 
 /**
  * Generate favorite achievements: each time a play lifts a game into the top 10 by
- * affinity, including when it climbs back after being bumped out. They start once 10
- * other games have been played, so a game always bumps one out to get in. Scores use
- * today's ratings, so rating a game can change past rows.
+ * affinity, including when it climbs back after being bumped out. They start one
+ * half-life after the first logged play, because before that a few plays are enough to
+ * get in, and once 10 other games have been played, so a game always bumps one out.
+ * Scores use today's ratings, so rating a game can change past rows.
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }
@@ -590,6 +591,8 @@ function getFavoriteAchievements(games, plays) {
   // All play decays at the same rate, so scores decayed to one shared date rank
   // the games as they stood after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
+  const firstPlayDate = plays.reduce((first, { date }) => (date < first ? date : first), plays[0].date);
+  const startTime = Date.parse(firstPlayDate) + HALF_LIFE_DAYS * MS_PER_DAY;
   const decayedPlay = new Map();
   const scores = new Map();
   const bumpedGameIds = new Set();
@@ -601,6 +604,7 @@ function getFavoriteAchievements(games, plays) {
     addDecayedPlay(decayedPlay, play, asOfTime);
     const scoreAfter = calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId));
     scores.set(gameId, scoreAfter);
+    if (Date.parse(play.date) < startTime) continue;
 
     // A play only changes its own game's score, so the score to beat is the
     // 10th best among the other games

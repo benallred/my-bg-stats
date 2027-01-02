@@ -706,12 +706,15 @@ describe('getFavoriteAchievements', () => {
     durationMin,
   });
 
+  const firstPlay = { gameId: 99, date: '2022-01-01', timestamp: '2022-01-01 10:00:00', durationMin: 60 };
+
   test('returns empty array when no base game was played', () => {
     expect(getFavoriteAchievements([{ id: 1, isBaseGame: false, rating: 10 }], [play(1, 1, 60)])).toEqual([]);
   });
 
   test('marks games entering and returning to the top 10 once ten others were played', () => {
     const plays = [
+      firstPlay,
       ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)), // game 10 is last, at 110 minutes
       play(11, 11, 115), // bumps game 10 out
       play(10, 12, 20), // game 10 climbs back, bumping game 11 out
@@ -736,6 +739,19 @@ describe('getFavoriteAchievements', () => {
         bumpedGameId: 11,
         isReturn: true,
       },
+    ]);
+  });
+
+  test('ignores the top 10 until one half-life after the first logged play', () => {
+    const plays = [
+      ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)),
+      play(11, 11, 115), // too early to count
+      play(10, 13, 20), // enters, since its earlier place did not count
+      { ...firstPlay, date: '2022-01-12', timestamp: '2022-01-12 10:00:00' }, // so achievements start on 2024-01-13
+    ];
+
+    expect(getFavoriteAchievements(games, plays)).toEqual([
+      expect.objectContaining({ gameId: 10, bumpedGameId: 11, isReturn: false }),
     ]);
   });
 });

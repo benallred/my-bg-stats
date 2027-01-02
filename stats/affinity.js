@@ -171,6 +171,8 @@ function getFavoriteChanges(games, plays, today, year, count) {
 }
 
 export {
+  HALF_LIFE_DAYS,
+  MS_PER_DAY,
   addDecayedPlay,
   calculateAffinity,
   getAffinities,
