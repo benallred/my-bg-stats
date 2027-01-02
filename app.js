@@ -54,7 +54,6 @@ import {
   getDaysPlayedByGame,
   getTopGamesByMetric,
   getTopNewToMeGames,
-  getTopReturningGames,
   getTimeAndActivityStats,
   getLoggingTotals,
   getSoloStats,
@@ -1301,10 +1300,6 @@ function updateAllStats() {
             // Top new-to-me games (for summary)
             topNewToMeGamesByHours: getTopNewToMeGames(gameData.games, gameData.plays, currentYear, Metric.HOURS, 2),
             topNewToMeGamesBySessions: getTopNewToMeGames(gameData.games, gameData.plays, currentYear, Metric.SESSIONS, 2),
-
-            // Top returning games (for summary)
-            topReturningGamesByHours: getTopReturningGames(gameData.games, gameData.plays, currentYear, Metric.HOURS, 2),
-            topReturningGamesBySessions: getTopReturningGames(gameData.games, gameData.plays, currentYear, Metric.SESSIONS, 2),
 
             // Most consistent game (played in most months)
             mostConsistentGame: getMostConsistentGame(gameData.games, gameData.plays, currentYear),
@@ -6013,40 +6008,21 @@ function showYearReviewDetail(container, statsCache) {
         }
     }
 
-    // Returning favorites (by sessions and hours)
-    const topReturningBySessions = statsCache.yearReview.topReturningGamesBySessions?.[0];
-    const topReturningByHours = statsCache.yearReview.topReturningGamesByHours?.[0];
-    if (topReturningBySessions) {
-        let hoursGame = topReturningByHours;
-        // If same game tops both metrics, use second by hours
-        if (hoursGame && topReturningByHours.game.id === topReturningBySessions.game.id) {
-            const secondByHours = statsCache.yearReview.topReturningGamesByHours?.[1];
-            hoursGame = secondByHours || null;
-        }
-        if (hoursGame) {
-            summaryBullets.push(`Returning favorites were ${renderGameNameWithTinyThumbnail(topReturningBySessions.game)} (${topReturningBySessions.sessions} <span class="metric-name sessions">sessions</span>) and ${renderGameNameWithTinyThumbnail(hoursGame.game)} (${formatApproximateHours(hoursGame.hours)} <span class="metric-name hours">hours</span>)`);
-        } else {
-            summaryBullets.push(`Returning favorite was ${renderGameNameWithTinyThumbnail(topReturningBySessions.game)} (${topReturningBySessions.sessions} <span class="metric-name sessions">sessions</span>)`);
-        }
-    }
-
     // Most consistent game (played in most months)
     const mostConsistentGame = statsCache.yearReview.mostConsistentGame;
     if (mostConsistentGame && mostConsistentGame.monthCount > 1) {
         summaryBullets.push(`Most consistent game was ${renderGameNameWithTinyThumbnail(mostConsistentGame.game)} (played in ${mostConsistentGame.monthCount} months)`);
     }
 
+    const yearTopTen = findTopTenList(statsCache.topTenSections, ALL_GAMES_TAG);
+    if (yearTopTen !== null) {
+        summaryBullets.push(`Top game of the year was ${renderGameNameWithTinyThumbnail(yearTopTen.games[0].game)}`);
+    }
+
     const { favorites, dropped, hasPreviousYear } = statsCache.yearReview.favoriteChanges;
-    if (favorites.length > 0) {
-        let favoriteBullet = `#1 favorite was ${renderGameNameWithTinyThumbnail(favorites[0].game)}`;
-        const joined = favorites.filter(item => item.previousRank === null || item.previousRank > 10);
-        if (hasPreviousYear && joined.length > 0) {
-            const joinedText = joined.length > 3
-                ? `${joined.length} games`
-                : formatNaturalList(joined.map(item => renderGameNameWithTinyThumbnail(item.game)));
-            favoriteBullet += `, with ${joinedText} joining the top 10`;
-        }
-        summaryBullets.push(favoriteBullet);
+    const enteredFavorites = favorites.filter(item => item.previousRank === null || item.previousRank > 10);
+    if (hasPreviousYear && enteredFavorites.length > 0) {
+        summaryBullets.push(`${formatNaturalList(enteredFavorites.map(item => renderGameNameWithTinyThumbnail(item.game)))} entered the top 10 of all time`);
     }
 
     // Longest single play summary
