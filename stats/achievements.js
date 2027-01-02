@@ -44,7 +44,6 @@ const PLAY_THRESHOLD_STEP = 250;
 // Threshold step for the unique-games-played count
 const UNIQUE_GAMES_THRESHOLD_STEP = 25;
 
-// Number of top affinities a game has to get into for an achievement
 const TOP_FAVORITES_COUNT = 10;
 
 // Pseudo-metric for the people h-index (not a per-game hours/sessions/plays value)
@@ -570,33 +569,22 @@ function getLongestSessionAchievements(plays) {
 }
 
 // ---------------------------------------------------------------------------
-// Favorites (games climbing into the top affinities)
+// Favorites
 // ---------------------------------------------------------------------------
 
-/**
- * Generate favorite achievements: each time a play lifts a game into the top 10 by
- * affinity, including when it climbs back after being bumped out. Changes count from one
- * half-life after the first logged play, because before that a few plays are enough to
- * get in. The games in the top 10 at that point are listed on the day they got in.
- * Affinities use today's ratings, so rating a game can change past rows.
- * @param {Array} games - Array of game objects
- * @param {Array} plays - Array of play objects
- * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }, where
- *   bumpedGameId is null for the games the list starts with
- */
 function getFavoriteAchievements(games, plays) {
   const baseGames = new Map(games.filter(game => game.isBaseGame).map(game => [game.id, game]));
   const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
   if (basePlays.length === 0) return [];
 
-  // All play decays at the same rate, so affinities decayed to one shared date rank
-  // the games as they stood after each play
+  // Decaying to one shared date keeps the order the games had after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
   const firstPlayDate = plays.reduce((first, { date }) => (date < first ? date : first), plays[0].date);
+  // Early on, a few plays are enough to get into the top 10
   const startTime = Date.parse(firstPlayDate) + HALF_LIFE_DAYS * MS_PER_DAY;
   const decayedPlay = new Map();
   const affinities = new Map();
-  const topEntries = new Map(); // gameId -> row for each game in the top 10
+  const topEntries = new Map();
   const bumpedGameIds = new Set();
   const achievements = [];
   let hasStarted = false;

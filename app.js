@@ -1105,10 +1105,7 @@ function isPlayBasedStat(statType) {
     return document.querySelector(`.widget[data-stat="${statType}"]`).classList.contains('requires-plays');
 }
 
-/**
- * Get today's date in the viewer's time zone, in the format play dates use
- * @returns {string} YYYY-MM-DD
- */
+// toISOString would give the date in UTC
 function getTodayDate() {
     const now = new Date();
     const pad = (part) => String(part).padStart(2, '0');
@@ -2339,9 +2336,6 @@ function renderStaircaseLevelModal() {
     modal.style.display = 'flex';
 }
 
-/**
- * Show affinity info modal
- */
 function renderAffinityModal() {
     document.getElementById('affinity-modal').style.display = 'flex';
 }
@@ -2746,16 +2740,12 @@ function getGameNameHtml(gameId) {
     return escapeHtml(gameData.games.find(game => game.id === gameId).name);
 }
 
-/**
- * Describe a favorite achievement from the side of the game it bumped out.
- */
 function renderBumpedOutText(row) {
     return `${getGameNameHtml(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${getGameNameHtml(row.gameId)}`;
 }
 
 /**
- * Every achievement triggered by a play of the given games, and each time another game
- * bumped one of them out of the top favorites, most recent first.
+ * Every achievement triggered by a play of the given games or bumping one of them out, most recent first.
  * Expansions are included because the modal for an expansion or expandalone shows its base game.
  * @param {Array} games - The modal's game followed by its expansions
  * @returns {string} Section HTML, or '' when none of the games has an achievement

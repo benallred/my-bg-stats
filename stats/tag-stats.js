@@ -135,7 +135,7 @@ function groupTagsByNamespace(tagGroups) {
 }
 
 /**
- * Rank base games by affinity, as createAffinityComparator orders them.
+ * Rank base games by affinity.
  *
  * When a year is given, only games played that year are ranked, by their affinity
  * as of the end of that year; all time ranks every base game, whether or not it

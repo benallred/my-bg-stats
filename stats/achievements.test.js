@@ -715,11 +715,11 @@ describe('getFavoriteAchievements', () => {
   test('marks games entering and returning to the top 10, with the game each bumped out', () => {
     const plays = [
       firstPlay,
-      ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 2, 200 - i * 10)), // game 10 is last, at 110 minutes
-      play(11, 12, 115), // bumps game 10 out
-      play(10, 13, 20), // game 10 climbs back, bumping game 11 out
+      ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 2, 200 - i * 10)),
+      play(11, 12, 115),
+      play(10, 13, 20),
       play(10, 14, 200), // becomes #1, which earns nothing
-      play(12, 15, 10), // never gets in
+      play(12, 15, 10),
     ];
     const result = getFavoriteAchievements(games, plays);
 
@@ -747,9 +747,9 @@ describe('getFavoriteAchievements', () => {
   test('starts one half-life after the first logged play, with the top 10 of that day', () => {
     const plays = [
       ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)),
-      play(11, 11, 115), // bumps game 10 out too early to count
-      play(10, 13, 20), // enters, since its earlier place did not count
-      { ...firstPlay, date: '2022-01-12', timestamp: '2022-01-12 10:00:00' }, // so changes count from 2024-01-13
+      play(11, 11, 115),
+      play(10, 13, 20),
+      { ...firstPlay, date: '2022-01-12', timestamp: '2022-01-12 10:00:00' }, // counts from 2024-01-13
     ];
     const result = getFavoriteAchievements(games, plays);
 

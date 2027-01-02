@@ -232,7 +232,6 @@ describe('getTopTenSections', () => {
   test('ranks rated or played base games once each, tagged or not', () => {
     const result = getTopTenSections(games, plays, TODAY);
 
-    // Charlie is unrated but played; Alpha is rated but never played
     expect(getNames(result[0])).toEqual(['Bravo', 'Delta', 'Charlie', 'Alpha']);
   });
 
