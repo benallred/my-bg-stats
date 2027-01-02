@@ -14,7 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
-import { addDecayedPlay, calculateAffinity, HALF_LIFE_DAYS, MS_PER_DAY } from './affinity.js';
+import { addDecayedPlay, calculateAffinity, PLAY_HALF_LIFE_DAYS, MS_PER_DAY } from './affinity.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -572,6 +572,17 @@ function getLongestSessionAchievements(plays) {
 // Favorites
 // ---------------------------------------------------------------------------
 
+/**
+ * Generate favorite achievements: each time a play lifts a game into the top 10 by
+ * affinity, including when it climbs back after being bumped out. Changes count from one
+ * half-life after the first logged play, because before that a few plays are enough to
+ * get in. The games in the top 10 at that point are listed on the day they got in.
+ * Affinities use today's ratings, so rating a game can change past rows.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }, where
+ *   bumpedGameId is null for the games the list starts with
+ */
 function getFavoriteAchievements(games, plays) {
   const baseGames = new Map(games.filter(game => game.isBaseGame).map(game => [game.id, game]));
   const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
@@ -580,11 +591,10 @@ function getFavoriteAchievements(games, plays) {
   // Decaying to one shared date keeps the order the games had after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
   const firstPlayDate = plays.reduce((first, { date }) => (date < first ? date : first), plays[0].date);
-  // Early on, a few plays are enough to get into the top 10
-  const startTime = Date.parse(firstPlayDate) + HALF_LIFE_DAYS * MS_PER_DAY;
+  const startTime = Date.parse(firstPlayDate) + PLAY_HALF_LIFE_DAYS * MS_PER_DAY;
   const decayedPlay = new Map();
   const affinities = new Map();
-  const topEntries = new Map();
+  const topRowsByGameId = new Map();
   const bumpedGameIds = new Set();
   const achievements = [];
   let hasStarted = false;
@@ -593,16 +603,16 @@ function getFavoriteAchievements(games, plays) {
     const { gameId } = play;
     if (!hasStarted && Date.parse(play.date) >= startTime) {
       hasStarted = true;
-      achievements.push(...[...topEntries.values()].map(row => ({ ...row, bumpedGameId: null })));
+      achievements.push(...[...topRowsByGameId.values()].map(row => ({ ...row, bumpedGameId: null })));
     }
 
     addDecayedPlay(decayedPlay, play, asOfTime);
     affinities.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
-    if (topEntries.has(gameId)) continue;
+    if (topRowsByGameId.has(gameId)) continue;
 
-    const bumpedGameId = topEntries.size < TOP_FAVORITES_COUNT
+    const bumpedGameId = topRowsByGameId.size < TOP_FAVORITES_COUNT
       ? null
-      : [...topEntries.keys()].reduce((lowest, id) => (affinities.get(id) < affinities.get(lowest) ? id : lowest));
+      : [...topRowsByGameId.keys()].reduce((lowest, id) => (affinities.get(id) < affinities.get(lowest) ? id : lowest));
     if (bumpedGameId !== null && affinities.get(gameId) <= affinities.get(bumpedGameId)) continue;
 
     const row = {
@@ -613,8 +623,8 @@ function getFavoriteAchievements(games, plays) {
       bumpedGameId,
       isReturn: bumpedGameIds.has(gameId),
     };
-    topEntries.delete(bumpedGameId);
-    topEntries.set(gameId, row);
+    topRowsByGameId.delete(bumpedGameId);
+    topRowsByGameId.set(gameId, row);
     if (hasStarted) {
       achievements.push(row);
       bumpedGameIds.add(bumpedGameId);

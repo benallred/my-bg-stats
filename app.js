@@ -1105,8 +1105,7 @@ function isPlayBasedStat(statType) {
     return document.querySelector(`.widget[data-stat="${statType}"]`).classList.contains('requires-plays');
 }
 
-// toISOString would give the date in UTC
-function getTodayDate() {
+function getTodayInLocalTime() {
     const now = new Date();
     const pad = (part) => String(part).padStart(2, '0');
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -1170,8 +1169,8 @@ function updateAllStats() {
         unratedGames: getOwnedBaseGamesWithoutRating(gameData.games, gameData.plays),
         preorderedCopies: getPreorderedCopies(gameData.games),
         dataTagGroups: getDataTagGroups(gameData.games),
-        affinities: getAffinities(gameData.games, gameData.plays, getTodayDate(), null),
-        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayDate(), currentYear),
+        affinities: getAffinities(gameData.games, gameData.plays, getTodayInLocalTime(), null),
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayInLocalTime(), currentYear),
         suggestedGames: getSuggestedGames(gameData.games, gameData.plays),
         dailySessionStats: getDailySessionStats(gameData.plays, currentYear),
         achievements: getAchievements({
@@ -1307,7 +1306,7 @@ function updateAllStats() {
             // Most consistent game (played in most months)
             mostConsistentGame: getMostConsistentGame(gameData.games, gameData.plays, currentYear),
 
-            favoriteChanges: getFavoriteChanges(gameData.games, gameData.plays, getTodayDate(), currentYear, 10),
+            favoriteChanges: getFavoriteChanges(gameData.games, gameData.plays, getTodayInLocalTime(), currentYear, 10),
         };
         // Populate value club cache dynamically for each tier and metric
         ValueClub.values.forEach(tierValue => {
