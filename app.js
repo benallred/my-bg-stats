@@ -2744,24 +2744,36 @@ function renderGameDetailModal(gameId) {
 }
 
 /**
- * Every achievement triggered by a play of the given games, most recent first.
+ * Describe a favorite achievement from the side of the game it bumped out.
+ */
+function renderBumpedOutText(row) {
+    const nameOf = (id) => escapeHtml(gameData.games.find(game => game.id === id).name);
+    return `${nameOf(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${nameOf(row.gameId)}`;
+}
+
+/**
+ * Every achievement triggered by a play of the given games, and each time another game
+ * bumped one of them out of the top favorites, most recent first.
  * Expansions are included because the modal for an expansion or expandalone shows its base game.
  * @param {Array} games - The modal's game followed by its expansions
  * @returns {string} Section HTML, or '' when none of the games has an achievement
  */
 function renderGameAchievementHistory(games) {
     const gameById = new Map(games.map(g => [g.id, g]));
-    const achievements = statsCache.achievements.filter(a => gameById.has(a.gameId));
+    const achievements = statsCache.achievements.filter(a => gameById.has(a.gameId) || gameById.has(a.bumpedGameId));
     if (achievements.length === 0) return '';
 
     const playerNameById = new Map(gameData.players.map(p => [p.playerId, p.name]));
     const items = achievements.map(achievement => {
         const meta = ACHIEVEMENT_TYPE_META[achievement.type];
-        const gameHtml = gameById.get(achievement.gameId).name;
+        const wasBumped = gameById.has(achievement.bumpedGameId);
+        const text = wasBumped
+            ? renderBumpedOutText(achievement)
+            : meta.renderText(achievement, gameById.get(achievement.gameId).name, playerNameById.get(achievement.playerId));
         return `<li class="game-detail-achievement">
-            <span class="achievement-chip ${meta.chipClass}" title="${meta.label}"><span class="achievement-chip__icon">${meta.icon}</span></span>
+            <span class="achievement-chip ${meta.chipClass}" title="${meta.label}"><span class="achievement-chip__icon">${wasBumped ? '💔' : meta.icon}</span></span>
             <div>
-                <div>${meta.renderText(achievement, gameHtml, playerNameById.get(achievement.playerId))}</div>
+                <div>${text}</div>
                 <div class="game-detail-achievement-date">${formatDateWithWeekdayAndYear(achievement.timestamp)}</div>
             </div>
         </li>`;
