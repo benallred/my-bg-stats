@@ -26,7 +26,7 @@ describe('getTopGamesByTag', () => {
     expect(result.map(g => g.tag)).toEqual(['Classic', 'Two Player']);
   });
 
-  test('ranks games by favorite score, with unplayed games last', () => {
+  test('ranks games by affinity, with unplayed games last', () => {
     const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     const classic = result.find(g => g.tag === 'Classic');
 
@@ -86,7 +86,7 @@ describe('getTopGamesByTag', () => {
     expect(alpha.metricValue).toBe(2); // 120 minutes / 60
   });
 
-  test('ranks by favorite score as of the selected year', () => {
+  test('ranks by affinity as of the selected year', () => {
     const fadingGames = [
       { id: 1, name: 'Zeta', rating: 8, isBaseGame: true, tags: ['Party'] },
       { id: 2, name: 'Yankee', rating: 9, isBaseGame: true, tags: ['Party'] },
@@ -102,12 +102,12 @@ describe('getTopGamesByTag', () => {
     expect(namesFor(null)).toEqual(['Yankee', 'Zeta']);
   });
 
-  test('reports the favorite score, or null for a game never played', () => {
+  test('reports the affinity, or null for a game never played', () => {
     const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
     const classic = result.find(g => g.tag === 'Classic');
 
-    expect(classic.games[0].favoriteScore).toBeGreaterThan(0);
-    expect(classic.games[2].favoriteScore).toBeNull();
+    expect(classic.games[0].affinity).toBeGreaterThan(0);
+    expect(classic.games[2].affinity).toBeNull();
   });
 
   test('treats plays with missing duration as zero minutes', () => {

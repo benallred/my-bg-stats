@@ -7,7 +7,7 @@
 
 /**
  * Columns available to tables built by createGameTable, keyed by column key.
- * Rows are { game, type, acquisitionDate, acquiredOrArrivedDate, totalMinutes, sessions, plays, favoriteScore }.
+ * Rows are { game, type, acquisitionDate, acquiredOrArrivedDate, totalMinutes, sessions, plays, affinity }.
  */
 const gameTableColumns = {
     name: { key: 'name', getValue: item => item.game.name, type: 'string' },
@@ -19,7 +19,7 @@ const gameTableColumns = {
     hours: { key: 'hours', getValue: item => item.totalMinutes },
     sessions: { key: 'sessions', getValue: item => item.sessions },
     plays: { key: 'plays', getValue: item => item.plays },
-    favoriteScore: { key: 'favoriteScore', getValue: item => item.favoriteScore },
+    affinity: { key: 'affinity', getValue: item => item.affinity },
 };
 
 /**
@@ -185,7 +185,7 @@ export const tableColumnConfigs = {
     'unknown-acquisition-dates': gameTable(['name', 'type', 'year'], 'name', 'asc'),
     'never-played': gameTable(['name', 'type', 'year', 'arrived'], 'arrived', 'asc'),
     'missing-price-paid': gameTable(['name', 'year', 'date'], 'date', 'desc'),
-    'unrated-games': gameTable(['name', 'favoriteScore', 'year', 'lastPlayed'], 'favoriteScore', 'desc'),
+    'unrated-games': gameTable(['name', 'affinity', 'year', 'lastPlayed'], 'affinity', 'desc'),
 };
 
 /**

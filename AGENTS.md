@@ -27,16 +27,16 @@ Do NOT use the word "milestone" for cumulative totals of hours, sessions, or pla
 - **Milestone**: A per-game play-count tier — fives (5+), dimes (10+), quarters (25+), centuries (100+). See `getMilestones` and the `Milestone` tier collection. "Milestone" refers only to these per-game tiers.
 - **Logging total**: A cumulative all-time (or year) total of a metric crossing a round-number threshold (e.g. logging your 100th hour, 250th play). See `getLoggingTotals` (Year in Review) and `getCumulativeLoggingTotals` (Achievements). Never call these "milestones", and do not call them "logging achievements" (the word "achievement" is reserved for the Achievements feed as a whole; a logging total is one *type* of achievement in it).
 
-### Favorite Score
+### Affinity
 
-A game's **favorite score** is `(rating − 4.5) × √(√(faded hours × faded months))`. Faded months counts each month the game was played in once, and an hour or a month halves in weight every two years. It lives in `stats/favorite-score.js` and orders the Top 10's and the Virtual Shelf.
+A game's **affinity** is `(rating − 4.5) × √(√(faded hours × faded months))`. Faded months counts each month the game was played in once, and an hour or a month halves in weight every two years. It lives in `stats/affinity.js` and orders the Top 10's and the Virtual Shelf.
 
-- Call it "favorite score", never "ranking". A "ranking" is the order of games by any number (rating, hours, favorite score).
+- Call the number "affinity", never "score" or "ranking". A "ranking" is the order of games by any number (rating, hours, affinity). Games with the highest affinity are "favorites", as in the favorite achievements and the Favorites section of Year in Review.
 - An unrated game is scored as if rated 5 but still shows as unrated.
-- `rating − 4.5` counts as at least 0.1, so among games rated 4.5 or lower the more played one scores higher.
-- Keep the fade exponential and at one rate for hours and months, and keep both under a power such as the square root. Then time passing shrinks every score without reordering games; a logarithm would break that.
-- Ratings have no history, so a past year's scores use today's ratings.
-- The formula is explained in words in `favorite-score-modal` in `index.html` and in `FAVORITE_SCORE_EXPLANATION` in `app.js`. Update both when the formula or a constant changes.
+- `rating − 4.5` counts as at least 0.1, so among games rated 4.5 or lower the more played one has the higher affinity.
+- Keep the fade exponential and at one rate for hours and months, and keep both under a power such as the square root. Then time passing shrinks every affinity without reordering games; a logarithm would break that.
+- Ratings have no history, so a past year's affinities use today's ratings.
+- The formula is explained in words in `affinity-modal` in `index.html` and in `AFFINITY_EXPLANATION` in `app.js`. Update both when the formula or a constant changes.
 - A "favorite" achievement is a play that puts a game in the top 10 or at #1, and a game that drops out and comes back earns it again (`isReturn`). Places are worked out with today's ratings, so rating a game can change past achievements.
 
 ### Tag Namespace

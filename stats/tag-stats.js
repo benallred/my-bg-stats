@@ -1,10 +1,10 @@
 /**
- * Tag statistics - group base games by descriptive tag ranked by favorite score, and
+ * Tag statistics - group base games by descriptive tag ranked by affinity, and
  * group games by source-data mapping tag for diagnostics
  */
 
 import { getMetricValuesInYear, getMetricValueFromPlayData } from './play-helpers.js';
-import { getFavoriteScores, createFavoriteComparator } from './favorite-score.js';
+import { getAffinities, createAffinityComparator } from './affinity.js';
 
 const TAG_NAMESPACE_SEPARATOR = ':';
 
@@ -135,9 +135,9 @@ function groupTagsByNamespace(tagGroups) {
 }
 
 /**
- * Rank base games by favorite score, as createFavoriteComparator orders them.
+ * Rank base games by affinity, as createAffinityComparator orders them.
  *
- * When a year is given, only games played that year are ranked, by their score
+ * When a year is given, only games played that year are ranked, by their affinity
  * as of the end of that year; all time ranks every base game, whether or not it
  * has ever been played. The metric value reflects plays in the selected year
  * (or all time when year is null).
@@ -147,20 +147,20 @@ function groupTagsByNamespace(tagGroups) {
  * @param {string} metric - Base metric: 'hours', 'sessions', or 'plays'
  * @param {string} today - Today's date (YYYY-MM-DD)
  * @param {number|null} year - Optional year filter
- * @returns {Array} Array of { game, rating, favoriteScore, metricValue }; favoriteScore is null for a game never played
+ * @returns {Array} Array of { game, rating, affinity, metricValue }; affinity is null for a game never played
  */
 function rankBaseGames(games, plays, metric, today, year = null) {
   const playDataPerGame = getMetricValuesInYear(plays, year);
   const emptyPlayData = { totalMinutes: 0, playCount: 0, uniqueDates: new Set() };
-  const favoriteScores = getFavoriteScores(games, plays, today, year);
+  const affinities = getAffinities(games, plays, today, year);
 
   return games
     .filter(game => game.isBaseGame && (year === null || playDataPerGame.has(game.id)))
-    .sort(createFavoriteComparator(favoriteScores, plays))
+    .sort(createAffinityComparator(affinities, plays))
     .map(game => ({
       game,
       rating: game.rating,
-      favoriteScore: favoriteScores.get(game.id) ?? null,
+      affinity: affinities.get(game.id) ?? null,
       metricValue: getMetricValueFromPlayData(playDataPerGame.get(game.id) || emptyPlayData, metric),
     }));
 }
@@ -173,7 +173,7 @@ function rankBaseGames(games, plays, metric, today, year = null) {
  * @param {string} metric - Base metric: 'hours', 'sessions', or 'plays'
  * @param {string} today - Today's date (YYYY-MM-DD)
  * @param {number|null} year - Optional year filter
- * @returns {Array} Array of { tag, games: [{ game, rating, favoriteScore, metricValue }] } sorted by tag name
+ * @returns {Array} Array of { tag, games: [{ game, rating, affinity, metricValue }] } sorted by tag name
  */
 function getTopGamesByTag(games, plays, metric, today, year = null) {
   const tagGroups = new Map();
@@ -207,7 +207,7 @@ function getTopGamesByTag(games, plays, metric, today, year = null) {
 function getTopTenSections(games, plays, metric, today, year = null) {
   const tagGroups = getTopGamesByTag(games, plays, metric, today, year);
   const rankedGames = rankBaseGames(games, plays, metric, today, year)
-    .filter(({ rating, favoriteScore }) => rating !== null || favoriteScore !== null);
+    .filter(({ rating, affinity }) => rating !== null || affinity !== null);
 
   return groupTagsByNamespace(
     rankedGames.length === 0 ? tagGroups : [{ tag: ALL_GAMES_TAG, games: rankedGames }, ...tagGroups],

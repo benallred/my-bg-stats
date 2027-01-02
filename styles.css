@@ -1968,7 +1968,7 @@ footer p {
     flex-direction: column;
 }
 
-.top-tens-game-score {
+.top-tens-game-affinity {
     color: var(--text-primary);
     font-weight: 600;
 }

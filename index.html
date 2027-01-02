@@ -33,7 +33,7 @@
     <link rel="modulepreload" href="stats/collection-stats.js">
     <link rel="modulepreload" href="stats/constants.js">
     <link rel="modulepreload" href="stats/exactly-right-plays.js">
-    <link rel="modulepreload" href="stats/favorite-score.js">
+    <link rel="modulepreload" href="stats/affinity.js">
     <link rel="modulepreload" href="stats/filter-scope.js">
     <link rel="modulepreload" href="stats/game-helpers.js">
     <link rel="modulepreload" href="stats/h-index.js">
@@ -352,7 +352,7 @@
             <article class="widget widget--1x1 clickable requires-plays" id="top-tens" data-stat="top-tens">
                 <div class="widget__title">
                     Top 10's
-                    <svg class="info-icon" id="top-tens-info-icon" width="14" height="14" viewBox="0 0 16 16" aria-label="Show favorite score information">
+                    <svg class="info-icon" id="top-tens-info-icon" width="14" height="14" viewBox="0 0 16 16" aria-label="Show affinity information">
                         <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
                         <text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text>
                     </svg>
@@ -644,20 +644,20 @@
         </div>
     </div>
 
-    <!-- Favorite Score Info Modal -->
-    <div id="favorite-score-modal" class="modal" style="display: none;">
+    <!-- Affinity Info Modal -->
+    <div id="affinity-modal" class="modal" style="display: none;">
         <div class="modal-backdrop"></div>
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Understanding Favorite Score</h3>
+                <h3>Understanding Affinity</h3>
                 <button class="modal-close" aria-label="Close modal">&times;</button>
             </div>
             <div class="modal-body">
                 <p class="modal-definition">
-                    The favorite score orders the Top 10's by combining how highly you <strong>rate</strong> a game, how many <strong>hours</strong> you've played it, in how many different <strong>months</strong>, and how <strong>recently</strong>.
+                    Affinity measures how strongly you are drawn to a game, and orders the Top 10's. It combines how highly you <strong>rate</strong> it, how many <strong>hours</strong> you've played it, in how many different <strong>months</strong>, and how <strong>recently</strong>.
                 </p>
                 <p class="modal-definition"><strong>(rating &minus; 4.5) &times; &radic;(&radic;(faded hours &times; faded months))</strong></p>
-                <div class="modal-example" id="favorite-score-modal-example">
+                <div class="modal-example" id="affinity-modal-example">
                     <!-- Dynamic content based on the top favorite -->
                 </div>
                 <div class="modal-explanation">

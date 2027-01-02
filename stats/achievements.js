@@ -14,7 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
-import { addFadedPlay, calculateFavoriteScore } from './favorite-score.js';
+import { addFadedPlay, calculateAffinity } from './affinity.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -44,7 +44,7 @@ const PLAY_THRESHOLD_STEP = 250;
 // Threshold step for the unique-games-played count
 const UNIQUE_GAMES_THRESHOLD_STEP = 25;
 
-// Places among favorite scores worth an achievement
+// Places among affinities worth an achievement
 const FAVORITE_RANKS = [1, 10];
 
 // Pseudo-metric for the people h-index (not a per-game hours/sessions/plays value)
@@ -570,10 +570,10 @@ function getLongestSessionAchievements(plays) {
 }
 
 // ---------------------------------------------------------------------------
-// Favorites (games climbing into the top favorite scores)
+// Favorites (games climbing into the top affinities)
 // ---------------------------------------------------------------------------
 
-function getFavoriteRankFromScores(scores, gameId) {
+function getAffinityRankFromValues(scores, gameId) {
   const ownScore = scores.get(gameId);
   let rank = 1;
   for (const score of scores.values()) {
@@ -584,7 +584,7 @@ function getFavoriteRankFromScores(scores, gameId) {
 
 /**
  * Generate favorite achievements: each time a play lifts a game to #1 or into the
- * top 10 by favorite score, including when it climbs back after dropping out. A
+ * top 10 by affinity, including when it climbs back after dropping out. A
  * top N counts only once N other games have been played, so a game has to pass
  * another one to get in. Scores use today's ratings, so rating a game can change
  * past rows.
@@ -609,10 +609,10 @@ function getFavoriteAchievements(games, plays) {
     const { gameId } = play;
     const wasPlayed = scores.has(gameId);
     const otherGameCount = scores.size - (wasPlayed ? 1 : 0);
-    const rankBefore = wasPlayed ? getFavoriteRankFromScores(scores, gameId) : Infinity;
+    const rankBefore = wasPlayed ? getAffinityRankFromValues(scores, gameId) : Infinity;
     addFadedPlay(fadedPlay, play, asOfTime);
-    scores.set(gameId, calculateFavoriteScore(baseGames.get(gameId), fadedPlay.get(gameId)));
-    const rankAfter = getFavoriteRankFromScores(scores, gameId);
+    scores.set(gameId, calculateAffinity(baseGames.get(gameId), fadedPlay.get(gameId)));
+    const rankAfter = getAffinityRankFromValues(scores, gameId);
 
     for (const threshold of FAVORITE_RANKS) {
       if (rankAfter > threshold) continue;

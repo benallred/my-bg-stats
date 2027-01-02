@@ -282,7 +282,7 @@ describe('sortTableData - all table types', () => {
         expect(getDefaultSort('unknown-acquisition-dates')).toEqual({ column: 'name', direction: 'asc' });
         expect(getDefaultSort('never-played')).toEqual({ column: 'arrived', direction: 'asc' });
         expect(getDefaultSort('missing-price-paid')).toEqual({ column: 'date', direction: 'desc' });
-        expect(getDefaultSort('unrated-games')).toEqual({ column: 'favoriteScore', direction: 'desc' });
+        expect(getDefaultSort('unrated-games')).toEqual({ column: 'affinity', direction: 'desc' });
         expect(dataTagTableColumns.map(column => column.key)).toEqual(['name', 'year', 'date']);
     });
 
@@ -296,9 +296,9 @@ describe('sortTableData - all table types', () => {
         expect(sortTableData(data, 'unrated-games', 'lastPlayed', 'desc')[0].game.lastPlayDate).toBe('2024-03-01');
     });
 
-    test('unrated games open on the highest favorite score', () => {
-        const data = [{ favoriteScore: 0.4 }, { favoriteScore: 2.1 }, { favoriteScore: 0 }];
-        expect(sortTableData(data, 'unrated-games', null, null).map(item => item.favoriteScore)).toEqual([2.1, 0.4, 0]);
+    test('unrated games open on the highest affinity', () => {
+        const data = [{ affinity: 0.4 }, { affinity: 2.1 }, { affinity: 0 }];
+        expect(sortTableData(data, 'unrated-games', null, null).map(item => item.affinity)).toEqual([2.1, 0.4, 0]);
     });
 
     test('people-h-index sorts by all columns', () => {
