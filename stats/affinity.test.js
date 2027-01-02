@@ -10,41 +10,41 @@ const play = (gameId, date, durationMin) => ({ gameId, date, durationMin });
 
 describe('getAffinities', () => {
   test('multiplies the rating above the baseline by the fourth root of hours times months', () => {
-    const scores = getAffinities([baseGame(1, 10)], [play(1, TODAY, 960)], TODAY);
-    expect(scores.get(1)).toBeCloseTo(5.5 * 2);
+    const affinities = getAffinities([baseGame(1, 10)], [play(1, TODAY, 960)], TODAY);
+    expect(affinities.get(1)).toBeCloseTo(5.5 * 2);
   });
 
   test('counts hours and months from two years ago for half', () => {
-    const scores = getAffinities([baseGame(1, 10)], [play(1, TWO_YEARS_EARLIER, 3840)], TODAY);
-    expect(scores.get(1)).toBeCloseTo(5.5 * 2, 2);
+    const affinities = getAffinities([baseGame(1, 10)], [play(1, TWO_YEARS_EARLIER, 3840)], TODAY);
+    expect(affinities.get(1)).toBeCloseTo(5.5 * 2, 2);
   });
 
   test('puts a game played in more months above one with the same hours in one month', () => {
     const plays = [play(1, TODAY, 120), play(1, TODAY, 120), play(2, TODAY, 120), play(2, '2026-05-31', 120)];
-    const scores = getAffinities([baseGame(1, 10), baseGame(2, 10)], plays, TODAY);
-    expect(scores.get(1)).toBeCloseTo(5.5 * 4 ** 0.25);
-    expect(scores.get(2)).toBeGreaterThan(scores.get(1));
+    const affinities = getAffinities([baseGame(1, 10), baseGame(2, 10)], plays, TODAY);
+    expect(affinities.get(1)).toBeCloseTo(5.5 * 4 ** 0.25);
+    expect(affinities.get(2)).toBeGreaterThan(affinities.get(1));
   });
 
   test('puts a recently played game above one with more, older hours', () => {
     const games = [baseGame(1, 10), baseGame(2, 10)];
     const plays = [play(1, '2022-06-30', 1200), play(2, TODAY, 600)];
-    const scores = getAffinities(games, plays, TODAY);
-    expect(scores.get(2)).toBeGreaterThan(scores.get(1));
+    const affinities = getAffinities(games, plays, TODAY);
+    expect(affinities.get(2)).toBeGreaterThan(affinities.get(1));
   });
 
-  test('scores an unrated game as a 5', () => {
-    const scores = getAffinities([baseGame(1, null), baseGame(2, 5)], [play(1, TODAY, 60), play(2, TODAY, 60)], TODAY);
-    expect(scores.get(1)).toBe(scores.get(2));
+  test('gives an unrated game the affinity of a 5', () => {
+    const affinities = getAffinities([baseGame(1, null), baseGame(2, 5)], [play(1, TODAY, 60), play(2, TODAY, 60)], TODAY);
+    expect(affinities.get(1)).toBe(affinities.get(2));
   });
 
-  test('scores disliked games above zero and under a 5, with the more played one higher', () => {
+  test('keeps disliked games above zero and under a 5, with the more played one higher', () => {
     const games = [baseGame(1, 4), baseGame(2, 4), baseGame(3, 5)];
     const plays = [play(1, TODAY, 60), play(2, TODAY, 120), play(3, TODAY, 60)];
-    const scores = getAffinities(games, plays, TODAY);
-    expect(scores.get(1)).toBeCloseTo(0.1);
-    expect(scores.get(2)).toBeGreaterThan(scores.get(1));
-    expect(scores.get(3)).toBeGreaterThan(scores.get(2));
+    const affinities = getAffinities(games, plays, TODAY);
+    expect(affinities.get(1)).toBeCloseTo(0.1);
+    expect(affinities.get(2)).toBeGreaterThan(affinities.get(1));
+    expect(affinities.get(3)).toBeGreaterThan(affinities.get(2));
   });
 
   test('leaves out unplayed games and games that are not base games', () => {
@@ -52,15 +52,15 @@ describe('getAffinities', () => {
     expect(getAffinities(games, [play(2, TODAY, 60)], TODAY).size).toBe(0);
   });
 
-  test('scores a past year as of its last day, ignoring later plays', () => {
+  test('counts a past year as of its last day, ignoring later plays', () => {
     const plays = [play(1, '2024-12-31', 60), play(1, TODAY, 600)];
-    const scores = getAffinities([baseGame(1, 10)], plays, TODAY, 2024);
-    expect(scores.get(1)).toBeCloseTo(5.5 * 0.5 ** (30 / 730.5 / 4));
+    const affinities = getAffinities([baseGame(1, 10)], plays, TODAY, 2024);
+    expect(affinities.get(1)).toBeCloseTo(5.5 * 0.5 ** (30 / 730.5 / 4));
   });
 
-  test('scores the year in progress as of today', () => {
-    const scores = getAffinities([baseGame(1, 10)], [play(1, TODAY, 60)], TODAY, 2026);
-    expect(scores.get(1)).toBeCloseTo(5.5);
+  test('counts the year in progress as of today', () => {
+    const affinities = getAffinities([baseGame(1, 10)], [play(1, TODAY, 60)], TODAY, 2026);
+    expect(affinities.get(1)).toBeCloseTo(5.5);
   });
 
   test('keeps the same order as time passes without plays', () => {
@@ -92,15 +92,15 @@ describe('createAffinityComparator', () => {
 describe('getAffinityRank', () => {
   const games = [baseGame(1, 7), baseGame(2, 10), baseGame(3, 10)];
   const plays = [play(1, TODAY, 60), play(2, TODAY, 60)];
-  const scores = getAffinities(games, plays, TODAY);
+  const affinities = getAffinities(games, plays, TODAY);
 
-  test('ranks among scored games', () => {
-    expect(getAffinityRank(games, plays, scores, 2)).toBe(1);
-    expect(getAffinityRank(games, plays, scores, 1)).toBe(2);
+  test('ranks among played games', () => {
+    expect(getAffinityRank(games, plays, affinities, 2)).toBe(1);
+    expect(getAffinityRank(games, plays, affinities, 1)).toBe(2);
   });
 
   test('returns 0 for a game never played', () => {
-    expect(getAffinityRank(games, plays, scores, 3)).toBe(0);
+    expect(getAffinityRank(games, plays, affinities, 3)).toBe(0);
   });
 });
 

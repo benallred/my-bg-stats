@@ -1,6 +1,6 @@
 /**
  * Affinity Module
- * Scores each game by its rating, play time and months played, counting older play for less
+ * Works out each game's affinity from its rating, play time and months played, counting older play for less
  */
 
 import { isPlayInOrBeforeYear } from './play-helpers.js';
@@ -16,14 +16,14 @@ const BASELINE_RATING = 4.5;
 
 /**
  * Least a rating counts for, so that among disliked games the more played one still
- * scores higher. Below the 0.5 of a 5, the next rating above the baseline.
+ * has the higher affinity. Below the 0.5 of a 5, the next rating above the baseline.
  */
 const MIN_RATING_WEIGHT = 0.1;
 
-/** Rating a game is scored with until it has one */
+/** Rating a game counts as having until it has one */
 const DEFAULT_RATING = 5;
 
-function getScoringRating(game) {
+function getRatingOrDefault(game) {
   return game.rating ?? DEFAULT_RATING;
 }
 
@@ -56,11 +56,11 @@ function addDecayedPlay(decayedPlay, play, asOfTime) {
 }
 
 /**
- * Score a game from its decayed totals. The inner root is the geometric mean of hours
+ * Get a game's affinity from its decayed totals. The inner root is the geometric mean of hours
  * and months; the outer one makes each extra hour or month add a little less.
  */
 function calculateAffinity(game, { minutes, months }) {
-  const ratingWeight = Math.max(getScoringRating(game) - BASELINE_RATING, MIN_RATING_WEIGHT);
+  const ratingWeight = Math.max(getRatingOrDefault(game) - BASELINE_RATING, MIN_RATING_WEIGHT);
   return ratingWeight * Math.sqrt(Math.sqrt((minutes / 60) * months));
 }
 
@@ -77,7 +77,7 @@ function getDecayedPlayPerGame(plays, today, year) {
 }
 
 /**
- * Score every base game played through a given year.
+ * Get the affinity of every base game played through a given year.
  *
  * Affinity = (rating - 4.5) x sqrt(sqrt(decayed hours x decayed months)), where hours and
  * months played halve in weight every two years. Everything decays at the same rate,
@@ -109,7 +109,7 @@ function createAffinityComparator(affinities, plays) {
   const compareMostPlayed = createMostPlayedComparator(plays);
   return (a, b) =>
     (affinities.get(b.id) ?? 0) - (affinities.get(a.id) ?? 0) ||
-    getScoringRating(b) - getScoringRating(a) ||
+    getRatingOrDefault(b) - getRatingOrDefault(a) ||
     compareMostPlayed(a, b);
 }
 

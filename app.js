@@ -1121,8 +1121,6 @@ function getTodayDate() {
  */
 function calculateMetricStats() {
     return {
-        // Top 10's (ranked by affinity, respects the year filter)
-        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayDate(), currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -1176,6 +1174,7 @@ function updateAllStats() {
         preorderedCopies: getPreorderedCopies(gameData.games),
         dataTagGroups: getDataTagGroups(gameData.games),
         affinities: getAffinities(gameData.games, gameData.plays, getTodayDate(), null),
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayDate(), currentYear),
         suggestedGames: getSuggestedGames(gameData.games, gameData.plays),
         dailySessionStats: getDailySessionStats(gameData.plays, currentYear),
         achievements: getAchievements({
@@ -2743,12 +2742,15 @@ function renderGameDetailModal(gameId) {
     bodyEl.scrollTop = 0;
 }
 
+function getGameNameHtml(gameId) {
+    return escapeHtml(gameData.games.find(game => game.id === gameId).name);
+}
+
 /**
  * Describe a favorite achievement from the side of the game it bumped out.
  */
 function renderBumpedOutText(row) {
-    const nameOf = (id) => escapeHtml(gameData.games.find(game => game.id === id).name);
-    return `${nameOf(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${nameOf(row.gameId)}`;
+    return `${getGameNameHtml(row.bumpedGameId)} was bumped out of your top ${row.threshold} favorites by ${getGameNameHtml(row.gameId)}`;
 }
 
 /**
@@ -5244,9 +5246,7 @@ const ACHIEVEMENT_TYPE_META = {
         chipClass: 'achievement-chip--favorite',
         renderText: (row, gameHtml) => {
             const entered = `${gameHtml} ${row.isReturn ? 'returned to' : 'entered'} your top ${row.threshold} favorites`;
-            if (row.bumpedGameId === null) return entered;
-            const bumpedGame = gameData.games.find(game => game.id === row.bumpedGameId);
-            return `${entered}, bumping out ${escapeHtml(bumpedGame.name)}`;
+            return row.bumpedGameId === null ? entered : `${entered}, bumping out ${getGameNameHtml(row.bumpedGameId)}`;
         },
     },
     [AchievementType.STREAK]: {

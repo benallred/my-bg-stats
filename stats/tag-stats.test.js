@@ -41,7 +41,6 @@ describe('getTopGamesByTag', () => {
     expect(allGameIds).not.toContain(6); // no tags
   });
 
-
   test('all time includes tagged base games that were never played', () => {
     const result = getTopGamesByTag(games, plays, TODAY, null);
     const classic = result.find(g => g.tag === 'Classic');
@@ -61,19 +60,17 @@ describe('getTopGamesByTag', () => {
     expect(twoPlayer.games.map(g => g.game.name).sort()).toEqual(['Alpha', 'Delta']);
   });
 
-
-
   test('ranks by affinity as of the selected year', () => {
-    const fadingGames = [
+    const decayingGames = [
       { id: 1, name: 'Zeta', rating: 8, isBaseGame: true, tags: ['Party'] },
       { id: 2, name: 'Yankee', rating: 9, isBaseGame: true, tags: ['Party'] },
     ];
-    const fadingPlays = [
+    const decayingPlays = [
       { gameId: 1, date: '2022-01-01', durationMin: 600 },
       { gameId: 2, date: '2022-01-01', durationMin: 60 },
       { gameId: 2, date: '2024-06-01', durationMin: 600 },
     ];
-    const namesFor = (year) => getTopGamesByTag(fadingGames, fadingPlays, TODAY, year)[0].games.map(g => g.game.name);
+    const namesFor = (year) => getTopGamesByTag(decayingGames, decayingPlays, TODAY, year)[0].games.map(g => g.game.name);
 
     expect(namesFor(2022)).toEqual(['Zeta', 'Yankee']);
     expect(namesFor(null)).toEqual(['Yankee', 'Zeta']);
@@ -86,7 +83,6 @@ describe('getTopGamesByTag', () => {
     expect(classic.games[0].affinity).toBeGreaterThan(0);
     expect(classic.games[2].affinity).toBeNull();
   });
-
 
   test('orders unplayed games by rating, then name', () => {
     const unratedGames = [

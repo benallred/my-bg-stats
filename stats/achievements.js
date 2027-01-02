@@ -578,7 +578,7 @@ function getLongestSessionAchievements(plays) {
  * affinity, including when it climbs back after being bumped out. Changes count from one
  * half-life after the first logged play, because before that a few plays are enough to
  * get in. The games in the top 10 at that point are listed on the day they got in.
- * Scores use today's ratings, so rating a game can change past rows.
+ * Affinities use today's ratings, so rating a game can change past rows.
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }, where
@@ -589,13 +589,13 @@ function getFavoriteAchievements(games, plays) {
   const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
   if (basePlays.length === 0) return [];
 
-  // All play decays at the same rate, so scores decayed to one shared date rank
+  // All play decays at the same rate, so affinities decayed to one shared date rank
   // the games as they stood after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
   const firstPlayDate = plays.reduce((first, { date }) => (date < first ? date : first), plays[0].date);
   const startTime = Date.parse(firstPlayDate) + HALF_LIFE_DAYS * MS_PER_DAY;
   const decayedPlay = new Map();
-  const scores = new Map();
+  const affinities = new Map();
   const topEntries = new Map(); // gameId -> row for each game in the top 10
   const bumpedGameIds = new Set();
   const achievements = [];
@@ -609,13 +609,13 @@ function getFavoriteAchievements(games, plays) {
     }
 
     addDecayedPlay(decayedPlay, play, asOfTime);
-    scores.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
+    affinities.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
     if (topEntries.has(gameId)) continue;
 
     const bumpedGameId = topEntries.size < TOP_FAVORITES_COUNT
       ? null
-      : [...topEntries.keys()].reduce((lowest, id) => (scores.get(id) < scores.get(lowest) ? id : lowest));
-    if (bumpedGameId !== null && scores.get(gameId) <= scores.get(bumpedGameId)) continue;
+      : [...topEntries.keys()].reduce((lowest, id) => (affinities.get(id) < affinities.get(lowest) ? id : lowest));
+    if (bumpedGameId !== null && affinities.get(gameId) <= affinities.get(bumpedGameId)) continue;
 
     const row = {
       type: AchievementType.FAVORITE,
