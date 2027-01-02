@@ -89,7 +89,7 @@ function calculateHIndex(games, plays, metric = Metric.PLAYS) {}
 
 Make names self-explanatory instead of adding a comment. If a constant or function needs a comment to say what it is, rename it.
 
-This project isn't in TypeScript, so give every module function a doc block that states the types of its arguments. Don't write a doc block with only a description.
+This project isn't in TypeScript, so give every new function in a module, such as those in `stats/`, a doc block that states the types of its arguments. In `app.js` this is optional. Don't add them to existing functions unless asked, and don't write a doc block with only a description.
 
 ### Trailing Commas
 
