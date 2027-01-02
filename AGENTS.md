@@ -29,11 +29,12 @@ Do NOT use the word "milestone" for cumulative totals of hours, sessions, or pla
 
 ### Favorite Score
 
-A game's **favorite score** is `(rating − 4.5) × √(faded hours)`, where an hour of play halves in weight every two years. It lives in `stats/favorite-score.js` and orders the Top 10's and the Virtual Shelf.
+A game's **favorite score** is `(rating − 4.5) × √(√(faded hours × faded months))`. Faded months counts each month the game was played in once, and an hour or a month halves in weight every two years. It lives in `stats/favorite-score.js` and orders the Top 10's and the Virtual Shelf.
 
 - Call it "favorite score", never "ranking". A "ranking" is the order of games by any number (rating, hours, favorite score).
 - An unrated game is scored as if rated 5 but still shows as unrated.
-- Keep the fade exponential and the hours under a power such as the square root. Then time passing shrinks every score without reordering games; a logarithm would break that.
+- `rating − 4.5` counts as at least 0.1, so among games rated 4.5 or lower the more played one scores higher.
+- Keep the fade exponential and at one rate for hours and months, and keep both under a power such as the square root. Then time passing shrinks every score without reordering games; a logarithm would break that.
 - Ratings have no history, so a past year's scores use today's ratings.
 - The formula is explained in words in `favorite-score-modal` in `index.html` and in `FAVORITE_SCORE_EXPLANATION` in `app.js`. Update both when the formula or a constant changes.
 - A "favorite" achievement is a play that puts a game in the top 10 or at #1, and a game that drops out and comes back earns it again (`isReturn`). Places are worked out with today's ratings, so rating a game can change past achievements.

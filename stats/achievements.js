@@ -14,7 +14,7 @@
 import { Metric, Milestone, ValueClub } from './constants.js';
 import { calculateHIndexFromSortedValues } from './h-index.js';
 import { calculateStaircaseLevelFromSortedValues } from './staircase-level.js';
-import { calculateFavoriteScore, getFadedMinutes } from './favorite-score.js';
+import { addFadedPlay, calculateFavoriteScore } from './favorite-score.js';
 import { calculateCostPerMetric, getGamePricePaid, valueClubGameFilter } from './value-stats.js';
 
 /**
@@ -597,10 +597,10 @@ function getFavoriteAchievements(games, plays) {
   const basePlays = sortByTimestamp(plays.filter(play => baseGames.has(play.gameId)));
   if (basePlays.length === 0) return [];
 
-  // All play time fades at the same rate, so scores faded to one shared date rank
+  // All play fades at the same rate, so scores faded to one shared date rank
   // the games as they stood after each play
   const asOfTime = Date.parse(basePlays.at(-1).date);
-  const fadedMinutesPerGame = new Map();
+  const fadedPlay = new Map();
   const scores = new Map();
   const reached = new Map(FAVORITE_RANKS.map(rank => [rank, new Set()]));
   const achievements = [];
@@ -610,8 +610,8 @@ function getFavoriteAchievements(games, plays) {
     const wasPlayed = scores.has(gameId);
     const otherGameCount = scores.size - (wasPlayed ? 1 : 0);
     const rankBefore = wasPlayed ? getFavoriteRankFromScores(scores, gameId) : Infinity;
-    fadedMinutesPerGame.set(gameId, (fadedMinutesPerGame.get(gameId) || 0) + getFadedMinutes(play, asOfTime));
-    scores.set(gameId, calculateFavoriteScore(baseGames.get(gameId), fadedMinutesPerGame.get(gameId)));
+    addFadedPlay(fadedPlay, play, asOfTime);
+    scores.set(gameId, calculateFavoriteScore(baseGames.get(gameId), fadedPlay.get(gameId)));
     const rankAfter = getFavoriteRankFromScores(scores, gameId);
 
     for (const threshold of FAVORITE_RANKS) {

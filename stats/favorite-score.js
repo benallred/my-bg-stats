@@ -1,6 +1,6 @@
 /**
  * Favorite Score Module
- * Scores each game by its rating and play time, counting older play time for less
+ * Scores each game by its rating, play time and months played, counting older play for less
  */
 
 import { isPlayInOrBeforeYear } from './play-helpers.js';
@@ -8,11 +8,17 @@ import { createMostPlayedComparator } from './game-helpers.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** Days for a minute of play to lose half its weight */
+/** Days for a minute or a month of play to lose half its weight */
 const HALF_LIFE_DAYS = 2 * 365.25;
 
-/** Rating at which more play time neither raises nor lowers the score */
+/** Rating that counts for nothing; measuring from here widens the gap between a 10 and a 7 */
 const NEUTRAL_RATING = 4.5;
+
+/**
+ * Least a rating counts for, so that among disliked games the more played one still
+ * scores higher. Below the 0.5 of a 5, the next rating above neutral.
+ */
+const MIN_RATING_WEIGHT = 0.1;
 
 /** Rating a game is scored with until it has one */
 const UNRATED_STAND_IN_RATING = 5;
@@ -21,41 +27,62 @@ function getScoringRating(game) {
   return game.rating ?? UNRATED_STAND_IN_RATING;
 }
 
+function getFade(date, asOfTime) {
+  const daysAgo = (asOfTime - Date.parse(date)) / MS_PER_DAY;
+  return 0.5 ** (daysAgo / HALF_LIFE_DAYS);
+}
+
 /**
- * Get a play's minutes, faded by its age on a given date
+ * Add a play to its game's faded totals. A month counts once however often the game
+ * was played in it, and ages from its first day. Ages from its last day would be
+ * negative during the month, and holding them at zero would let time passing
+ * reorder games.
+ * @param {Map} fadedPlay - Map of gameId -> { minutes, months, monthsPlayed }, changed in place
  * @param {Object} play - Play object
  * @param {number} asOfTime - Date the age is counted from, in ms since the epoch
- * @returns {number} Faded minutes
  */
-function getFadedMinutes(play, asOfTime) {
-  const daysAgo = (asOfTime - Date.parse(play.date)) / MS_PER_DAY;
-  return play.durationMin * 0.5 ** (daysAgo / HALF_LIFE_DAYS);
+function addFadedPlay(fadedPlay, play, asOfTime) {
+  if (!fadedPlay.has(play.gameId)) {
+    fadedPlay.set(play.gameId, { minutes: 0, months: 0, monthsPlayed: new Set() });
+  }
+  const totals = fadedPlay.get(play.gameId);
+  totals.minutes += play.durationMin * getFade(play.date, asOfTime);
+
+  const month = play.date.slice(0, 7);
+  if (!totals.monthsPlayed.has(month)) {
+    totals.monthsPlayed.add(month);
+    totals.months += getFade(`${month}-01`, asOfTime);
+  }
 }
 
-function calculateFavoriteScore(game, fadedMinutes) {
-  return (getScoringRating(game) - NEUTRAL_RATING) * Math.sqrt(fadedMinutes / 60);
+/**
+ * Score a game from its faded totals. The inner root is the geometric mean of hours
+ * and months; the outer one makes each extra hour or month add a little less.
+ */
+function calculateFavoriteScore(game, { minutes, months }) {
+  const ratingWeight = Math.max(getScoringRating(game) - NEUTRAL_RATING, MIN_RATING_WEIGHT);
+  return ratingWeight * Math.sqrt(Math.sqrt((minutes / 60) * months));
 }
 
-function getFadedMinutesPerGame(plays, today, year) {
+function getFadedPlayPerGame(plays, today, year) {
   const yearEnd = `${year}-12-31`;
   const asOfDate = year !== null && yearEnd < today ? yearEnd : today;
   const asOfTime = Date.parse(asOfDate);
 
-  const fadedMinutesPerGame = new Map();
+  const fadedPlay = new Map();
   plays.forEach(play => {
-    if (!isPlayInOrBeforeYear(play, year)) return;
-    const fadedMinutes = getFadedMinutes(play, asOfTime);
-    fadedMinutesPerGame.set(play.gameId, (fadedMinutesPerGame.get(play.gameId) || 0) + fadedMinutes);
+    if (isPlayInOrBeforeYear(play, year)) addFadedPlay(fadedPlay, play, asOfTime);
   });
-  return fadedMinutesPerGame;
+  return fadedPlay;
 }
 
 /**
  * Score every base game played through a given year.
  *
- * Score = (rating - 4.5) x sqrt(faded hours), where play time halves in weight
- * every two years. All play time fades at the same rate, so time passing shrinks
- * the scores but never reorders them: only a play or a new rating does.
+ * Score = (rating - 4.5) x sqrt(sqrt(faded hours x faded months)), where hours and
+ * months played halve in weight every two years. Everything fades at the same rate,
+ * so time passing shrinks the scores but never reorders them: only a play or a new
+ * rating does.
  *
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
@@ -64,11 +91,11 @@ function getFadedMinutesPerGame(plays, today, year) {
  * @returns {Map} Map of gameId -> score; games never played by then are absent
  */
 function getFavoriteScores(games, plays, today, year = null) {
-  const fadedMinutesPerGame = getFadedMinutesPerGame(plays, today, year);
+  const fadedPlay = getFadedPlayPerGame(plays, today, year);
 
   return new Map(games
-    .filter(game => game.isBaseGame && fadedMinutesPerGame.has(game.id))
-    .map(game => [game.id, calculateFavoriteScore(game, fadedMinutesPerGame.get(game.id))]));
+    .filter(game => game.isBaseGame && fadedPlay.has(game.id))
+    .map(game => [game.id, calculateFavoriteScore(game, fadedPlay.get(game.id))]));
 }
 
 /**
@@ -104,19 +131,22 @@ function rankFavorites(games, plays, favoriteScores) {
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @param {string} today - Today's date (YYYY-MM-DD)
- * @returns {{ game: Object, rating: number, totalMinutes: number, fadedMinutes: number, score: number }}
- *   rating is the stand-in rating when the game has none
+ * @returns {Object} { game, rating, totalMinutes, fadedMinutes, monthCount, fadedMonths, score },
+ *   where rating is the stand-in rating when the game has none
  */
 function getTopFavoriteBreakdown(games, plays, today) {
   const scores = getFavoriteScores(games, plays, today);
   const [game] = rankFavorites(games, plays, scores);
+  const { minutes, months, monthsPlayed } = getFadedPlayPerGame(plays, today, null).get(game.id);
   return {
     game,
     rating: getScoringRating(game),
     totalMinutes: plays
       .filter(play => play.gameId === game.id)
       .reduce((sum, play) => sum + play.durationMin, 0),
-    fadedMinutes: getFadedMinutesPerGame(plays, today, null).get(game.id),
+    fadedMinutes: minutes,
+    monthCount: monthsPlayed.size,
+    fadedMonths: months,
     score: scores.get(game.id),
   };
 }
@@ -166,7 +196,7 @@ function getFavoriteChanges(games, plays, today, year, count) {
 }
 
 export {
-  getFadedMinutes,
+  addFadedPlay,
   calculateFavoriteScore,
   getFavoriteScores,
   createFavoriteComparator,

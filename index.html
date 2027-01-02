@@ -654,18 +654,19 @@
             </div>
             <div class="modal-body">
                 <p class="modal-definition">
-                    The favorite score orders the Top 10's by combining how highly you <strong>rate</strong> a game, how many <strong>hours</strong> you've played it, and how <strong>recently</strong> you played those hours.
+                    The favorite score orders the Top 10's by combining how highly you <strong>rate</strong> a game, how many <strong>hours</strong> you've played it, in how many different <strong>months</strong>, and how <strong>recently</strong>.
                 </p>
-                <p class="modal-definition"><strong>(rating &minus; 4.5) &times; &radic;(faded hours)</strong></p>
+                <p class="modal-definition"><strong>(rating &minus; 4.5) &times; &radic;(&radic;(faded hours &times; faded months))</strong></p>
                 <div class="modal-example" id="favorite-score-modal-example">
                     <!-- Dynamic content based on the top favorite -->
                 </div>
                 <div class="modal-explanation">
                     <h4>How it's calculated:</h4>
                     <ol>
-                        <li>Hours fade with age: an hour counts for half after two years and a quarter after four</li>
-                        <li>The square root of the faded hours makes each extra hour add a little less, so hours alone don't decide the order</li>
-                        <li>That is multiplied by how far the rating is above 4.5, the neutral point; a game with no rating is scored as a 5</li>
+                        <li>Hours and months fade with age: each counts for half after two years and a quarter after four. A month counts once however often you played in it</li>
+                        <li>The first square root gives the middle value between faded hours and faded months, so a game needs both to score well</li>
+                        <li>The second makes each extra hour or month add a little less, so play time alone doesn't decide the order</li>
+                        <li>That is multiplied by how far the rating is above 4.5, and by at least 0.1. A game with no rating is scored as a 5</li>
                     </ol>
                 </div>
             </div>

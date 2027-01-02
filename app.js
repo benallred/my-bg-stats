@@ -269,7 +269,7 @@ function renderGameNameWithTinyThumbnail(game) {
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
 
-const FAVORITE_SCORE_EXPLANATION = 'Combines your rating with hours played. Older hours count for less: half after two years. A game with no rating is scored as a 5.';
+const FAVORITE_SCORE_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Older hours and months count for less: half after two years. A game with no rating is scored as a 5.';
 
 // Shelf gallery photos
 const shelfPhotos = [
@@ -2345,13 +2345,13 @@ function renderStaircaseLevelModal() {
  * Works the formula through with the current top favorite
  */
 function renderFavoriteScoreModal() {
-    const { game, rating, totalMinutes, fadedMinutes, score } =
+    const { game, rating, totalMinutes, fadedMinutes, monthCount, fadedMonths, score } =
         getTopFavoriteBreakdown(gameData.games, gameData.plays, getTodayDate());
     const fadedHours = (fadedMinutes / 60).toFixed(1);
 
     document.getElementById('favorite-score-modal-example').innerHTML = `
-        <p>For example, your top favorite today is <strong>${escapeHtml(game.name)}</strong>, rated <strong>${rating}</strong>. Its ${(totalMinutes / 60).toFixed(1)} hours have faded to <strong>${fadedHours}</strong>.</p>
-        <p>(${rating} &minus; 4.5) &times; &radic;${fadedHours} = <strong>${score.toFixed(1)}</strong></p>
+        <p>For example, your top favorite today is <strong>${escapeHtml(game.name)}</strong>, rated <strong>${rating}</strong>. Its ${(totalMinutes / 60).toFixed(1)} hours have faded to <strong>${fadedHours}</strong>, and its ${monthCount} months to <strong>${fadedMonths.toFixed(1)}</strong>.</p>
+        <p>(${rating} &minus; 4.5) &times; &radic;(&radic;(${fadedHours} &times; ${fadedMonths.toFixed(1)})) = <strong>${score.toFixed(1)}</strong></p>
     `;
 
     document.getElementById('favorite-score-modal').style.display = 'flex';
