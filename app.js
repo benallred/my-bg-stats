@@ -2209,13 +2209,15 @@ function setupEventListeners() {
         const config = tableColumnConfigs[currentlyOpenStatType];
         const colConfig = config?.find(c => c.key === column);
 
-        // Toggle direction if same column, else use column's default or desc
-        if (currentSortCol === column) {
-            currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+        // Read the active sort from the header, because currentSortCol is null while the default sort applies
+        if (th.classList.contains('sorted-asc')) {
+            currentSortDir = 'desc';
+        } else if (th.classList.contains('sorted-desc')) {
+            currentSortDir = 'asc';
         } else {
-            currentSortCol = column;
             currentSortDir = colConfig?.defaultDir || 'desc';
         }
+        currentSortCol = column;
 
         updateURL();
         rerenderDetailContent(currentlyOpenStatType); // Re-render without animation
@@ -4741,12 +4743,13 @@ function renderVirtualShelfControls(summaryElement, detailContent) {
         btn.addEventListener('click', () => {
             const key = btn.dataset.sortKey;
             const defaultDir = btn.dataset.defaultDir;
-            if (currentSortCol === key) {
+            // Read the active sort from the button, because currentSortCol is null while the default sort applies
+            if (btn.classList.contains('active')) {
                 currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
             } else {
-                currentSortCol = key;
                 currentSortDir = defaultDir;
             }
+            currentSortCol = key;
             // Update active button and arrow indicator
             sortButtons.forEach(b => {
                 const isActive = b.dataset.sortKey === currentSortCol;
