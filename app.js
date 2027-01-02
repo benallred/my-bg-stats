@@ -93,6 +93,7 @@ import {
   getGameRankings,
   getAffinities,
   createAffinityComparator,
+  rankByAffinity,
   getAffinityRank,
   getFavoriteChanges,
   getTopFavoriteBreakdown,
@@ -4637,14 +4638,16 @@ function showVirtualShelf(container) {
         || (getMetric(bId).uniqueDays - getMetric(aId).uniqueDays)
         || (getMetric(bId).playCount - getMetric(aId).playCount);
 
-    const getAffinity = (gameId) => statsCache.affinities.get(gameId) ?? 0;
     const compareByAffinity = createAffinityComparator(statsCache.affinities, gameData.plays);
+    const favoriteRanks = new Map(
+        rankByAffinity(games, gameData.plays, statsCache.affinities).map((game, index) => [game.id, index + 1]),
+    );
 
     games.sort((a, b) => {
         let primary;
         switch (sortCol) {
             case 'favorite':
-                return dirMul * (getAffinity(a.id) - getAffinity(b.id)) || compareByAffinity(a, b);
+                return -dirMul * compareByAffinity(a, b);
             case 'rating': {
                 const rA = a.rating ?? -1;
                 const rB = b.rating ?? -1;
@@ -4678,9 +4681,7 @@ function showVirtualShelf(container) {
     const renderSortValueOverlay = (game) => {
         switch (sortCol) {
             case 'favorite':
-                return statsCache.affinities.has(game.id)
-                    ? renderValueLabel(true, getAffinity(game.id).toFixed(1))
-                    : '';
+                return renderValueLabel(favoriteRanks.get(game.id), favoriteRanks.get(game.id));
             case 'rating':
                 return game.rating == null ? '' : renderRatingHexagon(game.rating, 'virtual-shelf-rating');
             case 'hours': {

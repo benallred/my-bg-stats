@@ -200,6 +200,7 @@ export {
   calculateAffinity,
   getAffinities,
   createAffinityComparator,
+  rankByAffinity,
   getAffinityRank,
   getFavoriteChanges,
   getTopFavoriteBreakdown,
