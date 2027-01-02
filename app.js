@@ -269,7 +269,7 @@ function renderGameNameWithTinyThumbnail(game) {
   return `<span class="game-image-clickable" data-game-id="${game.id}">${imageHTML}<strong>${game.name}</strong></span>`;
 }
 
-const AFFINITY_EXPLANATION = 'Combines your rating with hours played and how many different months you played in. Hours and months have a half-life of 2 years. A game with no rating is given a default rating of 5.';
+const AFFINITY_EXPLANATION = 'Affinity combines rating, hours played, and how many different months the game was played in. Hours and months have a half-life of 2 years.';
 
 // Shelf gallery photos
 const shelfPhotos = [
@@ -2575,7 +2575,7 @@ function renderGameDetailModal(gameId) {
     html += `<div class="game-detail-section-card">`;
     html += `<h4>Ranking</h4>`;
     const affinityText = affinityRank > 0 ? `#${affinityRank} (${affinity.toFixed(1)})` : '—';
-    html += `<div class="game-detail-row"><span class="label">By Affinity ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${affinityText}</span></div>`;
+    html += `<div class="game-detail-row"><span class="label">Favorite ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${affinityText}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Rating</span><span class="value">${fmtRank(ratingRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Hours</span><span class="value">${fmtRank(hoursRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Sessions</span><span class="value">${fmtRank(sessionsRank)}</span></div>`;
