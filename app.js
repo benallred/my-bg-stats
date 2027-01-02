@@ -2481,7 +2481,7 @@ function renderGameDetailModal(gameId) {
         .sort((a, b) => a.bggId - b.bggId);
 
     // Rankings (among base games)
-    const { ratingRank, hoursRank, sessionsRank, playsRank } = getGameRankings(gameData.games, gameData.plays, gameId);
+    const { hoursRank, sessionsRank, playsRank } = getGameRankings(gameData.games, gameData.plays, gameId);
     const affinity = statsCache.affinities.get(gameId);
     const affinityRank = getAffinityRank(gameData.games, gameData.plays, statsCache.affinities, gameId);
 
@@ -2576,7 +2576,6 @@ function renderGameDetailModal(gameId) {
     html += `<h4>Ranking</h4>`;
     const affinityText = affinityRank > 0 ? `#${affinityRank} (${affinity.toFixed(1)})` : '—';
     html += `<div class="game-detail-row"><span class="label">Favorite ${renderInfoTooltip(AFFINITY_EXPLANATION)}</span><span class="value">${affinityText}</span></div>`;
-    html += `<div class="game-detail-row"><span class="label">By Rating</span><span class="value">${fmtRank(ratingRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Hours</span><span class="value">${fmtRank(hoursRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Sessions</span><span class="value">${fmtRank(sessionsRank)}</span></div>`;
     html += `<div class="game-detail-row"><span class="label">By Plays</span><span class="value">${fmtRank(playsRank)}</span></div>`;

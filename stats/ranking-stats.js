@@ -11,7 +11,7 @@ import { getPlayTimeByGame, getDaysPlayedByGame } from './play-stats.js';
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
  * @param {number} gameId - ID of the game to rank
- * @returns {Object} { ratingRank, hoursRank, sessionsRank, playsRank } — 0 means game not found in that ranking
+ * @returns {Object} { hoursRank, sessionsRank, playsRank } — 0 means game not found in that ranking
  */
 function getGameRankings(games, plays, gameId) {
     const baseGameIds = new Set(games.filter(g => g.isBaseGame).map(g => g.id));
@@ -23,20 +23,9 @@ function getGameRankings(games, plays, gameId) {
     const sessionsMap = new Map(allTimeSessions.map(e => [e.game.id, e.uniqueDays]));
     const playsMap = new Map(allTimeHours.map(e => [e.game.id, e.playCount]));
 
-    const getHours = (id) => hoursMap.get(id) || 0;
-    const getSessions = (id) => sessionsMap.get(id) || 0;
-    const getPlays = (id) => playsMap.get(id) || 0;
-
-    const metricTiebreak = (aId, bId) =>
-        (getHours(bId) - getHours(aId))
-        || (getSessions(bId) - getSessions(aId))
-        || (getPlays(bId) - getPlays(aId));
-
-    // Rating: primary by rating desc, tiebreak by hours > sessions > plays
-    const ratingRanked = games
-        .filter(g => baseGameIds.has(g.id) && g.rating !== null && g.rating !== undefined)
-        .sort((a, b) => b.rating - a.rating || metricTiebreak(a.id, b.id));
-    const ratingRank = ratingRanked.findIndex(g => g.id === gameId) + 1;
+    const getHours = (id) => hoursMap.get(id);
+    const getSessions = (id) => sessionsMap.get(id);
+    const getPlays = (id) => playsMap.get(id);
 
     // Hours: tiebreak by sessions > plays
     const hoursRanked = allTimeHours
@@ -62,7 +51,7 @@ function getGameRankings(games, plays, gameId) {
             || (getSessions(b.game.id) - getSessions(a.game.id)));
     const playsRank = playsRanked.findIndex(e => e.game.id === gameId) + 1;
 
-    return { ratingRank, hoursRank, sessionsRank, playsRank };
+    return { hoursRank, sessionsRank, playsRank };
 }
 
 export {

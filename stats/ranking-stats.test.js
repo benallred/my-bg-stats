@@ -2,11 +2,11 @@ import { describe, test, expect } from 'vitest';
 import { getGameRankings } from './ranking-stats.js';
 
 const games = [
-    { id: 1, name: 'Game A', isBaseGame: true, rating: 10 },
-    { id: 2, name: 'Game B', isBaseGame: true, rating: 8 },
-    { id: 3, name: 'Game C', isBaseGame: true, rating: 10 },
-    { id: 4, name: 'Game D', isBaseGame: true, rating: null },
-    { id: 5, name: 'Game E', isBaseGame: false, rating: 10 }, // expansion, excluded
+    { id: 1, name: 'Game A', isBaseGame: true },
+    { id: 2, name: 'Game B', isBaseGame: true },
+    { id: 3, name: 'Game C', isBaseGame: true },
+    { id: 4, name: 'Game D', isBaseGame: true },
+    { id: 5, name: 'Game E', isBaseGame: false }, // expansion, excluded
 ];
 
 const plays = [
@@ -49,29 +49,12 @@ describe('getGameRankings', () => {
         expect(getGameRankings(games, plays, 3).playsRank).toBe(4);
     });
 
-    test('ranks by rating descending', () => {
-        // A=10, C=10, B=8 (D has null rating, excluded)
-        const rankA = getGameRankings(games, plays, 1).ratingRank;
-        const rankC = getGameRankings(games, plays, 3).ratingRank;
-        const rankB = getGameRankings(games, plays, 2).ratingRank;
-        expect(rankB).toBe(3);
-        // A and C both rated 10, but A has more hours so ranks higher
-        expect(rankA).toBe(1);
-        expect(rankC).toBe(2);
-    });
-
-    test('returns 0 for unrated game in rating ranking', () => {
-        expect(getGameRankings(games, plays, 4).ratingRank).toBe(0);
-    });
-
     test('excludes non-base games from rankings', () => {
         expect(getGameRankings(games, plays, 5).hoursRank).toBe(0);
-        expect(getGameRankings(games, plays, 5).ratingRank).toBe(0);
     });
 
     test('returns 0 for unknown game ID', () => {
         const result = getGameRankings(games, plays, 999);
-        expect(result.ratingRank).toBe(0);
         expect(result.hoursRank).toBe(0);
         expect(result.sessionsRank).toBe(0);
         expect(result.playsRank).toBe(0);
@@ -94,46 +77,10 @@ describe('getGameRankings', () => {
 describe('getGameRankings tiebreakers', () => {
     // Games with identical metrics to exercise all tiebreaker branches
     const tieGames = [
-        { id: 10, name: 'Tie A', isBaseGame: true, rating: 9 },
-        { id: 11, name: 'Tie B', isBaseGame: true, rating: 9 },
-        { id: 12, name: 'Tie C', isBaseGame: true, rating: 9 },
+        { id: 10, name: 'Tie A', isBaseGame: true },
+        { id: 11, name: 'Tie B', isBaseGame: true },
+        { id: 12, name: 'Tie C', isBaseGame: true },
     ];
-
-    test('rating tie broken by hours', () => {
-        // Same rating, different hours
-        const tiePlays = [
-            { gameId: 10, date: '2024-01-01', durationMin: 120, players: [1], locationId: 1 },
-            { gameId: 11, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
-            { gameId: 12, date: '2024-01-01', durationMin: 30, players: [1], locationId: 1 },
-        ];
-        expect(getGameRankings(tieGames, tiePlays, 10).ratingRank).toBe(1);
-        expect(getGameRankings(tieGames, tiePlays, 11).ratingRank).toBe(2);
-        expect(getGameRankings(tieGames, tiePlays, 12).ratingRank).toBe(3);
-    });
-
-    test('rating tie with hours tie broken by sessions', () => {
-        // Same rating, same hours, different sessions
-        const tiePlays = [
-            { gameId: 10, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
-            { gameId: 10, date: '2024-01-02', durationMin: 0, players: [1], locationId: 1 },
-            { gameId: 11, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
-            { gameId: 12, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
-        ];
-        // 10: 60min, 2 sessions, 2 plays; 11: 60min, 1 session, 1 play; 12: 60min, 1 session, 1 play
-        expect(getGameRankings(tieGames, tiePlays, 10).ratingRank).toBe(1);
-    });
-
-    test('rating tie with hours and sessions tie broken by plays', () => {
-        // Same rating, same hours, same sessions, different plays
-        const tiePlays = [
-            { gameId: 10, date: '2024-01-01', durationMin: 30, players: [1], locationId: 1 },
-            { gameId: 10, date: '2024-01-01', durationMin: 30, players: [1], locationId: 1 },
-            { gameId: 11, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
-        ];
-        // 10: 60min, 1 session, 2 plays; 11: 60min, 1 session, 1 play
-        expect(getGameRankings(tieGames, tiePlays, 10).ratingRank).toBe(1);
-        expect(getGameRankings(tieGames, tiePlays, 11).ratingRank).toBe(2);
-    });
 
     test('hours tie broken by sessions', () => {
         const tiePlays = [
@@ -200,23 +147,12 @@ describe('getGameRankings tiebreakers', () => {
         expect(getGameRankings(tieGames, tiePlays, 11).playsRank).toBe(2);
     });
 
-    test('handles games with no play data in tiebreakers', () => {
-        const noPlayGames = [
-            { id: 30, name: 'No Play A', isBaseGame: true, rating: 5 },
-            { id: 31, name: 'No Play B', isBaseGame: true, rating: 5 },
-        ];
-        // No plays at all — all metrics are 0/missing
-        const result = getGameRankings(noPlayGames, [], 30);
-        expect(result.ratingRank).toBeGreaterThan(0);
-        expect(result.hoursRank).toBe(0);
-    });
-
     test('all three tiebreaker levels for each ranking', () => {
         // 3 games: force 3+ comparator calls so sort exercises all branches
         const deepTieGames = [
-            { id: 20, name: 'Deep A', isBaseGame: true, rating: 7 },
-            { id: 21, name: 'Deep B', isBaseGame: true, rating: 7 },
-            { id: 22, name: 'Deep C', isBaseGame: true, rating: 7 },
+            { id: 20, name: 'Deep A', isBaseGame: true },
+            { id: 21, name: 'Deep B', isBaseGame: true },
+            { id: 22, name: 'Deep C', isBaseGame: true },
         ];
 
         // All same hours (60), same sessions (1), different plays (3 vs 2 vs 1)
@@ -229,9 +165,6 @@ describe('getGameRankings tiebreakers', () => {
             { gameId: 22, date: '2024-01-01', durationMin: 60, players: [1], locationId: 1 },
         ];
         // 20: 60min, 1 session, 3 plays; 21: 60min, 1 session, 2 plays; 22: 60min, 1 session, 1 play
-        expect(getGameRankings(deepTieGames, deepPlays, 20).ratingRank).toBe(1);
-        expect(getGameRankings(deepTieGames, deepPlays, 21).ratingRank).toBe(2);
-        expect(getGameRankings(deepTieGames, deepPlays, 22).ratingRank).toBe(3);
         expect(getGameRankings(deepTieGames, deepPlays, 20).hoursRank).toBe(1);
         expect(getGameRankings(deepTieGames, deepPlays, 21).hoursRank).toBe(2);
         expect(getGameRankings(deepTieGames, deepPlays, 22).hoursRank).toBe(3);
