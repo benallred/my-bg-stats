@@ -23430,6 +23430,21 @@
   ],
   "plays": [
     {
+      "gameId": 570,
+      "copyId": "50eaa9ce-83d0-4c11-986f-de521a55f425",
+      "date": "2027-01-01",
+      "timestamp": "2027-01-01 13:31:38",
+      "durationMin": 33,
+      "durationEstimated": false,
+      "players": [
+        2,
+        3,
+        4,
+        11
+      ],
+      "locationId": 1
+    },
+    {
       "gameId": 643,
       "copyId": "18489bf6-c6fd-4ab0-a793-f1908c835a23",
       "date": "2026-12-31",
@@ -58464,5 +58479,5 @@
       "name": "SaltCON"
     }
   ],
-  "generatedAt": "2026-12-31T22:59:23.000Z"
+  "generatedAt": "2027-01-01T20:31:38.000Z"
 }
