@@ -36,6 +36,20 @@ function calculateFavoriteScore(game, fadedMinutes) {
   return (getScoringRating(game) - NEUTRAL_RATING) * Math.sqrt(fadedMinutes / 60);
 }
 
+function getFadedMinutesPerGame(plays, today, year) {
+  const yearEnd = `${year}-12-31`;
+  const asOfDate = year !== null && yearEnd < today ? yearEnd : today;
+  const asOfTime = Date.parse(asOfDate);
+
+  const fadedMinutesPerGame = new Map();
+  plays.forEach(play => {
+    if (!isPlayInOrBeforeYear(play, year)) return;
+    const fadedMinutes = getFadedMinutes(play, asOfTime);
+    fadedMinutesPerGame.set(play.gameId, (fadedMinutesPerGame.get(play.gameId) || 0) + fadedMinutes);
+  });
+  return fadedMinutesPerGame;
+}
+
 /**
  * Score every base game played through a given year.
  *
@@ -50,16 +64,7 @@ function calculateFavoriteScore(game, fadedMinutes) {
  * @returns {Map} Map of gameId -> score; games never played by then are absent
  */
 function getFavoriteScores(games, plays, today, year = null) {
-  const yearEnd = `${year}-12-31`;
-  const asOfDate = year !== null && yearEnd < today ? yearEnd : today;
-  const asOfTime = Date.parse(asOfDate);
-
-  const fadedMinutesPerGame = new Map();
-  plays.forEach(play => {
-    if (!isPlayInOrBeforeYear(play, year)) return;
-    const fadedMinutes = getFadedMinutes(play, asOfTime);
-    fadedMinutesPerGame.set(play.gameId, (fadedMinutesPerGame.get(play.gameId) || 0) + fadedMinutes);
-  });
+  const fadedMinutesPerGame = getFadedMinutesPerGame(plays, today, year);
 
   return new Map(games
     .filter(game => game.isBaseGame && fadedMinutesPerGame.has(game.id))
@@ -92,6 +97,28 @@ function rankFavorites(games, plays, favoriteScores) {
   return games
     .filter(game => favoriteScores.has(game.id))
     .sort(createFavoriteComparator(favoriteScores, plays));
+}
+
+/**
+ * Get the numbers behind the top favorite's score, for explaining the formula.
+ * @param {Array} games - Array of game objects
+ * @param {Array} plays - Array of play objects
+ * @param {string} today - Today's date (YYYY-MM-DD)
+ * @returns {{ game: Object, rating: number, totalMinutes: number, fadedMinutes: number, score: number }}
+ *   rating is the stand-in rating when the game has none
+ */
+function getTopFavoriteBreakdown(games, plays, today) {
+  const scores = getFavoriteScores(games, plays, today);
+  const [game] = rankFavorites(games, plays, scores);
+  return {
+    game,
+    rating: getScoringRating(game),
+    totalMinutes: plays
+      .filter(play => play.gameId === game.id)
+      .reduce((sum, play) => sum + play.durationMin, 0),
+    fadedMinutes: getFadedMinutesPerGame(plays, today, null).get(game.id),
+    score: scores.get(game.id),
+  };
 }
 
 /**
@@ -145,4 +172,5 @@ export {
   createFavoriteComparator,
   getFavoriteRank,
   getFavoriteChanges,
+  getTopFavoriteBreakdown,
 };

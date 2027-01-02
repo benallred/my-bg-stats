@@ -95,6 +95,7 @@ import {
   createFavoriteComparator,
   getFavoriteRank,
   getFavoriteChanges,
+  getTopFavoriteBreakdown,
   ALL_GAMES_TAG,
   getTopTenSections,
   getDataTagGroups,
@@ -2201,8 +2202,12 @@ function setupEventListeners() {
         e.stopPropagation();
         openStaircaseLevelModal();
     });
+    document.getElementById('top-tens-info-icon')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFavoriteScoreModal();
+    });
 
-    ['h-index-modal', 'people-h-index-modal', 'staircase-level-modal'].forEach((id) => {
+    ['h-index-modal', 'people-h-index-modal', 'staircase-level-modal', 'favorite-score-modal'].forEach((id) => {
         const m = document.getElementById(id);
         m?.querySelector('.modal-backdrop')?.addEventListener('click', requestCloseModal);
         m?.querySelector('.modal-close')?.addEventListener('click', requestCloseModal);
@@ -2333,6 +2338,23 @@ function renderStaircaseLevelModal() {
     exampleDiv.innerHTML = `<p>${exampleText}</p><p>${improveText}</p>`;
 
     modal.style.display = 'flex';
+}
+
+/**
+ * Show favorite score info modal
+ * Works the formula through with the current top favorite
+ */
+function renderFavoriteScoreModal() {
+    const { game, rating, totalMinutes, fadedMinutes, score } =
+        getTopFavoriteBreakdown(gameData.games, gameData.plays, getTodayDate());
+    const fadedHours = (fadedMinutes / 60).toFixed(1);
+
+    document.getElementById('favorite-score-modal-example').innerHTML = `
+        <p>For example, your top favorite today is <strong>${escapeHtml(game.name)}</strong>, rated <strong>${rating}</strong>. Its ${(totalMinutes / 60).toFixed(1)} hours have faded to <strong>${fadedHours}</strong>.</p>
+        <p>(${rating} &minus; 4.5) &times; &radic;${fadedHours} = <strong>${score.toFixed(1)}</strong></p>
+    `;
+
+    document.getElementById('favorite-score-modal').style.display = 'flex';
 }
 
 /**
@@ -2973,7 +2995,8 @@ const statDetailHandlers = {
             const yearText = currentYear
                 ? `<span style="white-space: nowrap">(${currentYear})</span>`
                 : '<span style="white-space: nowrap">(All Time)</span>';
-            return `Top 10's ${yearText}`;
+            const infoIcon = '<svg class="info-icon" style="margin-left: 0.5rem; cursor: pointer;" width="16" height="16" viewBox="0 0 16 16" aria-label="Show favorite score information" onclick="window.showFavoriteScoreModal(); event.stopPropagation();"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="8" y="11.5" font-size="10" font-weight="bold" text-anchor="middle" fill="currentColor">i</text></svg>';
+            return `Top 10's ${yearText}${infoIcon}`;
         },
         render: (detailContent, statsCache) => {
             showTopTensDetail(detailContent, statsCache);
@@ -5610,7 +5633,7 @@ function renderTopTenPanel(list) {
 
     return `
         <div class="top-tens-panel-header">
-            <h3 class="top-tens-panel-title">${titleHtml} ${renderInfoTooltip(`Ranked by Favorite Score. ${FAVORITE_SCORE_EXPLANATION}`)}</h3>
+            <h3 class="top-tens-panel-title">${titleHtml}</h3>
             <span class="top-tens-panel-count">${gameCount} game${gameCount === 1 ? '' : 's'}</span>
         </div>
         <div class="top-tens-list${showingAll ? ' top-tens-list--full' : ''}">
@@ -6021,6 +6044,19 @@ function showYearReviewDetail(container, statsCache) {
     const mostConsistentGame = statsCache.yearReview.mostConsistentGame;
     if (mostConsistentGame && mostConsistentGame.monthCount > 1) {
         summaryBullets.push(`Most consistent game was ${renderGameNameWithTinyThumbnail(mostConsistentGame.game)} (played in ${mostConsistentGame.monthCount} months)`);
+    }
+
+    const { favorites, dropped, hasPreviousYear } = statsCache.yearReview.favoriteChanges;
+    if (favorites.length > 0) {
+        let favoriteBullet = `#1 favorite was ${renderGameNameWithTinyThumbnail(favorites[0].game)}`;
+        const joined = favorites.filter(item => item.previousRank === null || item.previousRank > 10);
+        if (hasPreviousYear && joined.length > 0) {
+            const joinedText = joined.length > 3
+                ? `${joined.length} games`
+                : formatNaturalList(joined.map(item => renderGameNameWithTinyThumbnail(item.game)));
+            favoriteBullet += `, with ${joinedText} joining the top 10`;
+        }
+        summaryBullets.push(favoriteBullet);
     }
 
     // Longest single play summary
@@ -6526,7 +6562,6 @@ function showYearReviewDetail(container, statsCache) {
         detailDiv.appendChild(gameHighlightsSubsection);
     }
 
-    const { favorites, dropped, hasPreviousYear } = statsCache.yearReview.favoriteChanges;
     if (favorites.length > 0) {
         const formatFavoriteMove = ({ rank, previousRank }) => {
             if (!hasPreviousYear) return '';
@@ -7381,12 +7416,14 @@ function requestCloseModal() {
 function openHIndexModal() { openModal((p) => p.set('modal', 'h-index')); }
 function openPeopleHIndexModal() { openModal((p) => p.set('modal', 'people-h-index')); }
 function openStaircaseLevelModal() { openModal((p) => p.set('modal', 'staircase-level')); }
+function openFavoriteScoreModal() { openModal((p) => p.set('modal', 'favorite-score')); }
 function openGameDetailModal(gameId) { openModal((p) => p.set('shelfGame', gameId.toString())); }
 
 // Global for the inline onclick handlers in stat detail headers.
 window.showHIndexModal = openHIndexModal;
 window.showPeopleHIndexModal = openPeopleHIndexModal;
 window.showStaircaseLevelModal = openStaircaseLevelModal;
+window.showFavoriteScoreModal = openFavoriteScoreModal;
 
 function renderModalTo(id, shouldOpen, renderOpen) {
     const el = document.getElementById(id);
@@ -7406,6 +7443,7 @@ function renderModals() {
     renderModalTo('h-index-modal', infoModal === 'h-index', renderHIndexModal);
     renderModalTo('people-h-index-modal', infoModal === 'people-h-index', renderPeopleHIndexModal);
     renderModalTo('staircase-level-modal', infoModal === 'staircase-level', renderStaircaseLevelModal);
+    renderModalTo('favorite-score-modal', infoModal === 'favorite-score', renderFavoriteScoreModal);
 
     const shelfGame = params.get('shelfGame');
     const gameDetailModal = document.getElementById('game-detail-modal');

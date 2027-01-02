@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { getFavoriteScores, createFavoriteComparator, getFavoriteRank, getFavoriteChanges } from './favorite-score.js';
+import { getFavoriteScores, createFavoriteComparator, getFavoriteRank, getFavoriteChanges, getTopFavoriteBreakdown } from './favorite-score.js';
 
 const TODAY = '2026-06-30';
 const TWO_YEARS_EARLIER = '2024-06-30';
@@ -112,5 +112,18 @@ describe('getFavoriteChanges', () => {
     expect(result.hasPreviousYear).toBe(false);
     expect(result.favorites.map(({ game }) => game.id)).toEqual([1, 2]);
     expect(result.dropped).toEqual([]);
+  });
+});
+
+describe('getTopFavoriteBreakdown', () => {
+  test('shows the numbers behind the highest score', () => {
+    const games = [baseGame(1, 8), baseGame(2, 10)];
+    const plays = [play(1, TODAY, 60), play(2, TODAY, 120), play(2, TWO_YEARS_EARLIER, 240)];
+
+    const breakdown = getTopFavoriteBreakdown(games, plays, TODAY);
+
+    expect(breakdown).toMatchObject({ game: games[1], rating: 10, totalMinutes: 360 });
+    expect(breakdown.fadedMinutes).toBeCloseTo(240, 0);
+    expect(breakdown.score).toBeCloseTo(11, 1);
   });
 });
