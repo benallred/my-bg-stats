@@ -29,15 +29,9 @@ Do NOT use the word "milestone" for cumulative totals of hours, sessions, or pla
 
 ### Affinity
 
-**Affinity** is an attempt to calculate "favorite" using an equation. A game's affinity is `(rating − 4.5) × √(√(decayed hours × decayed months))`. Decayed months counts each month the game was played in once, and hours and months have a half-life of 2 years. It lives in `stats/affinity.js` and orders the Top 10's and the Virtual Shelf.
-
-- Call the number "affinity", never "score" or "ranking". A "ranking" is the order of games by any number (rating, hours, affinity). Games with the highest affinity are "favorites", as in the favorite achievements, the Favorites section of Year in Review, and the Virtual Shelf's Favorite sort.
-- An unrated game is given a default rating of 5 but still shows as unrated.
-- `rating − 4.5` counts as at least 0.1, so among games rated 4.5 or lower the more played one has the higher affinity.
-- Keep the decay exponential and at one rate for hours and months, and keep both under a power such as the square root. Then time passing shrinks every affinity without reordering games; a logarithm would break that.
-- Ratings have no history, so a past year's affinities use today's ratings.
-- The formula is explained in `affinity-modal` in `index.html` and in `AFFINITY_EXPLANATION` in `app.js`. Update both when the formula or a constant changes.
-- A "favorite" achievement is a play that puts a game in the top 10 or at #1, and a game that drops out and comes back earns it again (`isReturn`). Places are worked out with today's ratings, so rating a game can change past achievements.
+- Call the number "affinity", not "score" or "ranking". Games with the highest affinity are "favorites".
+- Keep the decay exponential, with one half-life for hours and months, or games will change order just because time passes.
+- When the formula changes, update both places that explain it: `affinity-modal` in `index.html` and `AFFINITY_EXPLANATION` in `app.js`.
 
 ### Tag Namespace
 
@@ -45,7 +39,7 @@ A tag name may carry a prefix: `Replaces:Phase 10`, `Data:Expandalone`. Call the
 
 - Namespaces that describe games are registered in `TAG_NAMESPACES` in `stats/tag-stats.js`, which sets each one's section heading in the Top 10's detail and how its list titles read (`Replaces` → "Top 10 games that replace Phase 10").
 - Unprefixed tags fall under `DEFAULT_TAG_NAMESPACE` — heading "Categories", title "Top 10 <tag>".
-- The "All games" list ignores tags and holds every base game that is rated or played. `getTopTenSections` puts it first in Categories, under the stand-in tag `*`. It is the list shown when the Top 10's opens.
+- The "All games" list ignores tags. `getTopTenSections` puts it first in Categories, under the stand-in tag `*`. It is the list shown when the Top 10's opens.
 - A namespace found in the data with no registry entry falls back to its own prefix as the heading and the default title phrasing, so adding `Theme:` or `Mechanic:` tags in BG Stats works before any code change. Register it to control the wording.
 - `Data:` is a source-data mapping namespace, not a descriptive one. `buildTagLookups` in `scripts/transform-game-data.js` splits it off into each game's `dataTags` field, so it never reaches `tags` and never appears in the Top 10's. `getDataTagGroups` in `stats/tag-stats.js` groups games by data tag, and `renderDataTagCards` in `app.js` gives each one a Diagnostics card. A tag promoted to a game property (`Data:Expandalone` → `isExpandalone`) still lands in `dataTags` so diagnostics can report on it.
 
