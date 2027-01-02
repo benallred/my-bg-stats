@@ -712,20 +712,22 @@ describe('getFavoriteAchievements', () => {
     expect(getFavoriteAchievements([{ id: 1, isBaseGame: false, rating: 10 }], [play(1, 1, 60)])).toEqual([]);
   });
 
-  test('marks games entering and returning to the top 10 once ten others were played', () => {
+  test('marks games entering and returning to the top 10, with the game each bumped out', () => {
     const plays = [
       firstPlay,
-      ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)), // game 10 is last, at 110 minutes
-      play(11, 11, 115), // bumps game 10 out
-      play(10, 12, 20), // game 10 climbs back, bumping game 11 out
-      play(10, 13, 200), // becomes #1, which earns nothing
-      play(12, 14, 10), // never gets in
+      ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 2, 200 - i * 10)), // game 10 is last, at 110 minutes
+      play(11, 12, 115), // bumps game 10 out
+      play(10, 13, 20), // game 10 climbs back, bumping game 11 out
+      play(10, 14, 200), // becomes #1, which earns nothing
+      play(12, 15, 10), // never gets in
     ];
+    const result = getFavoriteAchievements(games, plays);
 
-    expect(getFavoriteAchievements(games, plays)).toEqual([
+    expect(result.slice(0, 10).map(row => row.bumpedGameId)).toEqual(Array(10).fill(null));
+    expect(result.slice(10)).toEqual([
       {
         type: AchievementType.FAVORITE,
-        timestamp: '2024-01-11 10:00:00',
+        timestamp: '2024-01-12 10:00:00',
         gameId: 11,
         threshold: 10,
         bumpedGameId: 10,
@@ -733,7 +735,7 @@ describe('getFavoriteAchievements', () => {
       },
       {
         type: AchievementType.FAVORITE,
-        timestamp: '2024-01-12 10:00:00',
+        timestamp: '2024-01-13 10:00:00',
         gameId: 10,
         threshold: 10,
         bumpedGameId: 11,
@@ -742,16 +744,24 @@ describe('getFavoriteAchievements', () => {
     ]);
   });
 
-  test('ignores the top 10 until one half-life after the first logged play', () => {
+  test('starts one half-life after the first logged play, with the top 10 of that day', () => {
     const plays = [
       ...Array.from({ length: 10 }, (_, i) => play(i + 1, i + 1, 200 - i * 10)),
-      play(11, 11, 115), // too early to count
+      play(11, 11, 115), // bumps game 10 out too early to count
       play(10, 13, 20), // enters, since its earlier place did not count
-      { ...firstPlay, date: '2022-01-12', timestamp: '2022-01-12 10:00:00' }, // so achievements start on 2024-01-13
+      { ...firstPlay, date: '2022-01-12', timestamp: '2022-01-12 10:00:00' }, // so changes count from 2024-01-13
     ];
+    const result = getFavoriteAchievements(games, plays);
 
-    expect(getFavoriteAchievements(games, plays)).toEqual([
+    expect(result.slice(0, 10).map(({ gameId, bumpedGameId }) => [gameId, bumpedGameId]))
+      .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 11].map(id => [id, null]));
+    expect(result[9].timestamp).toBe('2024-01-11 10:00:00');
+    expect(result.slice(10)).toEqual([
       expect.objectContaining({ gameId: 10, bumpedGameId: 11, isReturn: false }),
     ]);
+  });
+
+  test('has none before one half-life of plays is logged', () => {
+    expect(getFavoriteAchievements(games, [play(1, 1, 60)])).toEqual([]);
   });
 });

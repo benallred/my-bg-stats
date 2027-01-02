@@ -575,13 +575,14 @@ function getLongestSessionAchievements(plays) {
 
 /**
  * Generate favorite achievements: each time a play lifts a game into the top 10 by
- * affinity, including when it climbs back after being bumped out. They start one
+ * affinity, including when it climbs back after being bumped out. Changes count from one
  * half-life after the first logged play, because before that a few plays are enough to
- * get in, and once 10 other games have been played, so a game always bumps one out.
+ * get in. The games in the top 10 at that point are listed on the day they got in.
  * Scores use today's ratings, so rating a game can change past rows.
  * @param {Array} games - Array of game objects
  * @param {Array} plays - Array of play objects
- * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }
+ * @returns {Array} Rows of { type, timestamp, gameId, threshold, bumpedGameId, isReturn }, where
+ *   bumpedGameId is null for the games the list starts with
  */
 function getFavoriteAchievements(games, plays) {
   const baseGames = new Map(games.filter(game => game.isBaseGame).map(game => [game.id, game]));
@@ -595,36 +596,41 @@ function getFavoriteAchievements(games, plays) {
   const startTime = Date.parse(firstPlayDate) + HALF_LIFE_DAYS * MS_PER_DAY;
   const decayedPlay = new Map();
   const scores = new Map();
+  const topEntries = new Map(); // gameId -> row for each game in the top 10
   const bumpedGameIds = new Set();
   const achievements = [];
+  let hasStarted = false;
 
   for (const play of basePlays) {
     const { gameId } = play;
-    const scoreBefore = scores.get(gameId) ?? 0;
+    if (!hasStarted && Date.parse(play.date) >= startTime) {
+      hasStarted = true;
+      achievements.push(...[...topEntries.values()].map(row => ({ ...row, bumpedGameId: null })));
+    }
+
     addDecayedPlay(decayedPlay, play, asOfTime);
-    const scoreAfter = calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId));
-    scores.set(gameId, scoreAfter);
-    if (Date.parse(play.date) < startTime) continue;
+    scores.set(gameId, calculateAffinity(baseGames.get(gameId), decayedPlay.get(gameId)));
+    if (topEntries.has(gameId)) continue;
 
-    // A play only changes its own game's score, so the score to beat is the
-    // 10th best among the other games
-    const tenthOtherGame = [...scores]
-      .filter(([id]) => id !== gameId)
-      .sort(([, a], [, b]) => b - a)[TOP_FAVORITES_COUNT - 1];
-    if (!tenthOtherGame) continue;
+    const bumpedGameId = topEntries.size < TOP_FAVORITES_COUNT
+      ? null
+      : [...topEntries.keys()].reduce((lowest, id) => (scores.get(id) < scores.get(lowest) ? id : lowest));
+    if (bumpedGameId !== null && scores.get(gameId) <= scores.get(bumpedGameId)) continue;
 
-    const [bumpedGameId, bumpedScore] = tenthOtherGame;
-    if (scoreBefore > bumpedScore || scoreAfter <= bumpedScore) continue;
-
-    achievements.push({
+    const row = {
       type: AchievementType.FAVORITE,
       timestamp: play.timestamp,
       gameId,
       threshold: TOP_FAVORITES_COUNT,
       bumpedGameId,
       isReturn: bumpedGameIds.has(gameId),
-    });
-    bumpedGameIds.add(bumpedGameId);
+    };
+    topEntries.delete(bumpedGameId);
+    topEntries.set(gameId, row);
+    if (hasStarted) {
+      achievements.push(row);
+      bumpedGameIds.add(bumpedGameId);
+    }
   }
 
   return achievements;

@@ -5231,8 +5231,10 @@ const ACHIEVEMENT_TYPE_META = {
         icon: '❤️',
         chipClass: 'achievement-chip--favorite',
         renderText: (row, gameHtml) => {
+            const entered = `${gameHtml} ${row.isReturn ? 'returned to' : 'entered'} your top ${row.threshold} favorites`;
+            if (row.bumpedGameId === null) return entered;
             const bumpedGame = gameData.games.find(game => game.id === row.bumpedGameId);
-            return `${gameHtml} ${row.isReturn ? 'returned to' : 'entered'} your top ${row.threshold} favorites, bumping out ${escapeHtml(bumpedGame.name)}`;
+            return `${entered}, bumping out ${escapeHtml(bumpedGame.name)}`;
         },
     },
     [AchievementType.STREAK]: {
