@@ -1958,19 +1958,13 @@ footer p {
     flex-shrink: 0;
 }
 
-.top-tens-game-value {
-    color: var(--text-secondary);
+.top-tens-game-affinity {
+    color: var(--text-primary);
     font-size: 0.85rem;
+    font-weight: 600;
     white-space: nowrap;
     flex-shrink: 0;
     min-width: 5.5rem;
-    display: flex;
-    flex-direction: column;
-}
-
-.top-tens-game-affinity {
-    color: var(--text-primary);
-    font-weight: 600;
 }
 
 .top-tens-show-all {

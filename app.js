@@ -1121,8 +1121,8 @@ function getTodayDate() {
  */
 function calculateMetricStats() {
     return {
-        // Top 10's (ranked by affinity, metric value respects the year filter)
-        topTenSections: getTopTenSections(gameData.games, gameData.plays, currentBaseMetric, getTodayDate(), currentYear),
+        // Top 10's (ranked by affinity, respects the year filter)
+        topTenSections: getTopTenSections(gameData.games, gameData.plays, getTodayDate(), currentYear),
         costPerMetricData: getCostPerMetricStats(gameData.games, gameData.plays, currentBaseMetric, currentYear),
         fiveDollarClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.FIVE_DOLLAR, currentYear),
         twoFiftyClubData: getValueClubGames(gameData.games, gameData.plays, currentBaseMetric, ValueClub.TWO_FIFTY, currentYear),
@@ -4628,7 +4628,7 @@ function showVirtualShelf(container) {
     const getMetric = (gameId) => metricMap.get(gameId) || { totalMinutes: 0, uniqueDays: 0, playCount: 0 };
 
     // Sort
-    const sortCol = currentSortCol || 'affinity';
+    const sortCol = currentSortCol || 'favorite';
     const sortDir = currentSortDir || 'desc';
     const dirMul = sortDir === 'asc' ? 1 : -1;
 
@@ -4643,7 +4643,7 @@ function showVirtualShelf(container) {
     games.sort((a, b) => {
         let primary;
         switch (sortCol) {
-            case 'affinity':
+            case 'favorite':
                 return dirMul * (getAffinity(a.id) - getAffinity(b.id)) || compareByAffinity(a, b);
             case 'rating': {
                 const rA = a.rating ?? -1;
@@ -4677,7 +4677,7 @@ function showVirtualShelf(container) {
 
     const renderSortValueOverlay = (game) => {
         switch (sortCol) {
-            case 'affinity':
+            case 'favorite':
                 return statsCache.affinities.has(game.id)
                     ? renderValueLabel(true, getAffinity(game.id).toFixed(1))
                     : '';
@@ -4754,12 +4754,12 @@ function renderVirtualShelfControls(summaryElement, detailContent) {
     const playedGameIds = new Set(gameData.plays.map(p => p.gameId));
     const unownedPlayedCount = baseGames.filter(game => !isGameOwned(game) && playedGameIds.has(game.id)).length;
 
-    const currentSort = currentSortCol || 'affinity';
+    const currentSort = currentSortCol || 'favorite';
     const currentDir = currentSortDir || 'desc';
 
     const sortOptions = [
         { key: 'name', label: 'Name', defaultDir: 'asc' },
-        { key: 'affinity', label: 'Affinity', defaultDir: 'desc' },
+        { key: 'favorite', label: 'Favorite', defaultDir: 'desc' },
         { key: 'rating', label: 'Rating', defaultDir: 'desc' },
         { key: 'hours', label: 'Hours', defaultDir: 'desc' },
         { key: 'sessions', label: 'Sessions', defaultDir: 'desc' },
@@ -5545,14 +5545,6 @@ function maybeShowRecentAchievementToasts() {
 const TOP_TEN_LIST_SIZE = 10;
 const TOP_TEN_SHOW_FEWER_LABEL = 'Show top 10 only';
 
-function formatTopTenMetricValue(value) {
-    const label = value === 1
-        ? { hours: 'hour', sessions: 'session', plays: 'play' }[currentBaseMetric]
-        : currentBaseMetric;
-    const formatted = currentBaseMetric === Metric.HOURS ? value.toFixed(1) : value;
-    return `${formatted} ${label}`;
-}
-
 /**
  * Build the pill that selects one Top 10. The pill carries only the tag's
  * value — the pane title already says "Top 10's" and the section heading names
@@ -5616,10 +5608,7 @@ function renderTopTenPanel(list) {
                 <span class="top-tens-game-rank">${rank}</span>
                 <span class="top-tens-game-name">${renderGameNameWithThumbnail(item.game)}</span>
                 <span class="top-tens-game-rating">${renderRatingHexagon(item.rating)}</span>
-                <span class="top-tens-game-value">
-                    ${item.affinity === null ? '' : `<span class="top-tens-game-affinity">${item.affinity.toFixed(1)} affinity</span>`}
-                    <span>${formatTopTenMetricValue(item.metricValue)}</span>
-                </span>
+                <span class="top-tens-game-affinity">${item.affinity === null ? '' : `${item.affinity.toFixed(1)} affinity`}</span>
             </div>
         `;
     }).join('');

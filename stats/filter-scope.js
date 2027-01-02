@@ -39,7 +39,7 @@ const FILTER_SCOPES = {
   'locations-card': filterScope(YearScope.SELECTED, false),
   'collection-rating': filterScope(YearScope.SELECTED, false),
   'played-rating': filterScope(YearScope.SELECTED, true),
-  'top-tens': filterScope(YearScope.SELECTED, true),
+  'top-tens': filterScope(YearScope.SELECTED, false),
   'total-cost': filterScope(YearScope.SELECTED, false),
   'avg-cost-per-metric': filterScope(YearScope.THROUGH, true),
   'shelf-of-shame': filterScope(YearScope.THROUGH, false),

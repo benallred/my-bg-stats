@@ -1,6 +1,5 @@
 import { describe, test, expect } from 'vitest';
 import { getTopGamesByTag, groupTagsByNamespace, getTopTenSections, getDataTagGroups } from './tag-stats.js';
-import { Metric } from './constants.js';
 
 const TODAY = '2024-06-30';
 
@@ -22,12 +21,12 @@ describe('getTopGamesByTag', () => {
   ];
 
   test('groups base games by tag, sorted by tag name', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag(games, plays, TODAY);
     expect(result.map(g => g.tag)).toEqual(['Classic', 'Two Player']);
   });
 
   test('ranks games by affinity, with unplayed games last', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag(games, plays, TODAY);
     const classic = result.find(g => g.tag === 'Classic');
 
     expect(classic.games.map(g => g.game.name)).toEqual(['Bravo', 'Alpha', 'Charlie']);
@@ -35,30 +34,23 @@ describe('getTopGamesByTag', () => {
   });
 
   test('excludes expansions and games without tags', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag(games, plays, TODAY);
     const allGameIds = result.flatMap(g => g.games.map(x => x.game.id));
 
     expect(allGameIds).not.toContain(5); // expansion
     expect(allGameIds).not.toContain(6); // no tags
   });
 
-  test('computes the requested metric value (all time)', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
-    const twoPlayer = result.find(g => g.tag === 'Two Player');
-    const alpha = twoPlayer.games.find(g => g.game.id === 1);
-
-    expect(alpha.metricValue).toBe(2); // two plays
-  });
 
   test('all time includes tagged base games that were never played', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, null);
+    const result = getTopGamesByTag(games, plays, TODAY, null);
     const classic = result.find(g => g.tag === 'Classic');
     // Charlie has no plays at all but still appears in the all-time list
     expect(classic.games.map(g => g.game.id)).toContain(3);
   });
 
   test('when filtered by year, only includes games played that year', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, 2024);
+    const result = getTopGamesByTag(games, plays, TODAY, 2024);
 
     // Classic keeps only Alpha (played 2024); Bravo (2023) and Charlie (never) drop out
     const classic = result.find(g => g.tag === 'Classic');
@@ -69,22 +61,7 @@ describe('getTopGamesByTag', () => {
     expect(twoPlayer.games.map(g => g.game.name).sort()).toEqual(['Alpha', 'Delta']);
   });
 
-  test('metric value reflects only the selected year', () => {
-    // Alpha was played twice in 2024; the year metric value counts those plays
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY, 2024);
-    const twoPlayer = result.find(g => g.tag === 'Two Player');
-    const alpha = twoPlayer.games.find(g => g.game.id === 1);
 
-    expect(alpha.metricValue).toBe(2);
-  });
-
-  test('reports hours as fractional metric values', () => {
-    const result = getTopGamesByTag(games, plays, Metric.HOURS, TODAY);
-    const twoPlayer = result.find(g => g.tag === 'Two Player');
-    const alpha = twoPlayer.games.find(g => g.game.id === 1);
-
-    expect(alpha.metricValue).toBe(2); // 120 minutes / 60
-  });
 
   test('ranks by affinity as of the selected year', () => {
     const fadingGames = [
@@ -96,32 +73,20 @@ describe('getTopGamesByTag', () => {
       { gameId: 2, date: '2022-01-01', durationMin: 60 },
       { gameId: 2, date: '2024-06-01', durationMin: 600 },
     ];
-    const namesFor = (year) => getTopGamesByTag(fadingGames, fadingPlays, Metric.PLAYS, TODAY, year)[0].games.map(g => g.game.name);
+    const namesFor = (year) => getTopGamesByTag(fadingGames, fadingPlays, TODAY, year)[0].games.map(g => g.game.name);
 
     expect(namesFor(2022)).toEqual(['Zeta', 'Yankee']);
     expect(namesFor(null)).toEqual(['Yankee', 'Zeta']);
   });
 
   test('reports the affinity, or null for a game never played', () => {
-    const result = getTopGamesByTag(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag(games, plays, TODAY);
     const classic = result.find(g => g.tag === 'Classic');
 
     expect(classic.games[0].affinity).toBeGreaterThan(0);
     expect(classic.games[2].affinity).toBeNull();
   });
 
-  test('treats plays with missing duration as zero minutes', () => {
-    const durationGames = [
-      { id: 1, name: 'Alpha', rating: 8, isBaseGame: true, tags: ['Party'] },
-    ];
-    const durationPlays = [
-      { gameId: 1, date: '2024-01-01', durationMin: 90 },
-      { gameId: 1, date: '2024-01-02' }, // missing durationMin
-    ];
-
-    const result = getTopGamesByTag(durationGames, durationPlays, Metric.HOURS, TODAY);
-    expect(result[0].games[0].metricValue).toBe(1.5); // 90 minutes only
-  });
 
   test('orders unplayed games by rating, then name', () => {
     const unratedGames = [
@@ -130,19 +95,19 @@ describe('getTopGamesByTag', () => {
       { id: 3, name: 'Zulu', rating: 6, isBaseGame: true, tags: ['Party'] },
     ];
 
-    const result = getTopGamesByTag(unratedGames, [], Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag(unratedGames, [], TODAY);
     // Rated Zulu first, then unrated Xray/Yankee alphabetically
     expect(result[0].games.map(g => g.game.name)).toEqual(['Zulu', 'Xray', 'Yankee']);
   });
 
   test('returns an empty array when no base games have tags', () => {
-    const result = getTopGamesByTag([{ id: 1, name: 'X', rating: 5, isBaseGame: true, tags: [] }], [], Metric.PLAYS, TODAY);
+    const result = getTopGamesByTag([{ id: 1, name: 'X', rating: 5, isBaseGame: true, tags: [] }], [], TODAY);
     expect(result).toEqual([]);
   });
 });
 
 describe('groupTagsByNamespace', () => {
-  const list = (tag) => ({ tag, games: [{ game: { id: 1, name: 'Alpha' }, rating: 8, metricValue: 2 }] });
+  const list = (tag) => ({ tag, games: [{ game: { id: 1, name: 'Alpha' }, rating: 8, affinity: 2 }] });
 
   test('puts unprefixed tags in a Categories section ahead of namespaced ones', () => {
     const result = groupTagsByNamespace([list('Replaces:War'), list('Cooperative')]);
@@ -258,7 +223,7 @@ describe('getTopTenSections', () => {
   const getNames = (section) => section.lists[0].games.map(g => g.game.name);
 
   test('puts the all games list first in Categories', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopTenSections(games, plays, TODAY);
 
     expect(result.map(s => s.heading)).toEqual(['Categories', 'Replaces']);
     expect(result[0].lists.map(l => l.value)).toEqual(['All games', 'Classic']);
@@ -269,14 +234,14 @@ describe('getTopTenSections', () => {
   });
 
   test('ranks rated or played base games once each, tagged or not', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY);
+    const result = getTopTenSections(games, plays, TODAY);
 
     // Charlie is unrated but played; Alpha is rated but never played
     expect(getNames(result[0])).toEqual(['Bravo', 'Delta', 'Charlie', 'Alpha']);
   });
 
   test('when filtered by year, only includes games played that year', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2024);
+    const result = getTopTenSections(games, plays, TODAY, 2024);
 
     expect(result.map(s => s.heading)).toEqual(['Categories']);
     expect(result[0].lists.map(l => l.value)).toEqual(['All games']);
@@ -284,13 +249,13 @@ describe('getTopTenSections', () => {
   });
 
   test('includes an unrated game that was played', () => {
-    const result = getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2022);
+    const result = getTopTenSections(games, plays, TODAY, 2022);
 
     expect(getNames(result[0])).toEqual(['Charlie']);
   });
 
   test('leaves out the all games list when no game qualifies', () => {
-    expect(getTopTenSections(games, plays, Metric.PLAYS, TODAY, 2021)).toEqual([]);
+    expect(getTopTenSections(games, plays, TODAY, 2021)).toEqual([]);
   });
 });
 
